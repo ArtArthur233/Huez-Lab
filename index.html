@@ -461,6 +461,24 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .camframe.big{margin-top:18px;border-color:color-mix(in srgb,var(--lv) 45%,transparent)}
 .camframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .camgrid{display:grid;gap:10px}
+.phwhen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.phwhen label{display:grid;gap:4px;color:var(--frost);font-size:13px;font-weight:600}
+.phwhen input{width:100%;min-height:46px;padding:0 12px;border-radius:14px;background:var(--slope);border:1px solid var(--line);color:var(--snow);font:inherit;font-size:16px;color-scheme:dark}
+.phnav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.phnav button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:var(--slope);border:1px solid var(--line);font-size:14px;font-weight:600}
+.phwrap{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#0B1020;border:1px solid var(--line)}
+.phstage{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:grab}
+.phstage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.phtools{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(6,9,20,.72);border:1px solid rgba(238,242,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.phtools button{min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#EEF2FF;font-weight:700;font-size:14px;padding:0 6px}
+.phtools button svg{width:19px;height:19px}
+.phtools .lvl{min-width:50px;font-variant-numeric:tabular-nums}
+.phwrap.fs{position:fixed;inset:0;z-index:75;margin:0;border-radius:0;border:0;background:#000;display:flex;align-items:center}
+.phwrap.fs .phstage{width:100%;height:100%;aspect-ratio:auto}
+.phwrap.fs .phtools{bottom:calc(var(--sab) + 14px);right:50%;transform:translateX(50%)}
+.phstatus{margin-top:8px;font-size:14px;color:var(--frost);min-height:20px}
+.phstatus.ok{color:var(--snow);font-weight:600}
+.phstatus.err{color:#FF8A8D}
 .camfsbtn{position:absolute;right:8px;bottom:8px;z-index:2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(6,9,20,.72);color:#EEF2FF;border:1px solid rgba(238,242,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .camfsbtn svg{width:22px;height:22px}
 .camfs{position:fixed;inset:0;z-index:75;display:none;background:#000;align-items:center;justify-content:center}
@@ -1616,11 +1634,145 @@ function closeCamFs(){
   try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(e){}
 }
 document.addEventListener("fullscreenchange", function(){ if (!document.fullscreenElement && $("#camfs").classList.contains("show")) closeCamFs(); });
+
+/* ---------------- PHOTOS DES WEBCAMS (date + heure au choix) ---------------- */
+// Les caméras Skaping déposent leurs panoramas ici : /{station}/{camera}/{AAAA}/{MM}/{JJ}/large/{HH-MM}.jpg
+// Seul "le-signal" est confirmé ; pour les autres, on essaie plusieurs noms et on garde celui qui répond.
+var PH_BASE = "https://skaping.s3.gra.io.cloud.ovh.net/alpes-d-huez/";
+var PH_CAMS = [
+  { n:"Le Signal", alt:"2100", slugs:["le-signal"] },
+  { n:"Pic Blanc", alt:"3330", slugs:["pic-blanc","picblanc","pic-blanc-3330"] },
+  { n:"Herpie", alt:"3060", slugs:["herpie","l-herpie","marmottes-3"] },
+  { n:"Lac Blanc", alt:"2700", slugs:["lac-blanc","dmc-2"] },
+  { n:"Les Jeux", alt:"2100", slugs:["les-jeux","jeux"] },
+  { n:"Alpette", alt:"", slugs:["alpette","l-alpette"] }
+];
+var PH = { cam:0, date:"", time:"", slug:{}, busy:0, url:"", label:"", k:1, x:0, y:0, w:0, h:0, fs:false };
+function phPad(n){ return (n<10?"0":"")+n; }
+function phNowParts(){ var d = new Date(); return { date: d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()), time: phPad(d.getHours())+":"+phPad(Math.floor(d.getMinutes()/10)*10) }; }
+function phUrl(slug, dt){ return PH_BASE+slug+"/"+dt.getFullYear()+"/"+phPad(dt.getMonth()+1)+"/"+phPad(dt.getDate())+"/large/"+phPad(dt.getHours())+"-"+phPad(dt.getMinutes())+".jpg"; }
+function phTry(url){
+  return new Promise(function(res){
+    var im = new Image(), done = false, to = setTimeout(function(){ fin(null); }, 7000);
+    function fin(v){ if (done) return; done = true; clearTimeout(to); res(v); }
+    im.onload = function(){ fin(im.naturalWidth ? im : null); }; im.onerror = function(){ fin(null); };
+    im.src = url;
+  });
+}
+// heures candidates : la plus proche d'abord, par pas de 5 min, jusqu'à ±90 min (couvre aussi un décalage d'une heure)
+function phCandidates(date, time){
+  var p = date.split("-"), t = time.split(":"), base = new Date(+p[0], +p[1]-1, +p[2], +t[0], Math.round(+t[1]/5)*5);
+  var out = [], now = Date.now() + 5*60000;
+  for (var i = 0; i <= 18; i++) {
+    [i, -i].forEach(function(s, j){ if (i === 0 && j) return; var d = new Date(base.getTime() + s*5*60000); if (d.getTime() <= now) out.push(d); });
+  }
+  return out;
+}
+function phFind(camIdx, date, time, token){
+  var cam = PH_CAMS[camIdx], slugs = PH.slug[camIdx] ? [PH.slug[camIdx]] : cam.slugs.slice(), cands = phCandidates(date, time);
+  var tries = []; cands.forEach(function(d){ slugs.forEach(function(sl){ tries.push({ sl:sl, d:d }); }); });
+  var i = 0;
+  return new Promise(function(res){
+    (function next(){ // 6 essais à la fois, on garde le plus proche de l'heure demandée
+      if (token !== PH.busy) return res(null);
+      if (i >= tries.length) return res(null);
+      var batch = tries.slice(i, i+6); i += 6;
+      Promise.all(batch.map(function(t){ return phTry(phUrl(t.sl, t.d)); })).then(function(ims){
+        for (var j = 0; j < ims.length; j++) if (ims[j]) { PH.slug[camIdx] = batch[j].sl; return res({ im:ims[j], d:batch[j].d }); }
+        next();
+      });
+    })();
+  });
+}
+function phLoad(){
+  var token = ++PH.busy, st = $("#phstatus"), img = $("#phimg");
+  if (!st) return;
+  st.textContent = "Recherche de la photo…"; st.className = "phstatus";
+  phFind(PH.cam, PH.date, PH.time, token).then(function(r){
+    if (token !== PH.busy || !$("#phstatus")) return;
+    var st = $("#phstatus"), img = $("#phimg");
+    if (!r) { st.textContent = "Pas de photo trouvée pour cette caméra autour de cette heure. Essaie une autre heure ou une autre cam."; st.className = "phstatus err"; img.removeAttribute("src"); img.style.display = "none"; return; }
+    var d = r.d, m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+    st.textContent = PH_CAMS[PH.cam].n+" · "+d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear()+" à "+phPad(d.getHours())+"h"+phPad(d.getMinutes());
+    st.className = "phstatus ok";
+    PH.w = r.im.naturalWidth; PH.h = r.im.naturalHeight;
+    img.src = r.im.src; img.style.display = "block";
+    phFit(true);
+  });
+}
+function phBox(){ var s = $("#phstage"); return s ? s.getBoundingClientRect() : { width:1, height:1, left:0, top:0 }; }
+// k = 1 : l'image remplit la hauteur du cadre (on se déplace dans le panorama en glissant)
+function phBase(){ var b = phBox(); return PH.h ? b.height / PH.h : 1; }
+function phMinK(){ var b = phBox(); return PH.w ? Math.min(1, (b.width / PH.w) / phBase()) : 1; }
+function phApply(){
+  var b = phBox(), s = phBase()*PH.k, cw = PH.w*s, ch = PH.h*s;
+  PH.k = Math.max(phMinK(), Math.min(12, PH.k)); s = phBase()*PH.k; cw = PH.w*s; ch = PH.h*s;
+  PH.x = cw <= b.width ? (b.width-cw)/2 : Math.min(0, Math.max(b.width-cw, PH.x));
+  PH.y = ch <= b.height ? (b.height-ch)/2 : Math.min(0, Math.max(b.height-ch, PH.y));
+  var img = $("#phimg"); if (img) { img.style.width = PH.w+"px"; img.style.height = PH.h+"px"; img.style.transform = "translate("+PH.x+"px,"+PH.y+"px) scale("+s+")"; }
+  var l = $("#phlvl"); if (l) l.textContent = (Math.round(PH.k*10)/10).toString().replace(".",",")+"×";
+}
+function phFit(center){ var b = phBox(); PH.k = 1; var cw = PH.w*phBase(); PH.x = center ? (b.width-cw)/2 : 0; PH.y = 0; phApply(); }
+function phZoomAt(k2, cx, cy){ k2 = Math.max(phMinK(), Math.min(12, k2)); var r = k2/PH.k; PH.x = cx-(cx-PH.x)*r; PH.y = cy-(cy-PH.y)*r; PH.k = k2; phApply(); }
+function phBind(){
+  var t = $("#phstage"); if (!t) return;
+  var pts = {}, start = null, lastTap = 0;
+  function local(e){ var b = phBox(); return { x:e.clientX-b.left, y:e.clientY-b.top }; }
+  function snap(){
+    var ids = Object.keys(pts);
+    if (ids.length >= 2) { var a = pts[ids[0]], c = pts[ids[1]]; start = { d:Math.hypot(a.x-c.x,a.y-c.y)||1, mx:(a.x+c.x)/2, my:(a.y+c.y)/2, k:PH.k, x:PH.x, y:PH.y }; }
+    else if (ids.length === 1) { var p = pts[ids[0]]; start = { px:p.x, py:p.y, x:PH.x, y:PH.y }; }
+    else start = null;
+  }
+  t.addEventListener("pointerdown", function(e){
+    if (e.target.closest("button")) return;
+    e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch(_){}
+    pts[e.pointerId] = local(e); snap();
+    if (Object.keys(pts).length === 1) { var now = Date.now(), p = pts[e.pointerId]; if (now-lastTap < 300) { phZoomAt(PH.k > 1.05 ? 1 : 2.5, p.x, p.y); lastTap = 0; } else lastTap = now; }
+  });
+  t.addEventListener("pointermove", function(e){
+    if (!pts[e.pointerId] || !start) return;
+    pts[e.pointerId] = local(e); var ids = Object.keys(pts);
+    if (ids.length >= 2 && start.d) {
+      var a = pts[ids[0]], c = pts[ids[1]], d = Math.hypot(a.x-c.x,a.y-c.y), mx = (a.x+c.x)/2, my = (a.y+c.y)/2;
+      var k2 = Math.max(phMinK(), Math.min(12, start.k*d/start.d)), r = k2/start.k;
+      PH.k = k2; PH.x = mx-(start.mx-start.x)*r; PH.y = my-(start.my-start.y)*r; phApply();
+    } else if (ids.length === 1 && start.px != null) { var p = pts[ids[0]]; PH.x = start.x+(p.x-start.px); PH.y = start.y+(p.y-start.py); phApply(); }
+  });
+  function up(e){ delete pts[e.pointerId]; snap(); }
+  t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
+  t.addEventListener("wheel", function(e){ e.preventDefault(); var p = local(e); phZoomAt(PH.k*(e.deltaY < 0 ? 1.15 : 1/1.15), p.x, p.y); }, { passive:false });
+}
+function phShift(min){
+  var p = PH.date.split("-"), t = PH.time.split(":"), d = new Date(+p[0], +p[1]-1, +p[2], +t[0], +t[1] + min);
+  if (d.getTime() > Date.now()) { toast("Pas de photo dans le futur"); return; }
+  PH.date = d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()); PH.time = phPad(d.getHours())+":"+phPad(d.getMinutes());
+  $("#phdate").value = PH.date; $("#phtime").value = PH.time; phLoad();
+}
+function phToggleFs(){
+  PH.fs = !PH.fs; var w = $("#phwrap"); w.classList.toggle("fs", PH.fs); document.body.classList.toggle("locked", PH.fs || document.body.classList.contains("locked"));
+  if (!PH.fs) lockBody();
+  setTimeout(function(){ phApply(); }, 30);
+}
+function photosHtml(){
+  if (!PH.date) { var n = phNowParts(); PH.date = n.date; PH.time = n.time; }
+  var FSI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  return '<section class="section"><h2 class="h2">Remonter le temps</h2><p class="muted small" style="margin:-4px 0 12px">La photo panoramique de la cam au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
+    '<div class="chips" role="group" aria-label="Caméra">'+PH_CAMS.map(function(c, i){ return '<button class="chip" data-phcam="'+i+'" aria-pressed="'+(PH.cam===i)+'">'+esc(c.n)+(c.alt?' <small style="opacity:.7">'+c.alt+' m</small>':'')+'</button>'; }).join("")+'</div>'+
+    '<div class="phwhen"><label>Jour<input type="date" id="phdate" value="'+PH.date+'" max="'+phNowParts().date+'"></label><label>Heure<input type="time" id="phtime" step="600" value="'+PH.time+'"></label></div>'+
+    '<div class="phnav"><button data-phstep="-60">−1 h</button><button data-phstep="-10">−10 min</button><button data-phstep="now">Maintenant</button><button data-phstep="10">+10 min</button><button data-phstep="60">+1 h</button></div>'+
+    '<div class="phwrap" id="phwrap"><div class="phstage" id="phstage"><img id="phimg" alt="Panorama de la webcam" draggable="false" style="display:none"></div>'+
+      '<div class="phtools"><button data-phz="out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-phz="reset" id="phlvl" class="lvl" aria-label="Revenir au cadrage de départ">1×</button><button data-phz="in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-phz="fs" aria-label="Plein écran">'+FSI+'</button></div></div>'+
+    '<p class="phstatus" id="phstatus" role="status"></p></section>';
+}
+function photosInit(){ phBind(); phLoad(); }
+
 function renderCams(){
   setAccent(playerLevel(totalXp()));
   $("#view").innerHTML = '<h1 class="h1">Webcams</h1><p class="muted" style="margin:8px 0 0">Alpe d\'Huez : regarde la neige et la visibilité avant de monter.</p>'+
     '<div class="camframe big"><iframe src="'+camSrc(CAM_IDS)+'" title="Toutes les webcams de l\'Alpe d\'Huez" allow="fullscreen" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'+fsBtn(CAM_IDS.join(","))+'</div>'+
     '<p class="muted small" style="margin-top:8px">Toutes les caméras à la suite. Le bouton en bas à droite met la cam en plein écran : tourne ton téléphone pour la voir en grand.</p>'+
+    photosHtml()+
     '<section class="section"><h2 class="h2">Caméra par caméra</h2><div class="camgrid">'+CAM_IDS.map(function(id){
       return '<div class="camframe"><iframe src="'+camSrc([id])+'" title="Webcam '+id+'" allow="fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'+fsBtn(String(id))+'</div>';
     }).join("")+'</div><p class="camnote">Images fournies par la station de l\'Alpe d\'Huez (Skaping), mises à jour régulièrement.</p></section>';
@@ -1734,7 +1886,7 @@ function render(){
   if (UI.tab === "home") renderHome();
   else if (UI.tab === "path") renderPath();
   else if (UI.tab === "workouts") renderWorkouts();
-  else if (UI.tab === "cams") renderCams();
+  else if (UI.tab === "cams") { renderCams(); photosInit(); }
   else renderProfile();
 }
 function goTab(t){ UI.tab = t; render(); window.scrollTo(0,0); }
@@ -1752,6 +1904,9 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-camfs"))) return openCamFs(a);
   if (el.hasAttribute("data-camfs-close")) return closeCamFs();
   if ((a = el.getAttribute("data-camzoom"))) return camZoomBtn(a);
+  if ((a = el.getAttribute("data-phcam"))) { PH.cam = +a; document.querySelectorAll("[data-phcam]").forEach(function(b){ b.setAttribute("aria-pressed", b === el); }); return phLoad(); }
+  if ((a = el.getAttribute("data-phstep"))) { if (a === "now") { var n = phNowParts(); PH.date = n.date; PH.time = n.time; $("#phdate").value = PH.date; $("#phtime").value = PH.time; return phLoad(); } return phShift(+a); }
+  if ((a = el.getAttribute("data-phz"))) { var bb = phBox(); if (a === "in") return phZoomAt(PH.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(PH.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(true); if (a === "fs") return phToggleFs(); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
     wipe(); S = fresh(); S.t = Date.now(); S.resetAt = S.t; saveLocal(); cloudSave(); OB = { step:0, level:0, stance:"regular" }; UI.tab = "home"; render(); $("#onb").classList.add("show"); renderOnb(); lockBody();
   }, true);
@@ -1784,6 +1939,11 @@ document.addEventListener("click", function(e){
     else if (a === "restore") backupDlg("in");
   }
 });
+document.addEventListener("change", function(e){
+  if (e.target.id === "phdate" && e.target.value) { PH.date = e.target.value; phLoad(); }
+  if (e.target.id === "phtime" && e.target.value) { PH.time = e.target.value.slice(0,5); phLoad(); }
+});
+window.addEventListener("resize", function(){ if ($("#phstage") && PH.w) phApply(); });
 document.addEventListener("input", function(e){
   if (e.target.id !== "notes") return;
   var id = sheetStack[sheetStack.length-1], v = e.target.value;
@@ -1792,6 +1952,7 @@ document.addEventListener("input", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("#camfs").classList.contains("show")) { closeCamFs(); return; }
+  if (PH.fs) { phToggleFs(); return; }
   if ($("#dlg").classList.contains("show")) { $("#dlg").classList.remove("show"); return; }
   if ($("#sheet").classList.contains("open")) closeSheet();
 });
