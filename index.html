@@ -461,6 +461,10 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .camframe.big{margin-top:18px;border-color:color-mix(in srgb,var(--lv) 45%,transparent)}
 .camframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .camgrid{display:grid;gap:10px}
+.phcam{margin-top:22px}
+.phhead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.phhead .h2{margin:0}
+.phalt{color:var(--lv);font-weight:700;font-size:14px}
 .phwhen{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin-top:12px}
 .phwhen label{display:grid;gap:4px;min-width:0;color:var(--frost);font-size:13px;font-weight:600}
 .phwhen input{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:0;padding:0 10px;border-radius:14px;background:var(--slope);border:1px solid var(--line);color:var(--snow);font:inherit;font-size:16px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:center}
@@ -1659,9 +1663,11 @@ var PH_CAMS = [
   { n:"DMC 1", alt:"2100", path:"alpes-d-huez/2100m" },
   { n:"Auris · Signal de l'Homme", alt:"2176", path:"alpes-d-huez/auris" }
 ];
-var PH = { cam:0, date:"", time:"", rem:{}, busy:0, url:"", label:"", k:1, x:0, y:0, w:0, h:0, fs:false };
+var PHS = []; // un état par caméra : { date, time, rem, busy, w, h, k, x, y, fs, loaded }
+var PH_FS = -1;   // caméra en plein écran, -1 si aucune
 function phPad(n){ return (n<10?"0":"")+n; }
 function phNowParts(){ var d = new Date(); return { date: d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()), time: phPad(d.getHours())+":"+phPad(Math.floor(d.getMinutes()/10)*10) }; }
+function phState(i){ if (!PHS[i]) { var n = phNowParts(); PHS[i] = { date:n.date, time:n.time, rem:null, busy:0, w:0, h:0, k:1, x:0, y:0, loaded:false }; } return PHS[i]; }
 function phUrl(path, dt){ return PH_BASE+path+"/"+dt.getFullYear()+"/"+phPad(dt.getMonth()+1)+"/"+phPad(dt.getDate())+"/large/"+phPad(dt.getHours())+"-"+phPad(dt.getMinutes())+".jpg"; }
 function phTry(url){
   return new Promise(function(res){
@@ -1672,8 +1678,7 @@ function phTry(url){
   });
 }
 // Heures candidates, la plus proche d'abord. Chaque cam a son propre rythme (ex. :30, :51, :46) :
-// si on connaît déjà le chiffre des minutes d'une photo de cette cam, on essaie d'abord toutes les 10 min sur ce rythme,
-// sinon (ou si rien) on balaie minute par minute.
+// une fois une photo trouvée, on essaie d'abord toutes les 10 min sur ce rythme, sinon on balaie minute par minute.
 function phBaseDate(date, time){ var p = date.split("-"), t = time.split(":"); return new Date(+p[0], +p[1]-1, +p[2], +t[0], +t[1]); }
 function phCandidates(date, time, rem){
   var base = phBaseDate(date, time), now = Date.now() + 60000, out = [], seen = {};
@@ -1686,111 +1691,126 @@ function phCandidates(date, time, rem){
   for (var m = 0; m <= 45; m++) { add(new Date(base.getTime() + m*60000)); if (m) add(new Date(base.getTime() - m*60000)); }
   return out;
 }
-function phFind(camIdx, date, time, token){
-  var cam = PH_CAMS[camIdx], tries = phCandidates(date, time, PH.rem[camIdx]), i = 0;
+function phFind(i, token){
+  var S = phState(i), cam = PH_CAMS[i], tries = phCandidates(S.date, S.time, S.rem), k = 0;
   return new Promise(function(res){
     (function next(){ // 10 essais à la fois, on garde le plus proche de l'heure demandée
-      if (token !== PH.busy || i >= tries.length) return res(null);
-      var batch = tries.slice(i, i+10); i += 10;
+      if (token !== S.busy || k >= tries.length) return res(null);
+      var batch = tries.slice(k, k+10); k += 10;
       Promise.all(batch.map(function(d){ return phTry(phUrl(cam.path, d)); })).then(function(ims){
-        for (var j = 0; j < ims.length; j++) if (ims[j]) { PH.rem[camIdx] = batch[j].getMinutes() % 10; return res({ im:ims[j], d:batch[j] }); }
+        for (var j = 0; j < ims.length; j++) if (ims[j]) { S.rem = batch[j].getMinutes() % 10; return res({ im:ims[j], d:batch[j] }); }
         next();
       });
     })();
   });
 }
-function phLoad(){
-  var token = ++PH.busy, st = $("#phstatus"), img = $("#phimg");
+function phEl(i, part){ return document.getElementById("ph"+part+"-"+i); }
+function phLoad(i){
+  var S = phState(i), token = ++S.busy, st = phEl(i, "status");
   if (!st) return;
-  st.textContent = "Recherche de la photo…"; st.className = "phstatus";
-  phFind(PH.cam, PH.date, PH.time, token).then(function(r){
-    if (token !== PH.busy || !$("#phstatus")) return;
-    var st = $("#phstatus"), img = $("#phimg");
-    if (!r) { st.textContent = "Pas de photo trouvée pour cette caméra autour de cette heure. Essaie une autre heure ou une autre cam."; st.className = "phstatus err"; img.removeAttribute("src"); img.style.display = "none"; return; }
+  S.loaded = true; st.textContent = "Recherche de la photo…"; st.className = "phstatus";
+  phFind(i, token).then(function(r){
+    var st = phEl(i, "status"), img = phEl(i, "img");
+    if (token !== S.busy || !st) return;
+    if (!r) { st.textContent = "Pas de photo trouvée autour de cette heure. Essaie une autre heure."; st.className = "phstatus err"; img.removeAttribute("src"); img.style.display = "none"; return; }
     var d = r.d, m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-    st.textContent = PH_CAMS[PH.cam].n+" · "+d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear()+" à "+phPad(d.getHours())+"h"+phPad(d.getMinutes());
+    st.textContent = "Photo du "+d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear()+" à "+phPad(d.getHours())+"h"+phPad(d.getMinutes());
     st.className = "phstatus ok";
-    PH.w = r.im.naturalWidth; PH.h = r.im.naturalHeight;
+    S.w = r.im.naturalWidth; S.h = r.im.naturalHeight;
     img.src = r.im.src; img.style.display = "block";
-    phFit(true);
+    phFit(i);
   });
 }
-function phBox(){ var s = $("#phstage"); return s ? s.getBoundingClientRect() : { width:1, height:1, left:0, top:0 }; }
+function phBox(i){ var s = phEl(i, "stage"); return s ? s.getBoundingClientRect() : { width:1, height:1, left:0, top:0 }; }
 // k = 1 : l'image remplit la hauteur du cadre (on se déplace dans le panorama en glissant)
-function phBase(){ var b = phBox(); return PH.h ? b.height / PH.h : 1; }
-function phMinK(){ var b = phBox(); return PH.w ? Math.min(1, (b.width / PH.w) / phBase()) : 1; }
-function phApply(){
-  var b = phBox(), s = phBase()*PH.k, cw = PH.w*s, ch = PH.h*s;
-  PH.k = Math.max(phMinK(), Math.min(12, PH.k)); s = phBase()*PH.k; cw = PH.w*s; ch = PH.h*s;
-  PH.x = cw <= b.width ? (b.width-cw)/2 : Math.min(0, Math.max(b.width-cw, PH.x));
-  PH.y = ch <= b.height ? (b.height-ch)/2 : Math.min(0, Math.max(b.height-ch, PH.y));
-  var img = $("#phimg"); if (img) { img.style.width = PH.w+"px"; img.style.height = PH.h+"px"; img.style.transform = "translate("+PH.x+"px,"+PH.y+"px) scale("+s+")"; }
-  var l = $("#phlvl"); if (l) l.textContent = (Math.round(PH.k*10)/10).toString().replace(".",",")+"×";
+function phBase(i){ var S = phState(i), b = phBox(i); return S.h ? b.height / S.h : 1; }
+function phMinK(i){ var S = phState(i), b = phBox(i); return S.w ? Math.min(1, (b.width / S.w) / phBase(i)) : 1; }
+function phApply(i){
+  var S = phState(i), b = phBox(i);
+  S.k = Math.max(phMinK(i), Math.min(12, S.k));
+  var sc = phBase(i)*S.k, cw = S.w*sc, ch = S.h*sc;
+  S.x = cw <= b.width ? (b.width-cw)/2 : Math.min(0, Math.max(b.width-cw, S.x));
+  S.y = ch <= b.height ? (b.height-ch)/2 : Math.min(0, Math.max(b.height-ch, S.y));
+  var img = phEl(i, "img"); if (img) { img.style.width = S.w+"px"; img.style.height = S.h+"px"; img.style.transform = "translate("+S.x+"px,"+S.y+"px) scale("+sc+")"; }
+  var l = phEl(i, "lvl"); if (l) l.textContent = (Math.round(S.k*10)/10).toString().replace(".",",")+"×";
 }
-function phFit(center){ var b = phBox(); PH.k = 1; var cw = PH.w*phBase(); PH.x = center ? (b.width-cw)/2 : 0; PH.y = 0; phApply(); }
-function phZoomAt(k2, cx, cy){ k2 = Math.max(phMinK(), Math.min(12, k2)); var r = k2/PH.k; PH.x = cx-(cx-PH.x)*r; PH.y = cy-(cy-PH.y)*r; PH.k = k2; phApply(); }
-function phBind(){
-  var t = $("#phstage"); if (!t) return;
-  var pts = {}, start = null, lastTap = 0;
-  function local(e){ var b = phBox(); return { x:e.clientX-b.left, y:e.clientY-b.top }; }
+function phFit(i){ var S = phState(i), b = phBox(i); S.k = 1; S.x = (b.width - S.w*phBase(i))/2; S.y = 0; phApply(i); }
+function phZoomAt(i, k2, cx, cy){ var S = phState(i); k2 = Math.max(phMinK(i), Math.min(12, k2)); var r = k2/S.k; S.x = cx-(cx-S.x)*r; S.y = cy-(cy-S.y)*r; S.k = k2; phApply(i); }
+function phBind(i){
+  var t = phEl(i, "stage"); if (!t) return;
+  var S = phState(i), pts = {}, start = null, lastTap = 0;
+  function local(e){ var b = phBox(i); return { x:e.clientX-b.left, y:e.clientY-b.top }; }
   function snap(){
     var ids = Object.keys(pts);
-    if (ids.length >= 2) { var a = pts[ids[0]], c = pts[ids[1]]; start = { d:Math.hypot(a.x-c.x,a.y-c.y)||1, mx:(a.x+c.x)/2, my:(a.y+c.y)/2, k:PH.k, x:PH.x, y:PH.y }; }
-    else if (ids.length === 1) { var p = pts[ids[0]]; start = { px:p.x, py:p.y, x:PH.x, y:PH.y }; }
+    if (ids.length >= 2) { var a = pts[ids[0]], c = pts[ids[1]]; start = { d:Math.hypot(a.x-c.x,a.y-c.y)||1, mx:(a.x+c.x)/2, my:(a.y+c.y)/2, k:S.k, x:S.x, y:S.y }; }
+    else if (ids.length === 1) { var p = pts[ids[0]]; start = { px:p.x, py:p.y, x:S.x, y:S.y }; }
     else start = null;
   }
   t.addEventListener("pointerdown", function(e){
-    if (e.target.closest("button")) return;
     e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch(_){}
     pts[e.pointerId] = local(e); snap();
-    if (Object.keys(pts).length === 1) { var now = Date.now(), p = pts[e.pointerId]; if (now-lastTap < 300) { phZoomAt(PH.k > 1.05 ? 1 : 2.5, p.x, p.y); lastTap = 0; } else lastTap = now; }
+    if (Object.keys(pts).length === 1) { var now = Date.now(), p = pts[e.pointerId]; if (now-lastTap < 300) { phZoomAt(i, S.k > 1.05 ? 1 : 2.5, p.x, p.y); lastTap = 0; } else lastTap = now; }
   });
   t.addEventListener("pointermove", function(e){
     if (!pts[e.pointerId] || !start) return;
     pts[e.pointerId] = local(e); var ids = Object.keys(pts);
     if (ids.length >= 2 && start.d) {
       var a = pts[ids[0]], c = pts[ids[1]], d = Math.hypot(a.x-c.x,a.y-c.y), mx = (a.x+c.x)/2, my = (a.y+c.y)/2;
-      var k2 = Math.max(phMinK(), Math.min(12, start.k*d/start.d)), r = k2/start.k;
-      PH.k = k2; PH.x = mx-(start.mx-start.x)*r; PH.y = my-(start.my-start.y)*r; phApply();
-    } else if (ids.length === 1 && start.px != null) { var p = pts[ids[0]]; PH.x = start.x+(p.x-start.px); PH.y = start.y+(p.y-start.py); phApply(); }
+      var k2 = Math.max(phMinK(i), Math.min(12, start.k*d/start.d)), r = k2/start.k;
+      S.k = k2; S.x = mx-(start.mx-start.x)*r; S.y = my-(start.my-start.y)*r; phApply(i);
+    } else if (ids.length === 1 && start.px != null) { var p = pts[ids[0]]; S.x = start.x+(p.x-start.px); S.y = start.y+(p.y-start.py); phApply(i); }
   });
   function up(e){ delete pts[e.pointerId]; snap(); }
   t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
-  t.addEventListener("wheel", function(e){ e.preventDefault(); var p = local(e); phZoomAt(PH.k*(e.deltaY < 0 ? 1.15 : 1/1.15), p.x, p.y); }, { passive:false });
+  t.addEventListener("wheel", function(e){ e.preventDefault(); var p = local(e); phZoomAt(i, S.k*(e.deltaY < 0 ? 1.15 : 1/1.15), p.x, p.y); }, { passive:false });
 }
-function phShift(min){
-  var p = PH.date.split("-"), t = PH.time.split(":"), d = new Date(+p[0], +p[1]-1, +p[2], +t[0], +t[1] + min);
+function phSetWhen(i, date, time){ var S = phState(i); S.date = date; S.time = time; var a = phEl(i, "date"), b = phEl(i, "time"); if (a) a.value = date; if (b) b.value = time; phLoad(i); }
+function phShift(i, min){
+  var S = phState(i), d = phBaseDate(S.date, S.time); d.setMinutes(d.getMinutes() + min);
   if (d.getTime() > Date.now()) { toast("Pas de photo dans le futur"); return; }
-  PH.date = d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()); PH.time = phPad(d.getHours())+":"+phPad(d.getMinutes());
-  $("#phdate").value = PH.date; $("#phtime").value = PH.time; phLoad();
+  phSetWhen(i, d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()), phPad(d.getHours())+":"+phPad(d.getMinutes()));
 }
-function phToggleFs(){
-  PH.fs = !PH.fs; var w = $("#phwrap"); w.classList.toggle("fs", PH.fs); document.body.classList.toggle("locked", PH.fs || document.body.classList.contains("locked"));
-  if (!PH.fs) lockBody();
-  setTimeout(function(){ phApply(); }, 30);
+function phToggleFs(i){
+  var w = phEl(i, "wrap"); if (!w) return;
+  var on = !w.classList.contains("fs");
+  document.querySelectorAll(".phwrap.fs").forEach(function(x){ x.classList.remove("fs"); });
+  if (on) { w.classList.add("fs"); PH_FS = i; document.body.classList.add("locked"); } else { PH_FS = -1; lockBody(); }
+  setTimeout(function(){ phApply(i); }, 30);
 }
 function photosHtml(){
-  if (!PH.date) { var n = phNowParts(); PH.date = n.date; PH.time = n.time; }
   var FSI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-  return '<section class="section"><h2 class="h2">Remonter le temps</h2><p class="muted small" style="margin:-4px 0 12px">La photo panoramique de la cam au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
-    '<div class="chips" role="group" aria-label="Caméra">'+PH_CAMS.map(function(c, i){ return '<button class="chip" data-phcam="'+i+'" aria-pressed="'+(PH.cam===i)+'">'+esc(c.n)+(c.alt?' <small style="opacity:.7">'+c.alt+' m</small>':'')+'</button>'; }).join("")+'</div>'+
-    '<div class="phwhen"><label>Jour<input type="date" id="phdate" value="'+PH.date+'" max="'+phNowParts().date+'"></label><label>Heure<input type="time" id="phtime" step="600" value="'+PH.time+'"></label></div>'+
-    '<div class="phnav"><button data-phstep="-60" aria-label="Une heure plus tôt">−1 h</button><button data-phstep="-10" aria-label="10 minutes plus tôt">−10′</button><button data-phstep="now">Maintenant</button><button data-phstep="10" aria-label="10 minutes plus tard">+10′</button><button data-phstep="60" aria-label="Une heure plus tard">+1 h</button></div>'+
-    '<div class="phwrap" id="phwrap"><div class="phstage" id="phstage"><img id="phimg" alt="Panorama de la webcam" draggable="false" style="display:none"></div>'+
-      '<div class="phtools"><button data-phz="out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-phz="reset" id="phlvl" class="lvl" aria-label="Revenir au cadrage de départ">1×</button><button data-phz="in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-phz="fs" aria-label="Plein écran">'+FSI+'</button></div></div>'+
-    '<p class="phstatus" id="phstatus" role="status"></p></section>';
+  var max = phNowParts().date;
+  return PH_CAMS.map(function(c, i){
+    var S = phState(i);
+    return '<section class="section phcam"><div class="phhead"><h2 class="h2">'+esc(c.n)+'</h2>'+(c.alt?'<span class="phalt">'+c.alt+' m</span>':'')+'</div>'+
+      '<div class="phwrap" id="phwrap-'+i+'"><div class="phstage" id="phstage-'+i+'"><img id="phimg-'+i+'" alt="Panorama de la webcam '+esc(c.n)+'" draggable="false" style="display:none"></div>'+
+        '<div class="phtools"><button data-phz="out" data-i="'+i+'" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-phz="reset" data-i="'+i+'" id="phlvl-'+i+'" class="lvl" aria-label="Revenir au cadrage de départ">1×</button><button data-phz="in" data-i="'+i+'" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-phz="fs" data-i="'+i+'" aria-label="Plein écran">'+FSI+'</button></div></div>'+
+      '<p class="phstatus" id="phstatus-'+i+'" role="status"></p>'+
+      '<div class="phwhen"><label>Jour<input type="date" id="phdate-'+i+'" data-i="'+i+'" value="'+S.date+'" max="'+max+'"></label><label>Heure<input type="time" id="phtime-'+i+'" data-i="'+i+'" step="600" value="'+S.time+'"></label></div>'+
+      '<div class="phnav"><button data-phstep="-60" data-i="'+i+'" aria-label="Une heure plus tôt">−1 h</button><button data-phstep="-10" data-i="'+i+'" aria-label="10 minutes plus tôt">−10′</button><button data-phstep="now" data-i="'+i+'">Maintenant</button><button data-phstep="10" data-i="'+i+'" aria-label="10 minutes plus tard">+10′</button><button data-phstep="60" data-i="'+i+'" aria-label="Une heure plus tard">+1 h</button></div>'+
+    '</section>';
+  }).join("");
 }
-function photosInit(){ phBind(); phLoad(); }
+var phIO = null;
+function photosInit(){
+  PH_FS = -1;
+  PH_CAMS.forEach(function(_, i){ phBind(i); phState(i).loaded = false; });
+  // on ne cherche la photo d'une cam que quand elle arrive à l'écran
+  if (phIO) phIO.disconnect();
+  if ("IntersectionObserver" in window) {
+    phIO = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { var i = +e.target.id.split("-")[1]; phIO.unobserve(e.target); phLoad(i); } }); }, { rootMargin:"300px 0px" });
+    PH_CAMS.forEach(function(_, i){ var w = phEl(i, "wrap"); if (w) phIO.observe(w); });
+  } else PH_CAMS.forEach(function(_, i){ phLoad(i); });
+}
 
 function renderCams(){
   setAccent(playerLevel(totalXp()));
   $("#view").innerHTML = '<h1 class="h1">Webcams</h1><p class="muted" style="margin:8px 0 0">Alpe d\'Huez : regarde la neige et la visibilité avant de monter.</p>'+
     '<div class="camframe big"><iframe src="'+camSrc(CAM_IDS)+'" title="Toutes les webcams de l\'Alpe d\'Huez" allow="fullscreen" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'+fsBtn(CAM_IDS.join(","))+'</div>'+
     '<p class="muted small" style="margin-top:8px">Toutes les caméras à la suite. Le bouton en bas à droite met la cam en plein écran : tourne ton téléphone pour la voir en grand.</p>'+
+    '<h2 class="h2" style="margin-top:30px">Caméra par caméra</h2><p class="muted small" style="margin:-4px 0 0">Pour chaque cam, la photo panoramique au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
     photosHtml()+
-    '<section class="section"><h2 class="h2">Caméra par caméra</h2><div class="camgrid">'+CAM_IDS.map(function(id){
-      return '<div class="camframe"><iframe src="'+camSrc([id])+'" title="Webcam '+id+'" allow="fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'+fsBtn(String(id))+'</div>';
-    }).join("")+'</div><p class="camnote">Images fournies par la station de l\'Alpe d\'Huez (Skaping), mises à jour régulièrement.</p></section>';
+    '<p class="camnote">Images fournies par la station de l\'Alpe d\'Huez (Skaping).</p>';
 }
 
 /* ---------------- PROFIL ---------------- */
@@ -1919,9 +1939,8 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-camfs"))) return openCamFs(a);
   if (el.hasAttribute("data-camfs-close")) return closeCamFs();
   if ((a = el.getAttribute("data-camzoom"))) return camZoomBtn(a);
-  if ((a = el.getAttribute("data-phcam"))) { PH.cam = +a; document.querySelectorAll("[data-phcam]").forEach(function(b){ b.setAttribute("aria-pressed", b === el); }); return phLoad(); }
-  if ((a = el.getAttribute("data-phstep"))) { if (a === "now") { var n = phNowParts(); PH.date = n.date; PH.time = n.time; $("#phdate").value = PH.date; $("#phtime").value = PH.time; return phLoad(); } return phShift(+a); }
-  if ((a = el.getAttribute("data-phz"))) { var bb = phBox(); if (a === "in") return phZoomAt(PH.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(PH.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(true); if (a === "fs") return phToggleFs(); }
+  if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
+  if ((a = el.getAttribute("data-phz"))) { var zi = +el.getAttribute("data-i"), zs = phState(zi), bb = phBox(zi); if (a === "in") return phZoomAt(zi, zs.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(zi, zs.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(zi); if (a === "fs") return phToggleFs(zi); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
     wipe(); S = fresh(); S.t = Date.now(); S.resetAt = S.t; saveLocal(); cloudSave(); OB = { step:0, level:0, stance:"regular" }; UI.tab = "home"; render(); $("#onb").classList.add("show"); renderOnb(); lockBody();
   }, true);
@@ -1955,10 +1974,11 @@ document.addEventListener("click", function(e){
   }
 });
 document.addEventListener("change", function(e){
-  if (e.target.id === "phdate" && e.target.value) { PH.date = e.target.value; phLoad(); }
-  if (e.target.id === "phtime" && e.target.value) { PH.time = e.target.value.slice(0,5); phLoad(); }
+  var di = e.target.getAttribute && e.target.getAttribute("data-i");
+  if (di != null && e.target.value && /^phdate-/.test(e.target.id)) { phState(+di).date = e.target.value; phLoad(+di); }
+  if (di != null && e.target.value && /^phtime-/.test(e.target.id)) { phState(+di).time = e.target.value.slice(0,5); phLoad(+di); }
 });
-window.addEventListener("resize", function(){ if ($("#phstage") && PH.w) phApply(); });
+window.addEventListener("resize", function(){ PH_CAMS.forEach(function(_, i){ if (phEl(i, "stage") && PHS[i] && PHS[i].w) phApply(i); }); });
 document.addEventListener("input", function(e){
   if (e.target.id !== "notes") return;
   var id = sheetStack[sheetStack.length-1], v = e.target.value;
@@ -1967,7 +1987,7 @@ document.addEventListener("input", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("#camfs").classList.contains("show")) { closeCamFs(); return; }
-  if (PH.fs) { phToggleFs(); return; }
+  if (PH_FS >= 0) { phToggleFs(PH_FS); return; }
   if ($("#dlg").classList.contains("show")) { $("#dlg").classList.remove("show"); return; }
   if ($("#sheet").classList.contains("open")) closeSheet();
 });
