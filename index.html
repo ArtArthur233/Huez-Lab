@@ -461,21 +461,23 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .camframe.big{margin-top:18px;border-color:color-mix(in srgb,var(--lv) 45%,transparent)}
 .camframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .camgrid{display:grid;gap:10px}
-.phwhen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.phwhen label{display:grid;gap:4px;color:var(--frost);font-size:13px;font-weight:600}
-.phwhen input{width:100%;min-height:46px;padding:0 12px;border-radius:14px;background:var(--slope);border:1px solid var(--line);color:var(--snow);font:inherit;font-size:16px;color-scheme:dark}
-.phnav{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
-.phnav button{flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:var(--slope);border:1px solid var(--line);font-size:14px;font-weight:600}
+.phwhen{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.phwhen label{display:grid;gap:4px;min-width:0;color:var(--frost);font-size:13px;font-weight:600}
+.phwhen input{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:0;padding:0 10px;border-radius:14px;background:var(--slope);border:1px solid var(--line);color:var(--snow);font:inherit;font-size:16px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:center}
+.phwhen input::-webkit-date-and-time-value{text-align:center}
+.phnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.phnav button{min-width:0;min-height:44px;padding:0 4px;border-radius:12px;background:var(--slope);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
 .phwrap{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#0B1020;border:1px solid var(--line)}
 .phstage{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:grab}
 .phstage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 .phtools{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(6,9,20,.72);border:1px solid rgba(238,242,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.phtools button{min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#EEF2FF;font-weight:700;font-size:14px;padding:0 6px}
+.phtools button{min-width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#EEF2FF;font-weight:700;font-size:14px;padding:0 6px}
 .phtools button svg{width:19px;height:19px}
 .phtools .lvl{min-width:50px;font-variant-numeric:tabular-nums}
 .phwrap.fs{position:fixed;inset:0;z-index:75;margin:0;border-radius:0;border:0;background:#000;display:flex;align-items:center}
 .phwrap.fs .phstage{width:100%;height:100%;aspect-ratio:auto}
 .phwrap.fs .phtools{bottom:calc(var(--sab) + 14px);right:50%;transform:translateX(50%)}
+.phwrap.fs .phtools button{min-width:44px;height:44px}
 .phstatus{margin-top:8px;font-size:14px;color:var(--frost);min-height:20px}
 .phstatus.ok{color:var(--snow);font-weight:600}
 .phstatus.err{color:#FF8A8D}
@@ -512,6 +514,15 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cams .go{margin-left:auto;flex:none;color:var(--dim)}
 .cams .go svg{width:18px;height:18px}
 .camnote{margin-top:16px;color:var(--dim);font-size:13.5px;line-height:1.45}
+/* ---------- petits écrans ---------- */
+.prof>div{min-width:0}
+.prof .lv{font-size:clamp(30px,11.5vw,50px);overflow-wrap:anywhere}
+.wlist{grid-template-columns:minmax(0,1fr)}
+.wcard{min-width:0;max-width:100%}
+.wcard>span{min-width:0}
+.pathhead{flex-wrap:wrap;row-gap:4px}
+.lvsign .t{overflow-wrap:anywhere;font-size:clamp(26px,9vw,40px)}
+.lvsign>div{min-width:0}
 .anim3d{position:relative;border-radius:16px;overflow:hidden;background:#0B1020;aspect-ratio:680/380;margin-bottom:10px}
 .anim3d video{display:block;width:100%;height:100%;object-fit:cover}
 .anim3d-tag{position:absolute;top:8px;left:8px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:999px;background:rgba(11,16,32,.7);color:var(--lv,#7CE0C3);border:1px solid rgba(238,242,255,.18)}
@@ -1638,19 +1649,20 @@ document.addEventListener("fullscreenchange", function(){ if (!document.fullscre
 /* ---------------- PHOTOS DES WEBCAMS (date + heure au choix) ---------------- */
 // Les caméras Skaping déposent leurs panoramas ici : /{station}/{camera}/{AAAA}/{MM}/{JJ}/large/{HH-MM}.jpg
 // Seul "le-signal" est confirmé ; pour les autres, on essaie plusieurs noms et on garde celui qui répond.
-var PH_BASE = "https://skaping.s3.gra.io.cloud.ovh.net/alpes-d-huez/";
+var PH_BASE = "https://skaping.s3.gra.io.cloud.ovh.net/";
 var PH_CAMS = [
-  { n:"Le Signal", alt:"2100", slugs:["le-signal"] },
-  { n:"Pic Blanc", alt:"3330", slugs:["pic-blanc","picblanc","pic-blanc-3330"] },
-  { n:"Herpie", alt:"3060", slugs:["herpie","l-herpie","marmottes-3"] },
-  { n:"Lac Blanc", alt:"2700", slugs:["lac-blanc","dmc-2"] },
-  { n:"Les Jeux", alt:"2100", slugs:["les-jeux","jeux"] },
-  { n:"Alpette", alt:"", slugs:["alpette","l-alpette"] }
+  { n:"Le Signal", alt:"2100", path:"alpes-d-huez/le-signal" },
+  { n:"Pic Blanc", alt:"3330", path:"alpes-d-huez/pic-blanc" },
+  { n:"Marmottes", alt:"3060", path:"alpes-d-huez/3060m" },
+  { n:"L'Herpie", alt:"", path:"alpe-dhuez/herpie" },
+  { n:"DMC 2", alt:"2700", path:"alpe-d-huez/2700m" },
+  { n:"DMC 1", alt:"2100", path:"alpes-d-huez/2100m" },
+  { n:"Auris · Signal de l'Homme", alt:"2176", path:"alpes-d-huez/auris" }
 ];
-var PH = { cam:0, date:"", time:"", slug:{}, busy:0, url:"", label:"", k:1, x:0, y:0, w:0, h:0, fs:false };
+var PH = { cam:0, date:"", time:"", rem:{}, busy:0, url:"", label:"", k:1, x:0, y:0, w:0, h:0, fs:false };
 function phPad(n){ return (n<10?"0":"")+n; }
 function phNowParts(){ var d = new Date(); return { date: d.getFullYear()+"-"+phPad(d.getMonth()+1)+"-"+phPad(d.getDate()), time: phPad(d.getHours())+":"+phPad(Math.floor(d.getMinutes()/10)*10) }; }
-function phUrl(slug, dt){ return PH_BASE+slug+"/"+dt.getFullYear()+"/"+phPad(dt.getMonth()+1)+"/"+phPad(dt.getDate())+"/large/"+phPad(dt.getHours())+"-"+phPad(dt.getMinutes())+".jpg"; }
+function phUrl(path, dt){ return PH_BASE+path+"/"+dt.getFullYear()+"/"+phPad(dt.getMonth()+1)+"/"+phPad(dt.getDate())+"/large/"+phPad(dt.getHours())+"-"+phPad(dt.getMinutes())+".jpg"; }
 function phTry(url){
   return new Promise(function(res){
     var im = new Image(), done = false, to = setTimeout(function(){ fin(null); }, 7000);
@@ -1659,26 +1671,29 @@ function phTry(url){
     im.src = url;
   });
 }
-// heures candidates : la plus proche d'abord, par pas de 5 min, jusqu'à ±90 min (couvre aussi un décalage d'une heure)
-function phCandidates(date, time){
-  var p = date.split("-"), t = time.split(":"), base = new Date(+p[0], +p[1]-1, +p[2], +t[0], Math.round(+t[1]/5)*5);
-  var out = [], now = Date.now() + 5*60000;
-  for (var i = 0; i <= 18; i++) {
-    [i, -i].forEach(function(s, j){ if (i === 0 && j) return; var d = new Date(base.getTime() + s*5*60000); if (d.getTime() <= now) out.push(d); });
+// Heures candidates, la plus proche d'abord. Chaque cam a son propre rythme (ex. :30, :51, :46) :
+// si on connaît déjà le chiffre des minutes d'une photo de cette cam, on essaie d'abord toutes les 10 min sur ce rythme,
+// sinon (ou si rien) on balaie minute par minute.
+function phBaseDate(date, time){ var p = date.split("-"), t = time.split(":"); return new Date(+p[0], +p[1]-1, +p[2], +t[0], +t[1]); }
+function phCandidates(date, time, rem){
+  var base = phBaseDate(date, time), now = Date.now() + 60000, out = [], seen = {};
+  function add(d){ var k = d.getTime(); if (k <= now && !seen[k]) { seen[k] = 1; out.push(d); } }
+  if (rem != null) {
+    var b = new Date(base.getTime()); b.setMinutes(b.getMinutes() - ((b.getMinutes() - rem + 10) % 10));
+    var list = []; for (var i = -12; i <= 12; i++) list.push(new Date(b.getTime() + i*600000));
+    list.sort(function(x, y){ return Math.abs(x-base) - Math.abs(y-base); }).forEach(add);
   }
+  for (var m = 0; m <= 45; m++) { add(new Date(base.getTime() + m*60000)); if (m) add(new Date(base.getTime() - m*60000)); }
   return out;
 }
 function phFind(camIdx, date, time, token){
-  var cam = PH_CAMS[camIdx], slugs = PH.slug[camIdx] ? [PH.slug[camIdx]] : cam.slugs.slice(), cands = phCandidates(date, time);
-  var tries = []; cands.forEach(function(d){ slugs.forEach(function(sl){ tries.push({ sl:sl, d:d }); }); });
-  var i = 0;
+  var cam = PH_CAMS[camIdx], tries = phCandidates(date, time, PH.rem[camIdx]), i = 0;
   return new Promise(function(res){
-    (function next(){ // 6 essais à la fois, on garde le plus proche de l'heure demandée
-      if (token !== PH.busy) return res(null);
-      if (i >= tries.length) return res(null);
-      var batch = tries.slice(i, i+6); i += 6;
-      Promise.all(batch.map(function(t){ return phTry(phUrl(t.sl, t.d)); })).then(function(ims){
-        for (var j = 0; j < ims.length; j++) if (ims[j]) { PH.slug[camIdx] = batch[j].sl; return res({ im:ims[j], d:batch[j].d }); }
+    (function next(){ // 10 essais à la fois, on garde le plus proche de l'heure demandée
+      if (token !== PH.busy || i >= tries.length) return res(null);
+      var batch = tries.slice(i, i+10); i += 10;
+      Promise.all(batch.map(function(d){ return phTry(phUrl(cam.path, d)); })).then(function(ims){
+        for (var j = 0; j < ims.length; j++) if (ims[j]) { PH.rem[camIdx] = batch[j].getMinutes() % 10; return res({ im:ims[j], d:batch[j] }); }
         next();
       });
     })();
@@ -1760,7 +1775,7 @@ function photosHtml(){
   return '<section class="section"><h2 class="h2">Remonter le temps</h2><p class="muted small" style="margin:-4px 0 12px">La photo panoramique de la cam au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
     '<div class="chips" role="group" aria-label="Caméra">'+PH_CAMS.map(function(c, i){ return '<button class="chip" data-phcam="'+i+'" aria-pressed="'+(PH.cam===i)+'">'+esc(c.n)+(c.alt?' <small style="opacity:.7">'+c.alt+' m</small>':'')+'</button>'; }).join("")+'</div>'+
     '<div class="phwhen"><label>Jour<input type="date" id="phdate" value="'+PH.date+'" max="'+phNowParts().date+'"></label><label>Heure<input type="time" id="phtime" step="600" value="'+PH.time+'"></label></div>'+
-    '<div class="phnav"><button data-phstep="-60">−1 h</button><button data-phstep="-10">−10 min</button><button data-phstep="now">Maintenant</button><button data-phstep="10">+10 min</button><button data-phstep="60">+1 h</button></div>'+
+    '<div class="phnav"><button data-phstep="-60" aria-label="Une heure plus tôt">−1 h</button><button data-phstep="-10" aria-label="10 minutes plus tôt">−10′</button><button data-phstep="now">Maintenant</button><button data-phstep="10" aria-label="10 minutes plus tard">+10′</button><button data-phstep="60" aria-label="Une heure plus tard">+1 h</button></div>'+
     '<div class="phwrap" id="phwrap"><div class="phstage" id="phstage"><img id="phimg" alt="Panorama de la webcam" draggable="false" style="display:none"></div>'+
       '<div class="phtools"><button data-phz="out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-phz="reset" id="phlvl" class="lvl" aria-label="Revenir au cadrage de départ">1×</button><button data-phz="in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-phz="fs" aria-label="Plein écran">'+FSI+'</button></div></div>'+
     '<p class="phstatus" id="phstatus" role="status"></p></section>';
