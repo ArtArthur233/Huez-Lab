@@ -87,12 +87,12 @@ p{margin:0}
 /* ---------- barre d'onglets ---------- */
 .tabbar{
   position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:20;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  padding:6px 4px calc(var(--sab) + 6px);
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  padding:6px 2px calc(var(--sab) + 6px);
   background:rgba(7,10,24,.78);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
   border-top:1px solid var(--line);
 }
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--dim);font-size:11.5px;font-weight:600;transition:color .2s}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;min-width:0;color:var(--dim);font-size:clamp(9.5px,2.8vw,11.5px);letter-spacing:-.01em;white-space:nowrap;font-weight:600;transition:color .2s}
 .tab svg{width:25px;height:25px}
 .tab[aria-current="page"]{color:var(--snow)}
 .tab[aria-current="page"] svg{color:var(--lv);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--lv) 60%,transparent))}
@@ -534,6 +534,35 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .passcard .pc-go{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:14px;background:var(--snow);color:var(--night);font-weight:800;font-size:15px}
 .passcard .pc-go svg{width:18px;height:18px}
 
+/* ---------- conditions ---------- */
+.cd-bar{display:flex;align-items:center;justify-content:space-between;margin-top:14px;min-height:44px}
+.cond{margin-top:14px;padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(238,242,255,.06),rgba(238,242,255,.02));border:1px solid var(--line-2,rgba(238,242,255,.16))}
+.cd-head{display:flex;align-items:flex-start;gap:10px}
+.cd-head .h2{margin:0;font-size:24px}
+.cd-head .phalt{margin-left:auto}
+.cd-now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:12px}
+.cd-snow,.cd-wx{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:18px;background:var(--slope);min-width:0}
+.cd-snow b{font-family:var(--display);font-weight:900;font-size:clamp(30px,10vw,44px);white-space:nowrap;line-height:.9;color:var(--snow)}
+.cd-snow b small{font-size:14px;color:var(--frost);margin-left:3px}
+.cd-snow span{color:var(--frost);font-size:13px}
+.cd-snow em{font-style:normal;color:var(--lv);font-weight:700;font-size:13px;margin-top:4px}
+.cd-wx{position:relative}
+.cd-wx b{font-family:var(--display);font-weight:800;font-size:34px;line-height:.9}
+.cd-wx>span:nth-of-type(2){font-weight:600;font-size:14px}
+.cd-ic{position:absolute;top:10px;right:10px;width:30px;height:30px;color:var(--lv)}
+.cd-ic svg{width:100%;height:100%}
+.cd-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.cd-day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:14px;background:rgba(238,242,255,.04);text-align:center;min-width:0}
+.cd-dn{font-size:12px;font-weight:700;color:var(--frost)}
+.cd-di{width:26px;height:26px;color:var(--snow)}
+.cd-di svg{width:100%;height:100%}
+.cd-t{font-size:12.5px;color:var(--frost);white-space:nowrap}
+.cd-t b{color:var(--snow);font-size:14px}
+.cd-sf{font-size:12px;white-space:nowrap;font-weight:700;color:var(--dim)}
+.cd-sf.on{color:var(--lv)}
+.cd-g{font-size:11.5px;color:var(--frost)}
+.cd-g small{font-size:10px}
+
 /* ---------- petits écrans ---------- */
 .prof>div{min-width:0}
 .prof .lv{font-size:clamp(30px,11.5vw,50px);overflow-wrap:anywhere}
@@ -555,6 +584,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Accueil</button>
     <button class="tab" data-tab="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="7" cy="19" r="2.2"/><path d="M8 6.2c5 1 8 2 8.4 4M16.2 13.6c-1.5 2.5-4.6 3.8-7 4.6"/></svg>Parcours</button>
     <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>Forfait</button>
+    <button class="tab" data-tab="cond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>Conditions</button>
     <button class="tab" data-tab="cams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.4"/></svg>Webcams</button>
     <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Profil</button>
   </nav>
@@ -1844,6 +1874,99 @@ function renderPass(){
     '<p class="camnote">Le site s\'ouvre dans ton navigateur. Park Lab ne voit ni tes identifiants ni ton compte.</p>';
 }
 
+/* ---------------- CONDITIONS (Open-Meteo, sans clé) ---------------- */
+// Neige et météo estimées par le modèle météo à l'altitude de chaque tronçon. Coordonnées approximatives.
+var COND_SPOTS = [
+  { n:"Station", d:"Alpe d'Huez, front de neige", alt:1860, lat:45.0925, lon:6.0700 },
+  { n:"Auris", d:"Signal de l'Homme", alt:2176, lat:45.0560, lon:6.0790 },
+  { n:"DMC 1", d:"Gare intermédiaire", alt:2100, lat:45.1010, lon:6.0800 },
+  { n:"Lac Blanc", d:"DMC 2", alt:2700, lat:45.1190, lon:6.0960 },
+  { n:"Marmottes", d:"Haut du secteur", alt:3060, lat:45.1330, lon:6.0980 },
+  { n:"Pic Blanc", d:"Sommet du domaine", alt:3330, lat:45.1235, lon:6.1140 }
+];
+var COND_KEY = "parklab.cond.v1", COND = { data:null, at:0, busy:false, err:"" };
+function condUrl(){
+  var c = COND_SPOTS;
+  return "https://api.open-meteo.com/v1/forecast?latitude="+c.map(function(x){ return x.lat; }).join(",")+
+    "&longitude="+c.map(function(x){ return x.lon; }).join(",")+"&elevation="+c.map(function(x){ return x.alt; }).join(",")+
+    "&current=temperature_2m,apparent_temperature,snow_depth,weather_code,wind_speed_10m,wind_gusts_10m"+
+    "&hourly=snowfall,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max,precipitation_probability_max"+
+    "&timezone=Europe%2FParis&past_days=1&forecast_days=6";
+}
+function condLoad(force){
+  if (COND.busy) return;
+  if (!force && COND.data && Date.now() - COND.at < 20*60000) return;
+  COND.busy = true; COND.err = ""; if (UI.tab === "cond") renderCond();
+  var ctl = ("AbortController" in window) ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
+  fetch(condUrl(), ctl ? { signal: ctl.signal } : {}).then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(function(j){
+    var arr = Array.isArray(j) ? j : [j];
+    if (!arr.length || !arr[0].current) throw new Error("réponse vide");
+    COND.data = arr; COND.at = Date.now();
+    try { localStorage.setItem(COND_KEY, JSON.stringify({ at:COND.at, data:arr })); } catch(e){}
+  }).catch(function(e){ COND.err = "Impossible de charger la météo pour l'instant."; }).then(function(){
+    clearTimeout(to); COND.busy = false; if (UI.tab === "cond") renderCond();
+  });
+}
+(function(){ try { var c = JSON.parse(localStorage.getItem(COND_KEY)); if (c && Array.isArray(c.data)) { COND.data = c.data; COND.at = c.at || 0; } } catch(e){} })();
+var WX = {
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+  part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5.2a3.6 3.6 0 0 1 5.6 2.2"/><path d="M7 19h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-.9A3.9 3.9 0 0 0 7 19z"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1A4.3 4.3 0 0 0 6.5 18.5z"/></svg>',
+  fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
+  rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1 4.3 4.3 0 0 0-.6 9z"/><path d="M8 18l-1 2.5M12.5 18l-1 2.5M17 18l-1 2.5"/></svg>',
+  snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 13.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1 4.3 4.3 0 0 0-.6 9z"/><circle cx="8" cy="18" r=".9" fill="currentColor"/><circle cx="12" cy="20" r=".9" fill="currentColor"/><circle cx="16" cy="18" r=".9" fill="currentColor"/></svg>',
+  storm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1 4.3 4.3 0 0 0-.6 9z"/><path d="M12.5 15.5 10.5 19h3l-2 3.5"/></svg>'
+};
+function wx(code){
+  code = +code;
+  if (code === 0) return { i:"sun", t:"Grand soleil" };
+  if (code === 1) return { i:"sun", t:"Plutôt ensoleillé" };
+  if (code === 2) return { i:"part", t:"Éclaircies" };
+  if (code === 3) return { i:"cloud", t:"Couvert" };
+  if (code === 45 || code === 48) return { i:"fog", t:"Brouillard" };
+  if (code >= 51 && code <= 57) return { i:"rain", t:"Bruine" };
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { i:"rain", t:"Pluie" };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { i:"snow", t: code === 75 || code === 86 ? "Fortes chutes de neige" : "Neige" };
+  if (code >= 95) return { i:"storm", t:"Orage" };
+  return { i:"cloud", t:"Nuageux" };
+}
+function rnd(x){ return x == null || isNaN(x) ? "–" : Math.round(x); }
+function condSpotHtml(spot, d){
+  var c = d.current || {}, dl = d.daily || {}, hr = d.hourly || {};
+  var w = wx(c.weather_code), snow = c.snow_depth == null ? null : Math.round(c.snow_depth*100);
+  // neige tombée sur les dernières 24 h (horaire, en cm)
+  var fresh = 0, nowT = c.time ? new Date(c.time).getTime() : Date.now();
+  (hr.time || []).forEach(function(t, k){ var tt = new Date(t).getTime(); if (tt <= nowT && tt > nowT - 864e5) fresh += (+hr.snowfall[k] || 0); });
+  var iso = null; (hr.time || []).forEach(function(t, k){ if (iso == null && new Date(t).getTime() >= nowT) iso = hr.freezing_level_height[k]; });
+  var days = (dl.time || []).map(function(t, k){ return { t:t, k:k }; }).filter(function(o){ return o.t >= (c.time || "").slice(0,10); }).slice(0,5);
+  var dn = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  return '<section class="cond">'+
+    '<div class="cd-head"><div style="min-width:0"><h2 class="h2">'+esc(spot.n)+'</h2><p class="muted small">'+esc(spot.d)+'</p></div><span class="phalt">'+spot.alt+' m</span></div>'+
+    '<div class="cd-now"><div class="cd-snow"><b>'+(snow == null ? "–" : snow)+'<small>cm</small></b><span>de neige au sol</span>'+(fresh >= 0.5 ? '<em>+'+Math.round(fresh)+' cm en 24 h</em>' : '')+'</div>'+
+      '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'° · vent '+rnd(c.wind_speed_10m)+' km/h, rafales '+rnd(c.wind_gusts_10m)+'</span>'+(iso != null ? '<span class="muted tiny">Isotherme 0 °C : '+(Math.round(iso/50)*50)+' m</span>' : '')+'</div></div>'+
+    '<div class="cd-days">'+days.map(function(o, n){
+      var k = o.k, dw = wx(dl.weather_code[k]), dt = new Date(o.t+"T12:00:00"), sf = +dl.snowfall_sum[k] || 0;
+      return '<div class="cd-day"><span class="cd-dn">'+(n === 0 ? "Auj." : dn[dt.getDay()])+'</span><span class="cd-di" title="'+esc(dw.t)+'">'+WX[dw.i]+'</span>'+
+        '<span class="cd-t"><b>'+rnd(dl.temperature_2m_max[k])+'°</b> '+rnd(dl.temperature_2m_min[k])+'°</span>'+
+        '<span class="cd-sf'+(sf >= 1 ? ' on' : '')+'">'+(sf >= 1 ? '+'+Math.round(sf)+' cm' : '–')+'</span>'+
+        '<span class="cd-g">'+rnd(dl.wind_gusts_10m_max[k])+'<small> km/h</small></span></div>';
+    }).join("")+'</div>'+
+  '</section>';
+}
+function renderCond(){
+  setAccent(playerLevel(totalXp()));
+  var head = '<h1 class="h1">Conditions</h1><p class="muted" style="margin:8px 0 0">Neige au sol et météo des 5 prochains jours, tronçon par tronçon, du bas au sommet.</p>';
+  var bar = '<div class="cd-bar"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh>Actualiser</button></div>';
+  var body;
+  if (COND.data) {
+    var order = COND_SPOTS.map(function(s, i){ return i; }).sort(function(a, b){ return COND_SPOTS[a].alt - COND_SPOTS[b].alt; });
+    body = order.map(function(i){ return COND.data[i] ? condSpotHtml(COND_SPOTS[i], COND.data[i]) : ""; }).join("");
+  } else body = '<div class="empty">'+(COND.err ? esc(COND.err) : "Chargement de la météo…")+'</div>';
+  $("#view").innerHTML = head + bar + (COND.err && COND.data ? '<p class="phstatus err">'+esc(COND.err)+' Données affichées : dernière mise à jour.</p>' : '') + body +
+    '<p class="camnote">Estimations du modèle météo à l\'altitude de chaque tronçon (Open-Meteo), pas les hauteurs mesurées par la station. Les jours : max / min, neige attendue, rafales max.</p>';
+  condLoad(false);
+}
+
 /* ---------------- PROFIL ---------------- */
 function badges(){
   var st = TR.map(function(t){ return ts(t.id).status; });
@@ -1954,6 +2077,7 @@ function render(){
   else if (UI.tab === "workouts") renderWorkouts();
   else if (UI.tab === "cams") { renderCams(); photosInit(); }
   else if (UI.tab === "pass") renderPass();
+  else if (UI.tab === "cond") renderCond();
   else renderProfile();
 }
 function goTab(t){ UI.tab = t; render(); window.scrollTo(0,0); }
@@ -1969,6 +2093,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; persist(); return renderProfile(); }
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
   if ((a = el.getAttribute("data-camfs"))) return openCamFs(a);
+  if (el.hasAttribute("data-cond-refresh")) return condLoad(true);
   if (el.hasAttribute("data-camfs-close")) return closeCamFs();
   if ((a = el.getAttribute("data-camzoom"))) return camZoomBtn(a);
   if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
