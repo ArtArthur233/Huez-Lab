@@ -570,6 +570,18 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cd-g{font-size:11.5px;color:var(--frost)}
 .cd-g small{font-size:10px}
 
+.cd-past{margin-top:12px;padding:12px;border-radius:18px;background:rgba(238,242,255,.04)}
+.cd-ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cd-ph b{font-size:14px}
+.cd-ph span{color:var(--frost);font-size:12.5px}
+.cd-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:96px;margin-top:10px;align-items:end}
+.cd-bar{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.cd-bar i{display:block;width:70%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--lv),color-mix(in srgb,var(--lv) 45%,transparent));max-height:62px}
+.cd-bar .v{font-size:11.5px;font-weight:700;color:var(--snow);min-height:14px}
+.cd-bar .d{font-size:11px;color:var(--frost);text-transform:capitalize}
+.cd-fresh{margin-top:8px;font-size:13.5px;color:var(--frost);line-height:1.4}
+.cd-fresh.on{color:var(--lv);font-weight:700}
+
 /* ---------- petits écrans ---------- */
 .prof>div{min-width:0}
 .prof .lv{font-size:clamp(30px,11.5vw,50px);overflow-wrap:anywhere}
@@ -1898,7 +1910,7 @@ function condUrl(){
     "&longitude="+c.map(function(x){ return x.lon; }).join(",")+"&elevation="+c.map(function(x){ return x.alt; }).join(",")+
     "&current=temperature_2m,apparent_temperature,snow_depth,weather_code,wind_speed_10m,wind_gusts_10m"+
     "&hourly=snowfall,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max,precipitation_probability_max"+
-    "&timezone=Europe%2FParis&past_days=1&forecast_days=6";
+    "&timezone=Europe%2FParis&past_days=7&forecast_days=6";
 }
 function condLoad(force){
   if (COND.busy) return;
@@ -1947,10 +1959,26 @@ function condSpotHtml(spot, d){
   var iso = null; (hr.time || []).forEach(function(t, k){ if (iso == null && new Date(t).getTime() >= nowT) iso = hr.freezing_level_height[k]; });
   var days = (dl.time || []).map(function(t, k){ return { t:t, k:k }; }).filter(function(o){ return o.t >= (c.time || "").slice(0,10); }).slice(0,5);
   var dn = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  // les 7 jours passés : neige tombée chaque jour, pour savoir si elle est fraîche
+  var today = (c.time || "").slice(0,10);
+  var past = (dl.time || []).map(function(t, k){ return { t:t, sf:+dl.snowfall_sum[k] || 0 }; }).filter(function(o){ return o.t < today; }).slice(-7);
+  var pmax = Math.max.apply(null, past.map(function(o){ return o.sf; }).concat([1]));
+  var tot3 = 0, tot7 = 0; past.forEach(function(o, n){ tot7 += o.sf; if (n >= past.length - 3) tot3 += o.sf; });
+  var last = null; for (var q = past.length - 1; q >= 0; q--) if (past[q].sf >= 1) { last = { ago: past.length - q, sf: past[q].sf }; break; }
+  var fr = fresh >= 1 ? "Neige fraîche : il neige ou il a neigé ces dernières 24 h." :
+    last ? "Dernière chute "+(last.ago === 1 ? "hier" : "il y a "+last.ago+" jours")+" ("+Math.round(last.sf)+" cm)." + (last.ago >= 4 ? " Neige probablement tassée ou travaillée." : "") :
+    "Pas de neige tombée depuis plus d'une semaine.";
+  var pastHtml = past.length ? '<div class="cd-past"><div class="cd-ph"><b>Tombé ces 7 derniers jours</b><span>'+Math.round(tot7)+' cm · '+Math.round(tot3)+' cm sur 3 j</span></div>'+
+    '<div class="cd-bars">'+past.map(function(o, n){
+      var dt = new Date(o.t+"T12:00:00"), h = o.sf >= 0.5 ? Math.max(5, o.sf / pmax * 62) : 0;
+      return '<div class="cd-bar"><span class="v">'+(o.sf >= 0.5 ? Math.round(o.sf) : "")+'</span><i style="height:'+h+'px"></i><span class="d">'+(n === past.length - 1 ? "Hier" : dn[dt.getDay()].replace(".",""))+'</span></div>';
+    }).join("")+'</div><p class="cd-fresh'+(fresh >= 1 || (last && last.ago <= 2) ? ' on' : '')+'">'+esc(fr)+'</p></div>' : '';
   return '<section class="cond">'+
     '<div class="cd-head"><div style="min-width:0"><h2 class="h2">'+esc(spot.n)+'</h2><p class="muted small">'+esc(spot.d)+'</p></div><span class="phalt">'+spot.alt+' m</span></div>'+
     '<div class="cd-now"><div class="cd-snow"><b>'+(snow == null ? "–" : snow)+'<small>cm</small></b><span>de neige au sol</span>'+(fresh >= 0.5 ? '<em>+'+Math.round(fresh)+' cm en 24 h</em>' : '')+'</div>'+
       '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'° · vent '+rnd(c.wind_speed_10m)+' km/h, rafales '+rnd(c.wind_gusts_10m)+'</span>'+(iso != null ? '<span class="muted tiny">Isotherme 0 °C : '+(Math.round(iso/50)*50)+' m</span>' : '')+'</div></div>'+
+    pastHtml+
+    '<div class="cd-ph" style="margin-top:12px"><b>5 prochains jours</b></div>'+
     '<div class="cd-days">'+days.map(function(o, n){
       var k = o.k, dw = wx(dl.weather_code[k]), dt = new Date(o.t+"T12:00:00"), sf = +dl.snowfall_sum[k] || 0;
       return '<div class="cd-day"><span class="cd-dn">'+(n === 0 ? "Auj." : dn[dt.getDay()])+'</span><span class="cd-di" title="'+esc(dw.t)+'">'+WX[dw.i]+'</span>'+
