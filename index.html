@@ -1956,7 +1956,7 @@ function condSpotHtml(spot, d){
 function renderCond(){
   setAccent(playerLevel(totalXp()));
   var head = '<h1 class="h1">Conditions</h1><p class="muted" style="margin:8px 0 0">Neige au sol et météo des 5 prochains jours, tronçon par tronçon, du bas au sommet.</p>';
-  var bar = '<div class="cd-bar"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh>Actualiser</button></div>';
+  var bar = '<div class="cd-bar"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh aria-label="Actualiser maintenant">'+(COND.busy ? '' : 'Actualiser')+'</button></div>';
   var body;
   if (COND.data) {
     var order = COND_SPOTS.map(function(s, i){ return i; }).sort(function(a, b){ return COND_SPOTS[a].alt - COND_SPOTS[b].alt; });
@@ -2080,7 +2080,9 @@ function render(){
   else if (UI.tab === "cond") renderCond();
   else renderProfile();
 }
-function goTab(t){ UI.tab = t; render(); window.scrollTo(0,0); }
+function goTab(t){ UI.tab = t; if (t === "cond") condLoad(true); render(); window.scrollTo(0,0); }
+// on revient dans l'app sur l'onglet Conditions : on actualise aussi
+document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") condLoad(true); });
 
 document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
