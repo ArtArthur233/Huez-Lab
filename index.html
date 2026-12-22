@@ -522,6 +522,18 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cams .go{margin-left:auto;flex:none;color:var(--dim)}
 .cams .go svg{width:18px;height:18px}
 .camnote{margin-top:16px;color:var(--dim);font-size:13.5px;line-height:1.45}
+/* ---------- forfait ---------- */
+.passcard{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding:20px;border-radius:24px;text-decoration:none;color:var(--snow);aspect-ratio:1.586;justify-content:space-between;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--lv) 45%,transparent),transparent 60%),linear-gradient(150deg,#1B2650,#0B1020);border:1px solid color-mix(in srgb,var(--lv) 45%,transparent);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.passcard .pc-top{display:flex;align-items:center;justify-content:space-between}
+.passcard .pc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(7,10,24,.5);color:var(--lv)}
+.passcard .pc-ic svg{width:26px;height:26px}
+.passcard .pc-brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em}
+.passcard .pc-t{font-family:var(--display);font-weight:800;font-size:clamp(28px,9vw,38px);line-height:.95;text-transform:uppercase}
+.passcard .pc-d{color:#D4DAF0;font-size:15px;line-height:1.4}
+.passcard .pc-go{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;padding:0 16px;border-radius:14px;background:var(--snow);color:var(--night);font-weight:800;font-size:15px}
+.passcard .pc-go svg{width:18px;height:18px}
+
 /* ---------- petits écrans ---------- */
 .prof>div{min-width:0}
 .prof .lv{font-size:clamp(30px,11.5vw,50px);overflow-wrap:anywhere}
@@ -542,7 +554,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
   <nav class="tabbar" aria-label="Navigation principale">
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Accueil</button>
     <button class="tab" data-tab="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="7" cy="19" r="2.2"/><path d="M8 6.2c5 1 8 2 8.4 4M16.2 13.6c-1.5 2.5-4.6 3.8-7 4.6"/></svg>Parcours</button>
-    <button class="tab" data-tab="workouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M19 6l1.5-1.5"/></svg>Séances</button>
+    <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>Forfait</button>
     <button class="tab" data-tab="cams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.4"/></svg>Webcams</button>
     <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Profil</button>
   </nav>
@@ -1817,6 +1829,21 @@ function renderCams(){
     '<p class="camnote">Images fournies par la station de l\'Alpe d\'Huez (Skaping).</p>';
 }
 
+/* ---------------- FORFAIT ---------------- */
+var PASS_URL = "https://www.emblem-aeon.com/identification/";
+function renderPass(){
+  setAccent(playerLevel(totalXp()));
+  var card = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>';
+  var ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  $("#view").innerHTML = '<h1 class="h1">Forfait</h1><p class="muted" style="margin:8px 0 0">Ton pass EMBLEM pour l\'Alpe d\'Huez et Les 2 Alpes.</p>'+
+    '<a class="passcard" href="'+PASS_URL+'" target="_blank" rel="noopener">'+
+      '<span class="pc-top"><span class="pc-ic">'+card+'</span><span class="pc-brand">EMBLEM</span></span>'+
+      '<span class="pc-t">Mon compte forfait</span>'+
+      '<span class="pc-d">Connexion ou création de compte, renouvellement et offres de forfait de la saison.</span>'+
+      '<span class="pc-go">Ouvrir le site '+ext+'</span></a>'+
+    '<p class="camnote">Le site s\'ouvre dans ton navigateur. Park Lab ne voit ni tes identifiants ni ton compte.</p>';
+}
+
 /* ---------------- PROFIL ---------------- */
 function badges(){
   var st = TR.map(function(t){ return ts(t.id).status; });
@@ -1926,6 +1953,7 @@ function render(){
   else if (UI.tab === "path") renderPath();
   else if (UI.tab === "workouts") renderWorkouts();
   else if (UI.tab === "cams") { renderCams(); photosInit(); }
+  else if (UI.tab === "pass") renderPass();
   else renderProfile();
 }
 function goTab(t){ UI.tab = t; render(); window.scrollTo(0,0); }
