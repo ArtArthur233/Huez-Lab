@@ -45,6 +45,13 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#03050D}
+/* la page ne défile que verticalement : rien ne peut la tirer à gauche ou à droite */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+body{position:relative;width:100%}
+#app,#view{max-width:min(430px,100vw);overflow-x:clip}
+@supports not (overflow:clip){#app,#view{overflow-x:hidden}}
+.cond,.cond *{min-width:0}
+.cd-t{white-space:normal}
 body{
   margin:0;min-height:100vh;min-height:100dvh;color:var(--snow);font-family:var(--body);
   font-size:16px;line-height:1.45;background:#03050D;-webkit-font-smoothing:antialiased;
