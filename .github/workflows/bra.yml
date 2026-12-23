@@ -1,0 +1,38 @@
+name: Bulletin avalanche
+# Le bulletin sort vers 16 h et peut être corrigé ensuite : on regarde toutes les heures, plus souvent l'après-midi.
+on:
+  schedule:
+    - cron: "17 * * * *"
+    - cron: "37,57 14-17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bra
+jobs:
+  bra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire le bulletin Météo-France
+        id: read
+        env:
+          METEOFRANCE_KEY: ${{ secrets.METEOFRANCE_KEY }}
+        run: |
+          if [ -z "$METEOFRANCE_KEY" ]; then
+            echo "::notice::Ajoute le secret METEOFRANCE_KEY pour activer le bulletin avalanche."
+            exit 0
+          fi
+          mkdir -p out && python3 scripts/bra.py out/bra.json
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: Publier sur la branche data
+        if: steps.read.outputs.ok == '1'
+        run: |
+          if git fetch -q --depth 1 origin data && git show FETCH_HEAD:bra.json | cmp -s - out/bra.json; then
+            echo "Bulletin inchangé"; exit 0
+          fi
+          cd out && git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bra.json && git commit -qm "Bulletin avalanche"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data

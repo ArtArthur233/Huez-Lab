@@ -548,6 +548,13 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cd-wx>span:nth-of-type(2){font-weight:600;font-size:14px}
 .cd-ic{position:absolute;top:10px;right:10px;width:30px;height:30px;color:var(--lv)}
 .cd-ic svg{width:100%;height:100%}
+.bra{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:18px;background:var(--slope)}
+.bra-n{flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:30px;line-height:1;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(238,242,255,.35)}
+.bra-n.two{font-size:22px}
+.bra-n.off{background:var(--ridge-2);color:var(--frost)}
+.bra b{font-size:15px}
+.bra p{color:var(--frost);font-size:12.5px;line-height:1.35;margin-top:2px}
+.bra a{color:inherit;text-decoration:underline}
 .cd-days{position:relative;display:flex;gap:6px;margin:10px -14px 0;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .cd-days::-webkit-scrollbar{display:none}
 .cd-day.past{opacity:.72}
@@ -1422,7 +1429,7 @@ function pageSettled(){
   ensurePage(i-1); ensurePage(i); ensurePage(i+1);
   if (i === pageAt) return;
   pageAt = i;
-  if (PAGES[i].tab === "cond") condLoad(true);
+  if (PAGES[i].tab === "cond") { condLoad(true); braLoad(); }
   if (UI.popId && PAGES[i].sub === "path") renderPath();
 }
 function goPage(i){
@@ -2055,6 +2062,39 @@ function wx(code){
   return { i:"cloud", t:"Nuageux" };
 }
 function rnd(x){ return x == null || isNaN(x) ? "–" : Math.round(x); }
+/* Risque d'avalanche : uniquement le bulletin officiel de Météo-France (BERA, massif des Grandes Rousses),
+   déposé sur la branche data par .github/workflows/bra.yml. Jamais d'estimation maison, jamais de bulletin périmé. */
+var BRA_URL = "https://raw.githubusercontent.com/ArtArthur233/Huez-Lab/data/bra.json";
+var BRA_PAGE = "https://meteofrance.com/meteo-montagne/grandes-rousses";
+var BRA = { d:null, busy:false, done:false };
+var BRA_L = { 1:{ n:"Faible", c:"#CCFF66", t:"#0B1020" }, 2:{ n:"Limité", c:"#FFFF00", t:"#0B1020" }, 3:{ n:"Marqué", c:"#FF9900", t:"#0B1020" }, 4:{ n:"Fort", c:"#FF0000", t:"#fff" }, 5:{ n:"Très fort", c:"#000", t:"#fff" } };
+function braLoad(){
+  if (BRA.busy) return; BRA.busy = true;
+  var ctl = ("AbortController" in window) ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
+  fetch(BRA_URL, ctl ? { signal:ctl.signal, cache:"no-cache" } : { cache:"no-cache" }).then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(j){ BRA.d = j; }).catch(function(){ /* on garde le dernier bulletin lu : il s'efface seul à sa fin de validité */ })
+    .then(function(){ clearTimeout(to); BRA.busy = false; BRA.done = true; if (pageDone["p-cond"]) renderCond(); });
+}
+// niveau du bulletin à cette altitude ; null si le bulletin manque ou n'est plus valable
+function braAt(alt){
+  var b = BRA.d, now = Date.now(); if (!b || !(b.until > now) || !(b.issued <= now + 36e5)) return null;
+  var ok = function(x){ return x >= 1 && x <= 5; }, split = ok(b.r2), byAlt = split && b.alt > 0 && /^[<>]/.test(b.loc1 || "");
+  if (split && !byAlt) { var m = Math.max(b.r1||0, b.r2, b.e1||0, b.e2||0, b.max||0); return { from:m, to:m, note:"Selon le versant : "+Math.min(b.r1||m, b.r2)+" à "+m }; }
+  var up = byAlt && alt >= b.alt, r = up ? b.r2 : b.r1, e = up ? b.e2 : b.e1;
+  if (!ok(r)) r = b.max; if (!ok(r)) return null;
+  return { from:r, to:ok(e) ? e : r, note:byAlt ? (up ? "Au-dessus de " : "En dessous de ")+b.alt+" m" : "Toutes altitudes" };
+}
+function braWhen(ms, hour){
+  var d = new Date(ms), z = "Europe/Paris";
+  return d.toLocaleDateString("fr-FR", { timeZone:z, weekday:"short", day:"numeric" })+(hour ? " à "+(+d.toLocaleTimeString("fr-FR", { timeZone:z, hour:"2-digit", minute:"2-digit" }).slice(0,2))+"h" : "");
+}
+function braHtml(alt){
+  var a = braAt(alt), link = '<a href="'+BRA_PAGE+'" target="_blank" rel="noopener">Météo-France</a>';
+  if (!a) return '<div class="bra"><span class="bra-n off">?</span><div><b>Risque d\'avalanche</b><p>'+(BRA.done ? "Pas de bulletin valable ici. Vérifie sur "+link+"." : "Chargement du bulletin…")+'</p></div></div>';
+  var hi = Math.max(a.from, a.to), L = BRA_L[hi];
+  return '<div class="bra"><span class="bra-n'+(a.to !== a.from ? ' two' : '')+'" style="background:'+L.c+';color:'+L.t+'">'+(a.to !== a.from ? a.from+"→"+a.to : a.from)+'</span><div><b>Risque d\'avalanche '+L.n.toLowerCase()+'</b>'+
+    '<p>'+a.note+' · hors-piste</p><p>'+link+' du '+esc(braWhen(BRA.d.issued))+', jusqu\'au '+esc(braWhen(BRA.d.until, true))+'</p></div></div>';
+}
 function condSpotHtml(spot, d, si){
   var c = d.current || {}, dl = d.daily || {}, hr = d.hourly || {};
   var w = wx(c.weather_code), snow = c.snow_depth == null ? null : Math.round(c.snow_depth*100);
@@ -2084,6 +2124,7 @@ function condSpotHtml(spot, d, si){
     '<div class="cd-head"><div style="min-width:0"><h2 class="h2">'+esc(spot.n)+'</h2><p class="muted small">'+esc(spot.d)+'</p></div><span class="phalt">'+spot.alt+' m</span></div>'+
     '<div class="cd-now"><div class="cd-snow"><b>'+(snow == null ? "–" : snow)+'<small>cm</small></b><span>de neige au sol</span>'+(fresh >= 0.5 ? '<em>+'+Math.round(fresh)+' cm en 24 h</em>' : '')+'</div>'+
       '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'°</span>'+(visT ? '<span class="muted tiny">Visibilité : '+visT+'</span>' : '')+'</div></div>'+
+    braHtml(spot.alt)+
     pastHtml+
     '<div class="cd-ph" style="margin-top:12px"><b>Jour par jour</b><span>Touche un jour pour le détail</span></div>'+
     '<div class="cd-days" tabindex="0" role="group" aria-label="Météo jour par jour, défile sur le côté">'+days.map(function(o){
@@ -2366,7 +2407,7 @@ function goTab(t){
   goPage(pageOf(t, UI.tab === "home" ? "today" : UI.sub));
 }
 // on revient dans l'app sur l'onglet Conditions : on actualise aussi
-document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") condLoad(true); });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") { condLoad(true); braLoad(); } });
 
 document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
@@ -2383,7 +2424,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
   if (el.hasAttribute("data-day-close")) return closeDay();
   if (el.hasAttribute("data-day-retry")) return dayLoad();
-  if (el.hasAttribute("data-cond-refresh")) return condLoad(true);
+  if (el.hasAttribute("data-cond-refresh")) { braLoad(); return condLoad(true); }
   if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
   if ((a = el.getAttribute("data-phz"))) { var zi = +el.getAttribute("data-i"), zs = phState(zi), bb = phBox(zi); if (a === "in") return phZoomAt(zi, zs.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(zi, zs.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(zi); if (a === "fs") return phToggleFs(zi); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
