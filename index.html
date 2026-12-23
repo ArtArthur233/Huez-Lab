@@ -230,8 +230,8 @@ p{margin:0}
 
 /* ---------- parcours ---------- */
 .subtabs{position:fixed;top:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:10;padding:calc(var(--sat) + 10px) 20px 18px;background:linear-gradient(var(--night) 72%,transparent);pointer-events:none;will-change:transform}
-.subseg{pointer-events:auto;position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--slope);border:1px solid var(--line)}
-.subseg .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:color-mix(in srgb,var(--lv) 24%,var(--ridge-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lv) 55%,transparent),0 4px 14px rgba(0,0,0,.35);will-change:transform}
+.subseg{pointer-events:auto;position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);padding:4px;border-radius:999px;background:var(--slope);border:1px solid var(--line)}
+.subseg .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n,3));border-radius:999px;background:color-mix(in srgb,var(--lv) 24%,var(--ridge-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lv) 55%,transparent),0 4px 14px rgba(0,0,0,.35);will-change:transform}
 .subseg button{position:relative;min-height:40px;border-radius:999px;color:var(--dim);font-weight:700;font-size:15px;transition:color .2s}
 .subseg button[aria-pressed="true"]{color:var(--snow)}
 .subseg button svg{margin:0 auto}
@@ -241,7 +241,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .pane{flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--sat) + 18px) 20px calc(var(--tabh) + var(--sab) + 28px);overscroll-behavior-y:contain;scrollbar-width:none}
 .pane.sub{padding-top:calc(var(--sat) + 80px)}
 .pane.extra{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
-.pane.extra[hidden]{display:none}
+.pane[hidden],.subseg button[hidden]{display:none}
 .pane .chips{overscroll-behavior-x:contain}
 .pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .lvsec{margin-top:30px}
@@ -368,6 +368,33 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .wlist{display:grid;gap:12px;margin-top:18px}
 .wlist .wcard{align-items:flex-start}
 .wlist .wcard .play{align-self:center}
+#p-maison .wlist{margin-top:14px}
+#p-maison .wcard .where{display:none}
+#p-maison .wlist .wcard{align-items:center;padding:12px}
+/* ---------- maison ---------- */
+.hxlist{display:grid;gap:8px;margin-top:12px}
+.hxrow{display:flex;align-items:center;gap:14px;width:100%;min-width:0;padding:10px;text-align:left;border-radius:18px;background:var(--slope);border:1px solid var(--line)}
+.hxrow:active{background:var(--ridge)}
+.hxrow .th{flex:none;width:92px;height:78px;padding:4px;border-radius:12px;background:var(--night)}
+.hxrow .tx{min-width:0;display:grid;gap:3px}
+.hxrow b{font-size:16px;line-height:1.2}
+.hxrow .tx span{color:var(--lv);font-weight:700;font-size:14px}
+.hxrow small{color:var(--frost);font-size:13.5px;line-height:1.3}
+.hx{display:block;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hx-b path,.hx-g path{stroke:var(--snow);stroke-width:5}
+.hx-b .far,.hx-g .far{opacity:.5}
+.hx-b .torso,.hx-g .torso{stroke-width:7}
+.hx-b circle,.hx-g circle{fill:var(--snow)}
+.hx-g{opacity:.38}
+.hx .hx-a{stroke:var(--lv);stroke-width:3;opacity:1}
+.hx-s{stroke:var(--line-2);stroke-width:2}
+.hx-mat{stroke:color-mix(in srgb,var(--lv) 55%,var(--slope));stroke-width:6}
+.hx-p{stroke:var(--dim);stroke-width:3}
+.hxbig .hx{height:auto;max-height:240px}
+.pl-fig{width:min(calc(44*var(--vw)),180px);height:120px;margin-top:16px}
+.pl-fig + .ring{width:min(calc(50*var(--vw)),190px);margin-top:14px}
+.pl-fig + .ring .sec{font-size:62px}
+.pl-fig + .reps{font-size:104px;margin-top:18px}
 .wlist .items{margin-top:8px;color:var(--frost);opacity:.85;font-size:13.5px;line-height:1.35}
 
 /* ---------- lecteur ---------- */
@@ -1113,7 +1140,115 @@ var P = window.PROGRAM;
 var LV = P.levels, TR = P.tricks, CATS = P.categories, WO = P.workouts;
 var BY = {}; TR.concat(P.ski.tricks).forEach(function(t){ BY[t.id] = t; });
 // Profils : "regular" et "goofy" partagent le programme snowboard, "ski" a le sien
-var SNOW = { tricks:TR, workouts:WO, goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
+/* ---------------- MAISON (snowboard) ----------------
+   Schémas : chaque pose donne le bassin, le cou, les pieds et les mains ; genoux et coudes sont calculés.
+   Pied ou main : [x, y, sens du pli] ou [x, y, x du genou/coude, y du genou/coude]. Sol à y = 100. */
+var HOME_CATS = [["legs","Jambes"],["core","Gainage"],["bal","Équilibre"],["jump","Sauts"],["spin","Rotations"],["fall","Chutes"],["stretch","Étirements"]];
+var HOME_EX = [
+  { id:"squat", cat:"legs", name:"Squat", dose:"3 × 10", why:"Encaisser les réceptions.", tricks:["straightair","ollie"],
+    steps:["Pieds écartés comme sur ta board","Descends les fesses en arrière, talons au sol","Remonte en poussant dans les talons"], err:"Genoux qui rentrent vers l'intérieur",
+    fig:{ w:96, p:[ { b:[46,55], n:[46,23], f:[[43,100,1],[50,100,1]], m:[[52,55,-1]] }, { b:[30,77], n:[46,49], f:[[46,100,1],[52,100,1]], m:[[76,52,-1]] } ], ar:[[84,30,87,48,84,64]] } },
+  { id:"hold", cat:"legs", name:"Position basse tenue", dose:"2 × 40 s", why:"Rester bas sans brûler des cuisses.", tricks:["stance","box5050"],
+    steps:["Descends, cuisses presque à l'horizontale","Passe le poids d'une jambe à l'autre","Garde le dos droit"], err:"Remonter petit à petit",
+    fig:{ w:120, p:[ { b:[60,76], n:[60,44], f:[[36,100,-1],[84,100,1]], m:[[28,58,1],[92,58,-1]] } ], ar:[[48,14,60,6,72,14],[72,14,60,6,48,14]] } },
+  { id:"split", cat:"legs", name:"Fente, pied sur une chaise", dose:"8 par jambe", why:"La force du pop, une jambe à la fois.", tricks:["ollie","nollie"],
+    steps:["Pose le pied arrière sur une chaise stable","Descends à la verticale","Pousse dans le talon avant"], err:"Genou avant qui part sur le côté",
+    fig:{ w:100, prop:"M4 73H26M7 73V100M23 73V100", p:[ { b:[54,58], n:[55,26], f:[[17,70,1],[64,100,1]], m:[[62,56,-1]] }, { b:[48,72], n:[51,40], f:[[17,70,36,92],[70,100,1]], m:[[60,68,-1]] } ], ar:[[88,40,90,54,88,68]] } },
+  { id:"edges", cat:"legs", name:"Squat pointes, talons", dose:"15 fois", why:"Le contrôle des carres.", tricks:["fs180flat","bs180flat"],
+    steps:["Tiens le bas du squat","Monte sur la pointe des pieds","Puis lève les orteils, sur les talons"], err:"Se redresser pour garder l'équilibre",
+    fig:{ w:90, p:[ { b:[32,72], n:[48,44], f:[[48,93,1,40]], m:[[78,48,-1]] }, { b:[26,76], n:[46,50], f:[[46,99,1,-32]], m:[[78,52,-1]] } ], ar:[[70,102,72,95,67,86]] } },
+  { id:"bridge", cat:"legs", name:"Pont fessier", dose:"3 × 12", why:"Des genoux stables à la réception.", tricks:["straightair","fs180kicker"],
+    steps:["Allonge-toi, pieds à plat","Monte le bassin, tiens 5 s","Redescends lentement"], err:"Cambrer le bas du dos",
+    fig:{ w:110, p:[ { b:[56,96], n:[25,96], h:[12,94], f:[[80,100,1]], m:[[50,99,0]] }, { b:[54,76], n:[25,94], h:[12,94], f:[[80,100,1]], m:[[50,99,0]] } ], ar:[[54,64,52,56,54,46]] } },
+
+  { id:"plank", cat:"core", name:"Planche", dose:"2 × 30 s", why:"Rester calé dans l'axe d'une box ou d'un rail.", tricks:["box5050","rail5050"],
+    steps:["Coudes sous les épaules","Corps droit, de la tête aux pieds","Serre le ventre et respire"], err:"Bassin qui tombe",
+    fig:{ w:124, p:[ { b:[66,82], n:[35,76], h:[22,74], f:[[110,95,0,78]], m:[[20,99,35,99]] } ] } },
+  { id:"side", cat:"core", name:"Planche latérale, bras dessous", dose:"10 par côté", why:"Séparer le haut et le bas du corps.", tricks:["boxboardslide","butter180"],
+    steps:["Appui sur l'avant-bras, bassin haut","Tends le bras libre vers le ciel","Passe-le sous le buste, puis remonte"], err:"Bassin qui tombe quand le bras passe",
+    fig:{ w:122, p:[ { b:[66,80], n:[36,68], h:[23,63], f:[[108,97,0]], m:[[22,99,36,98],[42,37,1]] }, { b:[66,78], n:[36,69], h:[23,66], f:[[108,97,0]], m:[[22,99,36,98],[60,96,46,88]] } ], ar:[[58,42,78,52,70,68]] } },
+  { id:"hollow", cat:"core", name:"Gainage creux", dose:"30 s", why:"Remonter les genoux pour attraper la board.", tricks:["indy","mute"],
+    steps:["Sur le dos, bas du dos collé au sol","Décolle les épaules et les jambes","Plus facile : plie les genoux"], err:"Bas du dos qui décolle",
+    fig:{ w:124, p:[ { b:[66,96], n:[36,87], h:[24,81], f:[[111,86,0,-40]], m:[[8,70,0]] } ] } },
+  { id:"climb", cat:"core", name:"Montées de genoux au sol", dose:"30 s", why:"Ramener vite les jambes en l'air.", tricks:["ollie","indy"],
+    steps:["Bras tendus, mains sous les épaules","Ramène un genou vers la poitrine","Alterne vite, bassin bas"], err:"Bassin qui rebondit",
+    fig:{ w:124, p:[ { b:[68,76], n:[38,66], h:[25,62], f:[[110,95,0,78],[68,95,50,82,78]], m:[[36,99,0]] } ], ar:[[92,88,80,96,70,88]] } },
+
+  { id:"oneleg", cat:"bal", name:"Équilibre sur une jambe", dose:"2 × 30 s par jambe", why:"Tenir un press.", tricks:["tailpress","nosepress"],
+    steps:["Debout sur une jambe","Balance l'autre d'avant en arrière","Regarde loin devant"], err:"Regarder ses pieds",
+    fig:{ w:100, p:[ { b:[48,55], n:[48,23], f:[[72,92,1],[48,100,1]], m:[[24,38,-1],[72,38,1]] }, { b:[48,55], n:[50,23], f:[[22,91,1],[48,100,1]], m:[[24,38,-1],[74,38,1]] } ], ar:[[84,84,92,76,90,64]] } },
+  { id:"clock", cat:"bal", name:"L'horloge", dose:"5 tours par jambe", why:"Un seul pied charge, l'autre reste libre.", tricks:["butter180","tailpress"],
+    steps:["En appui sur une jambe, genou souple","Touche devant, à droite, derrière, à gauche","Garde le bassin à plat"], err:"Poser le poids sur le pied qui touche",
+    fig:{ w:110, prop:"M12 99a43 7 0 1 0 86 0a43 7 0 1 0 -86 0", p:[ { b:[52,60], n:[50,28], f:[[90,98,1],[55,99,1]], m:[[30,46,-1],[74,44,1]] }, { b:[54,62], n:[60,31], f:[[17,97,-1],[55,99,1]], m:[[38,46,-1],[84,48,1]] } ] } },
+
+  { id:"broad", cat:"jump", name:"Saut en longueur", dose:"6 sauts", why:"Un pop plus puissant.", tricks:["ollie","straightair"],
+    steps:["Bras en arrière, hanches fléchies","Saute le plus loin possible","Pose sans bruit, genoux fléchis"], err:"Enchaîner sans se replacer : 15 s entre deux sauts",
+    fig:{ w:92, p:[ { b:[30,74], n:[50,50], f:[[44,100,1]], m:[[20,58,-1]] }, { b:[40,52], n:[56,25], f:[[18,80,1,30],[24,84,1,30]], m:[[84,18,-1]] }, { b:[32,76], n:[50,50], f:[[48,100,1]], m:[[80,56,-1]] } ], ar:[[66,97,132,84,198,97]], arAll:1 } },
+  { id:"lateral", cat:"jump", name:"Sauts de côté, pieds joints", dose:"2 × 15", why:"Des appuis qui réagissent vite.", tricks:["rail5050","straightair"],
+    steps:["Saute par-dessus une ligne au sol","Genoux fléchis, tournés vers l'avant","Buste immobile"], err:"Genoux qui se touchent",
+    fig:{ w:84, line:84, p:[ { b:[38,60], n:[41,29], f:[[33,100,-1],[43,100,1]], m:[[18,54,1],[62,56,-1]] }, { b:[46,60], n:[43,29], f:[[41,100,-1],[51,100,1]], m:[[22,56,1],[66,54,-1]] } ], ar:[[62,88,84,60,106,86]], arAll:1 } },
+  { id:"skater", cat:"jump", name:"Saut de patineur", dose:"15 par côté", why:"Poser sur une jambe sans vriller le genou.", tricks:["nollie","switch"],
+    steps:["Saute de côté, d'un pied sur l'autre","Pose genou souple","Stabilise avant de repartir"], err:"Repartir avant d'être stable",
+    fig:{ w:96, p:[ { b:[42,68], n:[50,38], f:[[70,92,62,78],[38,100,-1]], m:[[26,56,-1],[74,54,1]] }, { b:[50,68], n:[42,38], f:[[22,92,30,78],[54,100,1]], m:[[18,54,-1],[66,56,1]] } ], ar:[[66,72,94,40,122,72]], arAll:1 } },
+
+  { id:"jump180", cat:"spin", name:"Saut 180", dose:"10 par sens", why:"Le 180, sans la board.", tricks:["fs180flat","bs180flat","fs180kicker"],
+    steps:["Pars en squat, bras prêts","Saute, les bras lancent la rotation","Pose en squat, pile sur ta ligne"], err:"Poser jambes tendues",
+    fig:{ w:96, p:[ { b:[46,76], n:[46,45], f:[[30,100,-1],[62,100,1]], m:[[20,58,1],[36,64,1]] }, { b:[48,54], n:[48,22], f:[[38,92,-1],[58,92,1]], m:[[30,40,1],[70,34,-1]], turn:1 }, { b:[50,76], n:[50,45], f:[[34,100,-1],[66,100,1]], m:[[60,64,-1],[76,58,-1]] } ] } },
+  { id:"wind", cat:"spin", name:"Armer, lancer", dose:"10 par sens", why:"Les épaules partent d'abord, la board suit.", tricks:["fs180kicker","flat360"],
+    steps:["En position de ride, jambes fléchies","Arme les épaules à l'opposé","Lance-les, le bassin suit"], err:"Tourner tout le corps d'un bloc",
+    fig:{ w:104, p:[ { b:[52,72], n:[52,40], f:[[32,100,-1],[72,100,1]], m:[[20,50,1],[34,60,1]] }, { b:[52,72], n:[52,40], f:[[32,100,-1],[72,100,1]], m:[[70,60,-1],[84,50,-1]], turn:1 } ] } },
+  { id:"lungetwist", cat:"spin", name:"Fente avec rotation", dose:"10 par côté", why:"Tourner le buste sans bouger les jambes.", tricks:["boxboardslide","flat360"],
+    steps:["Grand pas en avant","Tourne le buste vers le genou avant","Reviens de face, puis change de jambe"], err:"Genou avant qui rentre",
+    fig:{ w:104, p:[ { b:[46,55], n:[46,23], f:[[42,100,1],[50,100,1]], m:[[72,38,-1]] }, { b:[48,71], n:[48,39], f:[[14,95,34,92,55],[74,100,1]], m:[[72,52,-1],[76,46,-1]], turn:1 } ] } },
+
+  { id:"backroll", cat:"fall", name:"Roulade arrière", dose:"5 fois", why:"Rouler au lieu de taper.", tricks:["switch","fs180kicker"], warn:"Uniquement sur un tapis épais. Pas en cas de problème de dos ou de nuque.",
+    steps:["Accroupi, menton rentré, bras devant","Roule sur le dos arrondi","Reviens accroupi"], err:"Relever le menton",
+    fig:{ w:100, mat:1, p:[ { b:[56,78], n:[44,54], f:[[40,98,-1,180]], m:[[14,60,1]] }, { b:[52,84], n:[72,88], c:[62,102], h:[66,74], f:[[30,64,38,66,200]], m:[[34,78,54,72]] } ], ar:[[72,60,92,58,108,72]], arAll:1 } },
+  { id:"bear", cat:"fall", name:"Marche de l'ours", dose:"30 s", why:"Des épaules et des poignets solides.", tricks:["nosepress","switch"],
+    steps:["À quatre pattes, genoux juste au-dessus du sol","Avance main et pied opposés, petits pas","Repars en arrière, dos plat"], err:"Bassin trop haut",
+    fig:{ w:116, p:[ { b:[74,68], n:[43,66], h:[30,62], f:[[98,97,80,88,130],[86,97,68,88,130]], m:[[48,99,0],[32,99,0]] } ], ar:[[26,40,18,38,10,40]] } },
+  { id:"wrist", cat:"fall", name:"Poignets", dose:"10 fois, 20 s", why:"Des poignets prêts à encaisser une chute.", tricks:["stance","fs180flat"],
+    steps:["À quatre pattes, paumes à plat","Avance les épaules devant les mains","Tiens 20 s, puis recule"], err:"Décoller la paume",
+    fig:{ w:116, p:[ { b:[72,68], n:[42,66], h:[29,63], f:[[96,99,73,99,0]], m:[[42,99,0]] }, { b:[62,68], n:[32,68], h:[19,65], f:[[92,99,70,99,0]], m:[[44,99,0]] } ], ar:[[44,48,34,45,24,48]] } },
+
+  { id:"calf", cat:"stretch", name:"Mollets", dose:"2 × 30 s par jambe", why:"Plier les chevilles dans les boots.", tricks:["stance","fs180flat"],
+    steps:["Mains au mur, une jambe derrière","Talon arrière au sol, jambe tendue","Avance le bassin vers le mur"], err:"Talon qui décolle",
+    fig:{ w:120, prop:"M101 8V100", p:[ { b:[56,61], n:[67,31], f:[[28,100,0],[74,100,1]], m:[[99,38,-1],[99,34,-1]] } ], ar:[[40,48,50,46,60,48]] } },
+  { id:"hipflex", cat:"stretch", name:"Avant des hanches", dose:"2 × 20 s par côté", why:"Se grandir pour pousser au pop.", tricks:["ollie","tailpress"],
+    steps:["Grande fente, genou arrière au sol","Avance le bassin","Buste droit, mains sur le genou avant"], err:"Cambrer le dos",
+    fig:{ w:110, p:[ { b:[52,73], n:[53,41], f:[[12,97,33,98,60],[78,100,1]], m:[[70,72,-1]] } ], ar:[[30,62,40,60,48,62]] } },
+  { id:"adductor", cat:"stretch", name:"Intérieur des cuisses", dose:"2 × 20 s par côté", why:"Une position large, sans tirer.", tricks:["stance","switch"],
+    steps:["Jambes très écartées","Plie une jambe, genou au-dessus du pied","Garde l'autre jambe tendue"], err:"Genou qui dépasse la pointe du pied",
+    fig:{ w:124, p:[ { b:[56,75], n:[54,43], f:[[38,100,-1],[104,100,0]], m:[[38,74,-1],[66,72,1]] } ], ar:[[92,58,82,55,72,58]] } },
+  { id:"hams", cat:"stretch", name:"Arrière des cuisses", dose:"2 × 20 s par côté", why:"Descendre attraper la board.", tricks:["indy","mute"],
+    steps:["Debout, jambes croisées et tendues","Penche-toi, dos plat","Change de jambe devant"], err:"Arrondir le dos",
+    fig:{ w:110, p:[ { b:[46,56], n:[74,70], f:[[42,100,0],[52,100,0]], m:[[76,96,0]] } ], ar:[[80,36,94,42,96,58]] } },
+  { id:"glute", cat:"stretch", name:"Fessiers", dose:"2 × 20 s par côté", why:"Des hanches qui tournent.", tricks:["flat360","boxboardslide"],
+    steps:["Assis, une jambe tendue, l'autre croisée par-dessus","Pousse le genou avec le coude opposé","Tourne le buste, dos droit"], err:"S'affaisser sur la main au sol",
+    fig:{ w:116, p:[ { b:[46,95], n:[45,63], f:[[92,99,1,-70],[66,99,60,76]], m:[[22,99,-1],[74,74,66,82]] } ], ar:[[60,42,46,34,30,44]] } },
+  { id:"back", cat:"stretch", name:"Dos", dose:"2 × 20 s", why:"Récupérer après une journée de park.", tricks:["stance"],
+    steps:["Debout, genoux un peu fléchis","Passe les bras derrière les genoux","Arrondis le dos, relâche la nuque"], err:"Forcer par à-coups",
+    fig:{ w:100, p:[ { b:[38,60], n:[64,73], c:[62,50], h:[66,87], f:[[44,100,1],[50,100,1]], m:[[48,84,62,88]] } ], ar:[[40,40,56,34,72,46]] } }
+];
+var HX = {}; HOME_EX.forEach(function(x){ HX[x.id] = x; });
+var WARM = { name:"Corde à sauter ou marche rapide", time:180 };
+var HOME_WO = [
+  { id:"power", name:"Pop & puissance", duration:18, where:"maison", intensity:3, rounds:3, rest:60, pre:[WARM],
+    items:[ { ex:"broad", reps:6 }, { ex:"split", reps:8, sides:true }, { ex:"squat", reps:10 }, { ex:"hollow", time:30 } ] },
+  { id:"spin", name:"Rotations", duration:15, where:"maison", intensity:2, rounds:2, rest:60, pre:[WARM],
+    items:[ { ex:"wind", reps:10, sides:true }, { ex:"jump180", reps:10, sides:true }, { ex:"lungetwist", reps:10, sides:true }, { ex:"climb", time:30 } ] },
+  { id:"jibhome", name:"Box & rail", duration:15, where:"maison", intensity:2, rounds:3, rest:45, pre:[WARM],
+    items:[ { ex:"plank", time:30 }, { ex:"side", reps:10, sides:true }, { ex:"lateral", reps:15 }, { ex:"hold", time:40 } ] },
+  { id:"balance", name:"Équilibre & press", duration:12, where:"maison", intensity:1, rounds:2, rest:45, pre:[WARM],
+    items:[ { ex:"oneleg", time:30, sides:true }, { ex:"clock", reps:5, sides:true }, { ex:"edges", reps:15 }, { ex:"bridge", reps:12 } ] },
+  { id:"fallhome", name:"Réceptions & chutes", duration:12, where:"maison", intensity:2, rounds:2, rest:60, pre:[WARM],
+    items:[ { ex:"skater", reps:15, sides:true }, { ex:"bear", time:30 }, { ex:"wrist", time:20 }, { ex:"backroll", reps:5 } ] },
+  { id:"stretch", name:"Étirements", duration:10, where:"maison", intensity:1, rounds:2,
+    items:[ { ex:"calf", time:30, sides:true }, { ex:"hipflex", time:20, sides:true }, { ex:"adductor", time:20, sides:true }, { ex:"hams", time:20, sides:true }, { ex:"glute", time:20, sides:true }, { ex:"back", time:20 } ] }
+];
+HOME_WO.forEach(function(w){ w.items.forEach(function(it){ it.name = HX[it.ex].name; }); });
+
+var SNOW = { tricks:TR, workouts:WO.filter(function(w){ return w.where === "neige"; }).concat(HOME_WO), goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
 var SKI = { tricks:P.ski.tricks, goals:P.ski.goals,
   workouts:P.ski.workouts.map(function(w){ return typeof w === "string" ? WO.filter(function(x){ return x.id === w; })[0] : w; }),
   ride:P.rideDay.map(function(b){ var c = {}; for (var k in b) c[k] = b[k]; if (P.ski.rideText[b.name]) c.text = P.ski.rideText[b.name]; if (b.workout) c.workout = "sk_"+b.workout; return c; }) };
@@ -1477,18 +1612,18 @@ function renderHome(){
 
 /* ---------------- PAGES CÔTE À CÔTE ----------------
    Toutes les pages sont dans une bande que le téléphone fait glisser lui-même (scroll-snap).
-   Progression en occupe deux : Aujourd'hui puis Parcours. */
-var PAGES = [
-  { tab:"home", sub:"today", id:"today" }, { tab:"home", sub:"path", id:"pathpane" }, { tab:"pass", id:"p-pass" },
+   Progression en occupe trois : Aujourd'hui, Parcours, Maison (snowboard seulement). */
+var ALL_PAGES = [
+  { tab:"home", sub:"today", id:"today" }, { tab:"home", sub:"path", id:"pathpane" }, { tab:"home", sub:"maison", id:"p-maison" }, { tab:"pass", id:"p-pass" },
   { tab:"cond", id:"p-cond" }, { tab:"cams", id:"p-cams" }, { tab:"profile", id:"p-profile" }
-];
+], PAGES = ALL_PAGES, SUBN = 3; // SUBN : nombre de sous-onglets de Progression
 var pageDone = {}, pageAt = -1, settleT = 0, pageW = 0;
 function pageOf(tab, sub){ for (var i=0;i<PAGES.length;i++) if (PAGES[i].tab === tab && (!PAGES[i].sub || PAGES[i].sub === sub)) return i; return 0; }
 function buildPages(){
-  $("#view").innerHTML = '<div class="pager">'+PAGES.map(function(p){
+  $("#view").innerHTML = '<div class="pager">'+ALL_PAGES.map(function(p){
       return '<div class="pane'+(p.sub ? ' sub' : '')+'" id="'+p.id+'">'+(p.sub === "path" ? '<section id="path"></section>' : '')+'</div>'; }).join("")+'</div>'+
     '<div class="subtabs"><div class="subseg" role="group" aria-label="Progression"><i class="ind" aria-hidden="true"></i>'+
-    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button></div></div>'+
+    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button><button data-sub="maison">Maison</button></div></div>'+
     '<div class="pane extra" id="extra" hidden></div>';
   var pg = $(".pager"); pageW = pg.clientWidth;
   pg.addEventListener("scroll", function(){
@@ -1496,11 +1631,19 @@ function buildPages(){
     clearTimeout(settleT); settleT = setTimeout(pageSettled, 120);
   }, { passive:true });
 }
+// Maison n'existe que pour le snowboard : la page et son sous-onglet disparaissent en ski
+function pagesSync(){
+  var sk = isSki(); if ($("#p-maison").hidden === sk && (PAGES !== ALL_PAGES) === sk) return;
+  PAGES = sk ? ALL_PAGES.filter(function(p){ return p.sub !== "maison"; }) : ALL_PAGES; SUBN = sk ? 2 : 3; pageAt = -1;
+  $("#p-maison").hidden = sk; $('.subseg [data-sub="maison"]').hidden = sk; $(".subseg").style.setProperty("--n", SUBN);
+  if (sk && UI.sub === "maison") UI.sub = "today";
+}
 // prépare une page une seule fois ; ses voisines le sont d'avance pour que rien ne soit vide en glissant
 function ensurePage(i){
   var p = PAGES[i]; if (!p || pageDone[p.id]) return;
   pageDone[p.id] = true;
-  if (p.tab === "home") { pageDone.today = pageDone.pathpane = true; renderHome(); }
+  if (p.sub === "maison") renderMaison();
+  else if (p.tab === "home") { pageDone.today = pageDone.pathpane = true; renderHome(); }
   else if (p.tab === "pass") renderPass();
   else if (p.tab === "cond") renderCond();
   else if (p.tab === "cams") { renderCams(); photosInit(); }
@@ -1510,8 +1653,8 @@ function ensurePage(i){
 function syncPages(){
   var pg = $(".pager"); if (!pg || !pg.clientWidth) return;
   var x = pg.scrollLeft/pg.clientWidth, i = Math.max(0, Math.min(PAGES.length-1, Math.round(x)));
-  $(".subseg .ind").style.transform = "translate3d("+(Math.max(0, Math.min(1, x))*100)+"%,0,0)";
-  $(".subtabs").style.transform = "translate3d("+(-Math.max(0, Math.min(1.1, x-1))*100)+"%,0,0)"; // part avec la page Parcours
+  $(".subseg .ind").style.transform = "translate3d("+(Math.max(0, Math.min(SUBN-1, x))*100)+"%,0,0)";
+  $(".subtabs").style.transform = "translate3d("+(-Math.max(0, Math.min(1.1, x-SUBN+1))*100)+"%,0,0)"; // part avec la dernière page de Progression
   ensurePage(Math.floor(x)); ensurePage(Math.ceil(x));
   if (UI.tab !== "workouts") { UI.tab = PAGES[i].tab; if (PAGES[i].sub) UI.sub = PAGES[i].sub; }
   markTabs();
@@ -1604,6 +1747,10 @@ function openTrick(id, push){
   if (!BY[id]) return;
   if (push && sheetStack.length && sheetStack[sheetStack.length-1] !== id) sheetStack.push(id);
   else if (!push) sheetStack = [id];
+  showSheet();
+}
+function openEx(id){ sheetStack = ["ex:"+id]; showSheet(); }
+function showSheet(){
   renderSheet();
   var sh = $("#sheet"); sh.scrollTop = 0;
   if (!sh.classList.contains("open")) { sh.classList.add("open"); lockBody(); setTimeout(function(){ var b = $("[data-close-sheet]"); if (b) b.focus({preventScroll:true}); }, 60); }
@@ -1693,7 +1840,7 @@ function dgSlide(kind){
     '<text x="'+cx+'" y="'+(cy+56)+'" class="dg-lab" text-anchor="middle">'+lab+'</text></g>';
 }
 function trickDiagram(t){
-  var d = DG[t.id], vid = VID3D[t.id] ? '<div class="anim3d"><video src="anim/'+t.id+'.mp4" poster="anim/'+t.id+'.jpg" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video></div>' : "";
+  var d = DG[t.id], vid = VID3D[t.id] ? '<div class="anim3d"><video src="anim/'+t.id+'.mp4?v=3" poster="anim/'+t.id+'.jpg?v=3" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video></div>' : "";
   if (!d) return vid ? '<figure class="diag" style="--lv:'+lvColor(t.level)+'">'+vid+'</figure>' : "";
   var g = "", y0 = 160, cap = "";
   var ground = '<path d="M0 '+y0+' L340 '+(y0+14)+'" class="dg-snow"/>';
@@ -1737,7 +1884,9 @@ function trickDiagram(t){
 }
 
 function renderSheet(popStep){
-  var id = sheetStack[sheetStack.length-1], t = BY[id], s = ts(id), L = LV[t.level], open = unlocked(t);
+  var id = sheetStack[sheetStack.length-1];
+  if (id.indexOf("ex:") === 0) return renderEx(HX[id.slice(3)]);
+  var t = BY[id], s = ts(id), L = LV[t.level], open = unlocked(t);
   var sh = $("#sheet"); sh.style.setProperty("--lv", L.color);
   var labels = [["J'essaie","En apprentissage"],["Posé 1 fois","+"+Math.round(t.xp/2)+" XP"],["Maîtrisé","Posé régulièrement"]];
   var stHtml = labels.map(function(lb, i){
@@ -1814,16 +1963,77 @@ function renderWorkouts(){
     }).join("")+'</div>';
 }
 
+/* ---------------- MAISON ---------------- */
+function hxLimb(a, e, r){ // a : hanche ou épaule ; e : pied ou main ; r : longueur d'un segment
+  var x = e[0], y = e[1];
+  if (Math.abs(e[2]) > 1) return [a, [e[2], e[3]], [x, y]];
+  var dx = x-a[0], dy = y-a[1], d = Math.sqrt(dx*dx+dy*dy) || 1, k = Math.sqrt(Math.max(0, r*r-d*d/4))*e[2];
+  return [a, [(a[0]+x)/2+dy/d*k, (a[1]+y)/2-dx/d*k], [x, y]];
+}
+function hxLine(p){ return "M"+p.map(function(q){ return q[0].toFixed(1)+" "+q[1].toFixed(1); }).join("L"); }
+function hxPose(p, ghost){
+  var b = p.b, n = p.n, dx = n[0]-b[0], dy = n[1]-b[1], d = Math.sqrt(dx*dx+dy*dy), h = p.h || [n[0]+dx/d*13, n[1]+dy/d*13], s = [n[0]-dx/d*4, n[1]-dy/d*4], g = "";
+  p.f.forEach(function(f, i){
+    var j = Math.abs(f[2]) > 1 ? f[4] : f[3], a = (j || 0)*Math.PI/180;
+    g += '<path d="'+hxLine(hxLimb(b, f, 23.5))+"L"+(f[0]+9*Math.cos(a)).toFixed(1)+" "+(f[1]+9*Math.sin(a)).toFixed(1)+'"'+(p.f.length > 1 && !i ? ' class="far"' : '')+'/>'; });
+  g += '<path d="M'+b.join(" ")+(p.c ? "Q"+p.c.join(" ")+" " : "L")+n.join(" ")+'" class="torso"/>';
+  p.m.forEach(function(m, i){ g += '<path d="'+hxLine(hxLimb(s, m, 17))+'"'+(p.m.length > 1 && !i ? ' class="far"' : '')+'/>'; });
+  g += '<circle cx="'+h[0].toFixed(1)+'" cy="'+h[1].toFixed(1)+'" r="7.5"/>';
+  if (p.turn) g += hxArrow([n[0]-22, n[1]-22, n[0]+2, n[1]-46, n[0]+24, n[1]-20]);
+  return '<g class="'+(ghost ? "hx-g" : "hx-b")+'">'+g+'</g>';
+}
+function hxArrow(a){
+  var an = Math.atan2(a[5]-a[3], a[4]-a[2]), pt = function(o){ return (a[4]-7*Math.cos(an+o)).toFixed(1)+" "+(a[5]-7*Math.sin(an+o)).toFixed(1); };
+  return '<path class="hx-a" d="M'+a[0]+" "+a[1]+"Q"+a[2]+" "+a[3]+" "+a[4]+" "+a[5]+"M"+pt(.6)+"L"+a[4]+" "+a[5]+"L"+pt(-.6)+'"/>';
+}
+// small : la pose clé seule, pour la liste et le lecteur
+function hxFig(x, small){
+  var F = x.fig, last = F.p.length-1, key = F.p.length === 3 ? 1 : last, W = small ? F.w : F.w*F.p.length, g = "", top = 60;
+  F.p.forEach(function(p){ [p.h || [0, p.n[1]-13], p.turn ? [0, p.n[1]-36] : p.n].concat(p.m).forEach(function(q){ top = Math.min(top, q[1]-14); }); });
+  (F.ar || []).forEach(function(a){ top = Math.min(top, a[1]-8, a[3]-4, a[5]-8); });
+  F.p.forEach(function(p, i){
+    if (small && i !== key) return;
+    g += '<g transform="translate('+(small ? 0 : F.w*i)+' 0)">'+(F.prop ? '<path d="'+F.prop+'" class="hx-p"/>' : '')+hxPose(p, !small && last && i < last && F.p.length < 3)+'</g>';
+  });
+  if (F.line && !small) g += '<path d="M'+F.line+' 94V106" class="hx-p"/>';
+  if (F.ar && !(small && F.arAll)) g += '<g transform="translate('+(small || F.arAll ? 0 : F.w*last)+' 0)">'+F.ar.map(hxArrow).join("")+'</g>';
+  return '<svg class="hx" viewBox="0 '+top.toFixed(0)+' '+W+' '+(110-top).toFixed(0)+'" aria-hidden="true"><path d="M2 '+(F.mat ? 103 : 102.5)+'H'+(W-2)+'" class="'+(F.mat ? "hx-mat" : "hx-s")+'"/>'+g+'</svg>';
+}
+function renderMaison(){
+  $("#p-maison").innerHTML = '<h2 class="h2">Séances</h2><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
+    '<div class="wlist">'+HOME_WO.map(function(w){ return wcard(w); }).join("")+'</div>'+
+    HOME_CATS.map(function(c){
+      return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+HOME_EX.filter(function(x){ return x.cat === c[0]; }).map(function(x){
+        return '<button class="hxrow" data-ex="'+x.id+'"><span class="th">'+hxFig(x, true)+'</span><span class="tx"><b>'+esc(x.name)+'</b><span>'+esc(x.dose)+'</span><small>'+esc(x.why)+'</small></span></button>'; }).join("")+'</div></section>';
+    }).join("");
+}
+function renderEx(x){
+  var sh = $("#sheet"), cat = HOME_CATS.filter(function(c){ return c[0] === x.cat; })[0][1];
+  sh.style.setProperty("--lv", lvColor(playerLevel(totalXp())));
+  sh.innerHTML = '<div class="sheet-top">'+
+      (sheetStack.length > 1 ? '<button class="iconbtn" data-sheet-back aria-label="Retour">'+I.back+'</button>' : '<span style="width:44px"></span>')+
+      '<button class="iconbtn" data-close-sheet aria-label="Fermer la fiche">'+I.x+'</button></div>'+
+    '<div class="sheet-body"><div class="tk-hero"><div class="meta"><span class="catp">'+cat+'</span></div>'+
+      '<h2 class="tk-name">'+esc(x.name)+'</h2><span class="xp">'+esc(x.dose)+'</span>'+
+      (x.warn ? '<div class="alert" role="note">'+I.warn+'<div>'+esc(x.warn)+'</div></div>' : '')+'</div>'+
+      '<figure class="diag hxbig">'+hxFig(x)+'</figure>'+
+      '<div class="block"><h3>Étapes</h3><ol class="steps">'+x.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("")+'</ol></div>'+
+      '<div class="block"><h3>À éviter</h3><ul class="list mist"><li>'+I.x+'<span>'+esc(x.err)+'</span></li></ul></div>'+
+      '<div class="block"><h3>Sur la board</h3><p class="tk-desc" style="margin:0 0 14px">'+esc(x.why)+'</p><div class="prq">'+x.tricks.map(function(id){ var t = BY[id];
+        return '<button style="--c:'+lvColor(t.level)+'" data-goto="'+id+'"><span class="s" style="background:transparent;color:'+lvColor(t.level)+'">'+catIcon(t.cat)+'</span>'+esc(t.name)+'</button>'; }).join("")+'</div></div>'+
+    '</div>';
+}
+
 /* ---------------- LECTEUR ---------------- */
 var PL = null, raf = 0;
 function fmtTime(s){ s = Math.max(0, Math.ceil(s)); return s >= 60 ? Math.floor(s/60)+":"+pad(s%60) : String(s); }
 function openWorkout(id){
   var w = WO.filter(function(x){ return x.id === id; })[0]; if (!w) return;
-  var steps = [];
-  w.items.forEach(function(it){
-    if (it.sides) { steps.push({ name:it.name, time:it.time, reps:it.reps, side:"Côté gauche" }); steps.push({ name:it.name, time:it.time, reps:it.reps, side:"Côté droit" }); }
-    else steps.push({ name:it.name, time:it.time, reps:it.reps });
-  });
+  var steps = [], add = function(it){
+    (it.sides ? ["Côté gauche","Côté droit"] : [null]).forEach(function(sd){ steps.push({ name:it.name, time:it.time, reps:it.reps, side:sd, ex:it.ex }); });
+  };
+  (w.pre || []).forEach(add);
+  for (var k = 0; k < (w.rounds || 1); k++) { if (k && w.rest) add({ name:"Repos", time:w.rest }); w.items.forEach(add); }
   PL = { w:w, steps:steps, i:-1, left:0, running:false, last:0, lastBeep:-1, phase:"intro" };
   var p = $("#player"); p.style.setProperty("--lv", lvColor(Math.min(4, w.intensity)));
   renderPlayer(); p.scrollTop = 0; p.classList.add("open"); lockBody();
@@ -1872,7 +2082,7 @@ function renderPlayer(){
     p.innerHTML = '<div class="pl pl-intro">'+top+
       '<div class="pl-main" style="justify-content:flex-start;padding-top:28px"><span class="pl-count">'+w.duration+' min · '+(w.where==="neige"?"Sur la neige":"À la maison")+' · '+PL.steps.length+' étapes</span>'+
       '<h2 class="pl-name">'+esc(w.name)+'</h2>'+
-      '<ul class="items">'+w.items.map(function(it){ return '<li><span>'+esc(it.name)+'</span><span>'+(it.time? fmtTime(it.time)+(it.time<60?" s":"") : "×"+it.reps)+(it.sides?" / côté":"")+'</span></li>'; }).join("")+'</ul></div>'+
+      (w.rounds > 1 ? '<p class="muted" style="margin-top:10px">'+w.rounds+' tours'+(w.rest ? ', '+w.rest+' s de repos entre deux' : '')+'</p>' : '')+'<ul class="items">'+(w.pre || []).concat(w.items).map(function(it){ return '<li><span>'+esc(it.name)+'</span><span>'+(it.time? fmtTime(it.time)+(it.time<60?" s":"") : "×"+it.reps)+(it.sides?" / côté":"")+'</span></li>'; }).join("")+'</ul></div>'+
       '<button class="btn block" data-pl="start" style="min-height:58px;font-size:17px">'+I.play.replace('<svg','<svg style="width:20px;height:20px"')+'Commencer la séance</button></div>';
     return;
   }
@@ -1898,7 +2108,7 @@ function renderPlayer(){
     : '<button class="ctl main txt" data-pl="next">'+I.check.replace('<svg','<svg style="width:24px;height:24px"')+'Fait</button>';
   p.innerHTML = '<div class="pl">'+top+'<div class="segs" aria-hidden="true">'+segs+'</div>'+
     '<div class="pl-main"><span class="pl-count">Exercice '+(PL.i+1)+' sur '+PL.steps.length+'</span>'+
-    '<h2 class="pl-name">'+esc(st.name)+'</h2>'+(st.side?'<span class="side">'+esc(st.side)+'</span>':'')+body+
+    '<h2 class="pl-name">'+esc(st.name)+'</h2>'+(st.side?'<span class="side">'+esc(st.side)+'</span>':'')+(st.ex?'<div class="pl-fig">'+hxFig(HX[st.ex], true)+'</div>':'')+body+
     '<p class="pl-next">'+nextTxt+'</p></div>'+
     '<div class="controls"><button class="ctl" data-pl="prev" aria-label="Exercice précédent"'+(PL.i===0?' disabled':'')+'>'+I.prev+'</button>'+mainBtn+
     '<button class="ctl" data-pl="skip" aria-label="Exercice suivant">'+I.next+'</button></div></div>';
@@ -2421,7 +2631,7 @@ function upCheck(){
 }
 function upReload(){
   var t = String(UP.fresh), again = upStore("hz.up") === t;
-  upStore("hz.up", t); upStore("hz.page", String(UP.page >= 0 ? UP.page : Math.max(0, pageAt))); upStore("hz.done", "1");
+  upStore("hz.up", t); upStore("hz.page", PAGES[UP.page >= 0 ? UP.page : Math.max(0, pageAt)].id); upStore("hz.done", "1");
   if (again) { location.replace(location.pathname+"?v="+t); return; } // déjà rechargée pour cette version : on contourne le cache
   fetch(location.pathname, { cache:"reload" }).then(function(r){ return r.text(); }).then(function(){ location.reload(); }, function(){ UP.busy = false; upStore("hz.up", null); toast("Connexion impossible, réessaie"); });
 }
@@ -2446,11 +2656,13 @@ function upNow(){
 }
 function upStart(){
   var pg = upStore("hz.page"), done = upStore("hz.done"); upStore("hz.page", null); upStore("hz.done", null);
-  if (pg !== null && PAGES[+pg] && +pg !== pageAt) goPage(+pg);
+  if (/^\d$/.test(pg)) pg = ["today","pathpane","p-pass","p-cond","p-cams","p-profile"][+pg];
+  var at = PAGES.map(function(p){ return p.id; }).indexOf(pg);
+  if (at >= 0 && at !== pageAt) goPage(at);
   // après le bouton : on vérifie que la nouvelle page est bien arrivée, sinon on contourne le cache une seule fois
   if (done) upCheck().then(function(f){
     if (!f) toast(I.check+"Huez Lab est à jour");
-    else if (location.search.indexOf("v="+f) < 0) { UP.page = pg === null ? -1 : +pg; UP.busy = true; upReload(); }
+    else if (location.search.indexOf("v="+f) < 0) { UP.page = at; UP.busy = true; upReload(); }
     else toast("Pas encore disponible, réessaie dans quelques minutes");
   }).catch(function(){});
   if (!done) setTimeout(upAuto, 1200);
@@ -2551,6 +2763,7 @@ function finishOnb(){
 function render(){
   useProfile();
   if (!$(".pager")) buildPages();
+  pagesSync();
   var pg = $(".pager");
   $("#extra").hidden = UI.tab !== "workouts";
   if (UI.tab === "workouts") { renderWorkouts(); markTabs(); return; }
@@ -2576,6 +2789,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-sub"))) return goSub(a);
   if ((a = el.getAttribute("data-trick"))) return openTrick(a, false);
   if ((a = el.getAttribute("data-workout"))) return openWorkout(a);
+  if ((a = el.getAttribute("data-ex"))) return openEx(a);
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
   if ((a = el.getAttribute("data-where"))) { UI.where = a; return renderWorkouts(); }
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
