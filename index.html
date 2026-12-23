@@ -548,12 +548,13 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cd-wx>span:nth-of-type(2){font-weight:600;font-size:14px}
 .cd-ic{position:absolute;top:10px;right:10px;width:30px;height:30px;color:var(--lv)}
 .cd-ic svg{width:100%;height:100%}
-.bra{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:18px;background:var(--slope)}
+.bra{display:grid;gap:10px;margin:6px 0 14px;padding:12px;border-radius:18px;background:var(--slope)}
+.bra-r{display:flex;align-items:center;gap:12px}
 .bra-n{flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:30px;line-height:1;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(238,242,255,.35)}
 .bra-n.off{background:var(--ridge-2);color:var(--frost)}
 .bra b{font-size:15px}
 .bra p{color:var(--frost);font-size:12.5px;line-height:1.35;margin-top:2px}
-.bra a{color:inherit;text-decoration:underline}
+.bra a{color:inherit;text-decoration:underline;display:inline-block;padding:6px 0}
 .cd-days{position:relative;display:flex;gap:6px;margin:10px -14px 0;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .cd-days::-webkit-scrollbar{display:none}
 .cd-day.past{opacity:.72}
@@ -2064,7 +2065,7 @@ function rnd(x){ return x == null || isNaN(x) ? "–" : Math.round(x); }
 /* Risque d'avalanche : uniquement le bulletin officiel de Météo-France (BERA, massif des Grandes Rousses),
    déposé sur la branche data par .github/workflows/bra.yml. Jamais d'estimation maison, jamais de bulletin périmé. */
 var BRA_URL = "https://raw.githubusercontent.com/ArtArthur233/Huez-Lab/data/bra.json";
-var BRA_PAGE = "https://meteofrance.com/meteo-montagne/grandes-rousses";
+var BRA_SCALE = "https://meteofrance.com/sites/default/files/files/editorial/EchelleRisqueAvalanche_0.pdf"; // fiche officielle des 5 niveaux
 var BRA = { d:null, busy:false, done:false };
 var BRA_L = { 1:{ n:"Faible", c:"#CCFF66", t:"#0B1020" }, 2:{ n:"Limité", c:"#FFFF00", t:"#0B1020" }, 3:{ n:"Marqué", c:"#FF9900", t:"#0B1020" }, 4:{ n:"Fort", c:"#FF0000", t:"#fff" }, 5:{ n:"Très fort", c:"#000", t:"#fff" } };
 function braLoad(){
@@ -2084,10 +2085,14 @@ function braAt(alt){
   return ok(e) ? Math.max(r, e) : r;
 }
 function braWhen(ms){ return new Date(ms).toLocaleDateString("fr-FR", { timeZone:"Europe/Paris", weekday:"long", day:"numeric", month:"long" }); }
-function braHtml(alt){
-  var n = braAt(alt), L = BRA_L[n], link = function(t){ return '<a href="'+BRA_PAGE+'" target="_blank" rel="noopener">'+t+'</a>'; };
-  if (!n) return '<div class="bra"><span class="bra-n off">?</span><div><b>Risque d\'avalanche</b><p>'+(BRA.done ? "Pas de bulletin valable ici. Vérifie sur "+link("Météo-France")+"." : "Chargement du bulletin…")+'</p></div></div>';
-  return '<div class="bra"><span class="bra-n" style="background:'+L.c+';color:'+L.t+'">'+n+'</span><div><b>Risque d\'avalanche '+L.n.toLowerCase()+'</b><p>'+link("Bulletin du "+esc(braWhen(BRA.d.issued)))+'</p></div></div>';
+// un seul bloc pour tout le domaine ; deux lignes si le bulletin sépare le risque selon l'altitude
+function braHtml(){
+  var b = BRA.d, cut = b && +b.alt || 0, lo = braAt(0), hi = braAt(9999);
+  var row = function(n, title, sub){ var L = BRA_L[n]; return '<div class="bra-r"><span class="bra-n'+(L ? '' : ' off')+'"'+(L ? ' style="background:'+L.c+';color:'+L.t+'"' : '')+'>'+(n || "?")+'</span><div><b>'+title+'</b>'+(sub ? '<p>'+sub+'</p>' : '')+'</div></div>'; };
+  if (!lo || !hi) return '<div class="bra">'+row(0, "Risque d'avalanche", BRA.done ? "Pas de bulletin valable ici. Vérifie sur Météo-France." : "Chargement du bulletin…")+'</div>';
+  var date = "Bulletin du "+esc(braWhen(b.issued))+'<br><a href="'+BRA_SCALE+'" target="_blank" rel="noopener">Comprendre les niveaux</a>';
+  if (lo === hi) return '<div class="bra">'+row(hi, "Risque d'avalanche "+BRA_L[hi].n.toLowerCase(), date)+'</div>';
+  return '<div class="bra"><b>Risque d\'avalanche</b>'+row(hi, BRA_L[hi].n+" au-dessus de "+cut+"\u00a0m")+row(lo, BRA_L[lo].n+" en dessous de "+cut+"\u00a0m")+'<p>'+date+'</p></div>';
 }
 function condSpotHtml(spot, d, si){
   var c = d.current || {}, dl = d.daily || {}, hr = d.hourly || {};
@@ -2118,7 +2123,6 @@ function condSpotHtml(spot, d, si){
     '<div class="cd-head"><div style="min-width:0"><h2 class="h2">'+esc(spot.n)+'</h2><p class="muted small">'+esc(spot.d)+'</p></div><span class="phalt">'+spot.alt+' m</span></div>'+
     '<div class="cd-now"><div class="cd-snow"><b>'+(snow == null ? "–" : snow)+'<small>cm</small></b><span>de neige au sol</span>'+(fresh >= 0.5 ? '<em>+'+Math.round(fresh)+' cm en 24 h</em>' : '')+'</div>'+
       '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'°</span>'+(visT ? '<span class="muted tiny">Visibilité : '+visT+'</span>' : '')+'</div></div>'+
-    braHtml(spot.alt)+
     pastHtml+
     '<div class="cd-ph" style="margin-top:12px"><b>Jour par jour</b><span>Touche un jour pour le détail</span></div>'+
     '<div class="cd-days" tabindex="0" role="group" aria-label="Météo jour par jour, défile sur le côté">'+days.map(function(o){
@@ -2139,7 +2143,7 @@ function renderCond(){
     body = order.map(function(i){ return COND.data[i] ? condSpotHtml(COND_SPOTS[i], COND.data[i], i) : ""; }).join("");
   } else body = '<div class="empty">'+(COND.err ? esc(COND.err) : "Chargement de la météo…")+'</div>';
   var pos = [].map.call(document.querySelectorAll("#p-cond .cd-days"), function(r){ return r.scrollLeft; });
-  $("#p-cond").innerHTML = head + bar + (COND.err && COND.data ? '<p class="phstatus err">'+esc(COND.err)+' Données affichées : dernière mise à jour.</p>' : '') + body +
+  $("#p-cond").innerHTML = head + bar + braHtml() + (COND.err && COND.data ? '<p class="phstatus err">'+esc(COND.err)+' Données affichées : dernière mise à jour.</p>' : '') + body +
     '<p class="camnote">Estimations du modèle météo à l\'altitude de chaque tronçon (Open-Meteo), pas les hauteurs mesurées par la station. Jour par jour : température max / min et neige tombée ou attendue.</p>';
   // chaque rangée s'ouvre sur aujourd'hui (hier dépasse un peu à gauche), puis garde sa position
   document.querySelectorAll("#p-cond .cd-days").forEach(function(r, i){
