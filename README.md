@@ -39,3 +39,12 @@ La page ski a ses propres exercices et séances (`HOME_SKI`). Sources :
 - Hinge Health, [étirements pour le ski](https://www.hingehealth.com/gb/en/resources/articles/ski-exercises/) : mollets, avant et arrière des cuisses
 
 Les doses qu'une source ne donne pas, les grabs sur le dos et le saut 180 viennent des exercices du parcours ski ou sont adaptés pour la maison.
+
+## Avant la journée et fin de session
+
+Deux séances debout au pied des pistes, en version snowboard et ski (`SLOPE_EX`). Avant : mouvements dynamiques seulement. Après : étirements tenus 30 s.
+
+- Behm et al. 2016, [effets des étirements avant l'effort](https://pubmed.ncbi.nlm.nih.gov/26642915/) : tenus, ils font un peu baisser la performance juste après ; dynamiques, non
+- PhysioExtra, [échauffement ski et snowboard](https://physioextra.ca/en/health-tips/warm-up-skiing-snowboarding/)
+- Big White, [échauffement et étirements](https://bigwhite.com/explore-big-white/blog/mountain-safety/stretch-it-out-pro-ski-snowboard-warm-stretches) : dynamique avant, 20 à 45 s tenus après
+- Cochrane, [étirements et courbatures](https://pubmed.ncbi.nlm.nih.gov/21735398/)
