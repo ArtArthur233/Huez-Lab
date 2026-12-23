@@ -483,6 +483,9 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .phwhen{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;margin-top:12px}
 .phwhen label{display:grid;gap:4px;min-width:0;color:var(--frost);font-size:13px;font-weight:600}
 .phwhen input{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;margin:0;padding:0 10px;border-radius:14px;background:var(--slope);border:1px solid var(--line);color:var(--snow);font:inherit;font-size:16px;color-scheme:dark;-webkit-appearance:none;appearance:none;text-align:center}
+.phwhen input{display:flex;align-items:center;justify-content:center;height:46px;padding:0;line-height:44px;text-align:center}
+.phwhen input::-webkit-date-and-time-value{margin:0;height:44px;min-height:44px;line-height:44px;text-align:center}
+.phwhen input::-webkit-datetime-edit{padding:0}
 .phwhen input::-webkit-date-and-time-value{text-align:center}
 .phnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
 .phnav button{min-width:0;min-height:44px;padding:0 4px;border-radius:12px;background:var(--slope);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
@@ -902,13 +905,121 @@ window.PROGRAM = {
   ]
 };
 
+// ───────── PROFIL SKI (freestyle ski) ─────────
+// Les ids commencent par "sk_" : la progression ski ne se mélange pas avec la progression snowboard.
+window.PROGRAM.ski = (function(){
+  function T(id, level, cat, name, xp, prereq, desc, steps, drills, mistakes, danger){
+    return { id:"sk_"+id, level:level, cat:cat, name:name, xp:xp, prereq:prereq.map(function(p){ return "sk_"+p; }), desc:desc, steps:steps, drills:drills, mistakes:mistakes, danger:!!danger };
+  }
+  return {
+    goals: [
+      "Être à l'aise sur les carres, en marche arrière (switch) et sur les petites bosses.",
+      "Premiers modules : box faciles, petits sauts, premières rotations au sol.",
+      "180 sur kicker, slides en travers, premiers grabs.",
+      "360 sur kicker, rotations en switch, entrées en 270.",
+      "540, 720, combos et premières inversions, avec un coach."
+    ],
+    tricks: [
+      T("stance",0,"base","Position freestyle",20,[],"Skis parallèles, chevilles fléchies, mains devant. La base de tout.",
+        ["Skis à largeur de hanches","Tibias en appui sur l'avant des chaussures","Mains devant, regard loin","Glisse tout droit sur une pente douce, skis à plat"],
+        ["3 descentes en petits rebonds sur piste verte"],["Poids sur les talons","Bras le long du corps"]),
+      T("switch",0,"base","Ski en marche arrière (switch)",40,["stance"],"Descendre dos à la pente. Indispensable pour les rotations.",
+        ["Sur une piste verte large et peu fréquentée","Pars en chasse-neige inversé","Regarde par-dessus une épaule","Passe peu à peu en skis parallèles"],
+        ["2 descentes en switch à chaque session"],["Regarder ses skis","S'asseoir en arrière"]),
+      T("ollie",0,"base","Ollie",40,["stance"],"Pop en s'appuyant sur les talons des skis.",
+        ["Charge l'arrière des skis","Laisse les spatules se lever","Pousse sur les talons","Ramène les genoux et atterris souple"],
+        ["10 ollies à l'arrêt","Ollie sur chaque petite bosse"],["Atterrir jambes tendues"]),
+      T("straightair",0,"air","Saut droit (straight air)",50,["ollie"],"Premier saut tout droit sur un roller ou le plus petit kicker.",
+        ["Repère la réception avant de sauter","Approche skis à plat, sans virage avant la lèvre","Pousse au bout du kick","Mains devant, regard sur la réception","Atterris sur les deux skis"],
+        ["5 passages sans sauter pour lire le module"],["Freiner juste avant la lèvre","Partir en arrière"]),
+      T("box5050",0,"jib","50-50 sur box",60,["ollie"],"Glisser tout droit sur une box, skis dans l'axe.",
+        ["Choisis la box la plus large et basse","Approche skis à plat et écartés","Reste centré, sans prendre de carres","Regarde le bout de la box"],
+        ["Passe la même box 5 à 10 fois"],["Prendre une carre","Regarder ses pieds"]),
+      T("flat360",1,"spin","360 au sol",60,["switch"],"Tour complet en glissant, sans décoller.",
+        ["Piste très plate, vitesse lente","Lance avec les épaules","Pivote en passant par le switch","Termine face à la pente"],
+        ["Enchaîne deux 180 au sol"],["Prendre une carre pendant le pivot"]),
+      T("air180",1,"spin","180 sur petit saut",70,["straightair","switch"],"Demi-tour en l'air, réception en switch.",
+        ["Arrive skis à plat","Regarde vers l'épaule du côté choisi","Lance les épaules au bout du kick","Atterris en switch, genoux fléchis"],
+        ["180 à l'arrêt","180 sur des side hits"],["Lancer avant la lèvre"]),
+      T("safety",1,"grab","Safety grab",50,["straightair"],"Attraper le côté du ski sous la chaussure, avec la main du même côté.",
+        ["Saut droit bien maîtrisé","Remonte les genoux","Attrape sous la chaussure","Lâche avant d'atterrir"],
+        ["Au sol : tiens la position"],["Se plier au lieu de remonter les genoux"]),
+      T("noseslide",1,"butter","Butter avant / arrière",60,["ollie","switch"],"Appuyer sur les spatules ou les talons en glissant.",
+        ["Piste plate","Avance les hanches pour lever les talons","Tiens 2 s et recentre","Essaie ensuite vers l'arrière"],
+        ["Alterne avant / arrière"],["Plier le buste sans déplacer les hanches"]),
+      T("boxslide",1,"jib","Slide en travers sur box",80,["box5050"],"Skis perpendiculaires à la box.",
+        ["Au sol : entraîne le quart de tour des deux skis","Sur la box, pivote le bas du corps","Buste face à l'aval, poids centré","Ressors en remettant les skis dans l'axe"],
+        ["Box très basse et large"],["Se pencher vers l'arrière"]),
+      T("air180sw",2,"spin","Switch 180",100,["air180"],"Partir en marche arrière et revenir face à la pente.",
+        ["Approche en switch avec de la marge de vitesse","Regarde la lèvre par-dessus l'épaule","Tourne à 180°","Atterris face à la pente"],
+        ["Saut droit en switch d'abord"],["Hésiter à l'approche"]),
+      T("mute",2,"grab","Mute grab",90,["safety"],"Attraper le ski opposé devant la chaussure, skis croisés.",
+        ["Saut avec de l'amplitude","Croise les skis","Attrape le ski opposé","Décroise avant la réception"],
+        ["Au sol : décompose la position"],["Décroiser trop tard"]),
+      T("japan",2,"grab","Japan grab",100,["mute"],"Comme un mute, genoux repliés derrière et buste cambré.",
+        ["Mute grab régulier","Ramène les talons sous les fesses","Cambre le dos","Lâche tôt"],
+        ["Trampoline"],["Perdre l'équilibre vers l'avant"]),
+      T("rail5050",2,"jib","50-50 sur rail",100,["boxslide"],"Glisser dans l'axe sur un rail étroit.",
+        ["Rail court et bas","Approche bien alignée","Petit ollie pour monter","Regard sur la sortie"],
+        ["Box étroite avant le rail"],["Glisser sur le côté"]),
+      T("railslide",2,"jib","Slide en travers sur rail",120,["rail5050"],"Skis perpendiculaires au rail.",
+        ["Maîtrise le slide sur box","Ollie en pivotant à 90°","Poids centré au-dessus du rail","Sors skis dans l'axe"],
+        ["Tube large et bas d'abord"],["Prendre appui sur une carre"]),
+      T("spin360",3,"spin","360 sur kicker",150,["air180sw"],"Un tour complet, réception face à la pente.",
+        ["Approche en léger virage","Lance épaules et bras au bout du kick","Repère la réception à mi-rotation","Atterris souple"],
+        ["360 sur des side hits"],["Lancer trop tôt"]),
+      T("in270",3,"jib","270 in sur box",160,["boxslide","spin360"],"Entrer sur le module avec trois quarts de tour.",
+        ["Slides maîtrisés des deux côtés","Approche sur le côté","Ollie en tournant à 270°","Pose en travers"],
+        ["270 sur une ligne tracée dans la neige"],["Rotation lancée trop tôt"]),
+      T("truck",3,"grab","Truck driver",110,["mute"],"Attraper les deux spatules en même temps.",
+        ["Gros pop","Remonte les genoux vers la poitrine","Attrape les deux spatules","Relâche avant la réception"],
+        ["Trampoline"],["Se pencher en avant"]),
+      T("sw360",3,"spin","Switch 360",170,["spin360"],"360 en partant en marche arrière.",
+        ["Approche en switch","Lance comme un 360","Atterris en switch"],["Switch 180 très propre d'abord"],["Trajectoire hésitante"]),
+      T("spin540",4,"spin","540",220,["spin360"],"Un tour et demi, réception en switch.",
+        ["360 solides des deux côtés","Kicker moyen à grand","Ajoute un 180 et repère la réception"],["Trampoline / airbag"],["Rotation incontrôlée"]),
+      T("spin720",4,"spin","720",300,["spin540"],"Deux tours complets, sur un grand kicker propre.",
+        ["540 réguliers","Grand kicker avec bonne réception","Ajoute un grab pour stabiliser"],["Airbag"],["Lancer avec le buste penché"]),
+      T("cork",4,"spin","Cork 540",350,["spin540"],"Rotation désaxée. Avec un coach, après trampoline et airbag.",
+        ["Trampoline encadré","Airbag","Neige en conditions parfaites"],["Séances encadrées"],["Essayer seul : risque de blessure grave"], true),
+      T("combo",4,"jib","Line slopestyle complète",250,["in270","spin360"],"Enchaîner rails et sauts en une seule run.",
+        ["Choisis 3 ou 4 modules","Planifie la vitesse","Enchaîne sans t'arrêter"],["Commence avec 3 modules faciles"],["Trop de vitesse entre deux modules"])
+    ],
+    workouts: [
+      { id:"sk_warmup", name:"Échauffement ski", duration:10, where:"neige", intensity:1, items:[
+        {name:"Descente cool",time:180},{name:"Descente en switch",time:180},{name:"Ollies sur les bosses",reps:10},{name:"Butters avant / arrière",reps:6},{name:"50-50 sur la box la plus facile",reps:3} ] },
+      "balance", "power", "spin",
+      { id:"sk_jib", name:"Session jib", duration:45, where:"neige", intensity:2, items:[
+        {name:"Échauffement : 50-50 sur box",reps:5},{name:"Trick du jour sur la box facile",reps:8},{name:"Trick du jour sur un module plus dur",reps:5},{name:"Combo libre",reps:3} ] },
+      { id:"sk_jump", name:"Session sauts", duration:60, where:"neige", intensity:3, items:[
+        {name:"Lecture du kicker sans sauter",reps:2},{name:"Sauts droits pour caler la vitesse",reps:3},{name:"Grab maîtrisé",reps:3},{name:"Trick du jour",reps:6},{name:"Run complète avec le trick",reps:2} ] }
+    ],
+    rideText: {
+      "Échauffement":"Descentes cool, switch, ollies, butters, 50-50 facile.",
+      "Reprise douce":"Jambes froides après le repas : switch et butters avant de retourner au park."
+    }
+  };
+})();
 </script>
 <script>
 (function(){
 "use strict";
 var P = window.PROGRAM;
 var LV = P.levels, TR = P.tricks, CATS = P.categories, WO = P.workouts;
-var BY = {}; TR.forEach(function(t){ BY[t.id] = t; });
+var BY = {}; TR.concat(P.ski.tricks).forEach(function(t){ BY[t.id] = t; });
+// Profils : "regular" et "goofy" partagent le programme snowboard, "ski" a le sien
+var SNOW = { tricks:TR, workouts:WO, goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
+var SKI = { tricks:P.ski.tricks, goals:P.ski.goals,
+  workouts:P.ski.workouts.map(function(w){ return typeof w === "string" ? WO.filter(function(x){ return x.id === w; })[0] : w; }),
+  ride:P.rideDay.map(function(b){ var c = {}; for (var k in b) c[k] = b[k]; if (P.ski.rideText[b.name]) c.text = P.ski.rideText[b.name]; if (b.workout) c.workout = "sk_"+b.workout; return c; }) };
+var RIDE = P.rideDay;
+function isSki(){ return S.stance === "ski"; }
+function useProfile(stance){
+  var d = (stance || S.stance) === "ski" ? SKI : SNOW;
+  TR = d.tricks; WO = d.workouts; RIDE = d.ride;
+  LV.forEach(function(L, i){ L.goal = d.goals[i]; });
+  TH = levelSteps();
+}
 var KEY = "parklab.v1"; // ancien nom de l'app : ne pas renommer, sinon la progression est perdue
 var RM = false;
 try { RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){}
@@ -946,7 +1057,7 @@ function applyData(d){
     if (typeof d.t === "number") n.t = d.t;
     if (typeof d.resetAt === "number") n.resetAt = d.resetAt;
     if (typeof d.onboarded === "boolean") n.onboarded = d.onboarded;
-    if (d.stance === "goofy" || d.stance === "regular") n.stance = d.stance;
+    if (d.stance === "goofy" || d.stance === "regular" || d.stance === "ski") n.stance = d.stance;
     if (typeof d.startLevel === "number") n.startLevel = d.startLevel;
     if (d.tricks && typeof d.tricks === "object") n.tricks = d.tricks;
     if (Array.isArray(d.sessions)) n.sessions = d.sessions.filter(function(x){ return x && typeof x === "object"; });
@@ -1005,20 +1116,24 @@ function unlocked(t){ return t.prereq.every(mastered); }
 function markToday(){ var k = dayKey(); if (S.days.indexOf(k) < 0) { S.days.push(k); if (S.days.length > 400) S.days = S.days.slice(-400); persist(); } }
 
 /* ---------------- XP & niveaux ---------------- */
-var TH = (function(){
+var TH;
+function levelSteps(){
   var th = [0], cum = 0;
   for (var l = 0; l < LV.length-1; l++) {
     cum += TR.filter(function(t){ return t.level === l; }).reduce(function(a,t){ return a+t.xp; }, 0);
     th.push(Math.round(cum*0.8/10)*10);
   }
   return th;
-})();
+}
+TH = levelSteps();
 function trickXp(id){ var s = ts(id).status, t = BY[id]; return s >= 3 ? t.xp : s >= 2 ? Math.round(t.xp/2) : 0; }
 function totalXp(){
   var x = 0; TR.forEach(function(t){ x += trickXp(t.id); });
-  S.sessions.forEach(function(s){ x += (+s.xp||0); });
+  mySessions().forEach(function(s){ x += (+s.xp||0); });
   return x;
 }
+// les séances communes (maison) comptent pour le profil avec lequel elles ont été faites
+function mySessions(){ return S.sessions.filter(function(s){ return (s.d === "ski" || /^sk_/.test(s.id)) === isSki(); }); }
 function playerLevel(x){ var i = 0; for (var k=0;k<TH.length;k++) if (x >= TH[k]) i = k; return i; }
 function streak(){
   var set = {}; S.days.forEach(function(d){ set[d]=1; });
@@ -1184,7 +1299,7 @@ function wcard(w, extra){
     '<span class="play" aria-hidden="true">'+I.play+'</span></button>';
 }
 function rideDayHtml(t){
-  var D = P.rideDay || []; if (!D.length) return "";
+  var D = RIDE || []; if (!D.length) return "";
   var d = new Date(), now = d.getHours()*60 + d.getMinutes();
   function m(s){ var a = s.split(":"); return (+a[0])*60 + (+a[1]); }
   var first = m(D[0].from), last = m(D[D.length-1].to);
@@ -1228,7 +1343,7 @@ function renderHome(){
   }).join("")+'</div><div class="subspace"></div>';
   if (UI.sub === "path") { $("#view").innerHTML = subs+'<section id="path"></section>'; renderPath(); return; }
   $("#view").innerHTML = subs+
-    '<div class="top"><p class="greet">'+greeting()+', <b>rider '+(S.stance==="goofy"?"goofy":"regular")+'</b></p>'+
+    '<div class="top"><p class="greet">'+greeting()+', <b>'+({regular:"rider regular",goofy:"rider goofy",ski:"skieur"})[S.stance]+'</b></p>'+
     '<span class="streak '+(st?'':'cold')+'" aria-label="Série de '+st+' jour'+(st>1?'s':'')+'">'+I.flame+st+' j</span></div>'+
     '<section class="hero">'+
       '<div class="lvline">'+signSvg(l,18)+'<span>Niveau '+(l+1)+' sur '+LV.length+' · '+esc(lv.tag)+'</span></div>'+
@@ -1242,7 +1357,7 @@ function renderHome(){
     '<section class="section"><div class="rowhead"><h2 class="h2">Séance du jour</h2><button class="link" data-tab="workouts">Toutes</button></div>'+wcard(w)+'</section>'+
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
-      '<div class="stat"><b>'+S.sessions.length+'</b><span>Séances terminées</span></div>'+
+      '<div class="stat"><b>'+mySessions().length+'</b><span>Séances terminées</span></div>'+
     '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>';
 }
 
@@ -1611,7 +1726,7 @@ function renderPlayer(){
 function finishWorkout(){
   stopTimer();
   var before = playerLevel(totalXp());
-  S.sessions.push({ id:PL.w.id, name:PL.w.name, date:new Date().toISOString(), xp:30 });
+  S.sessions.push({ id:PL.w.id, name:PL.w.name, date:new Date().toISOString(), xp:30, d:isSki() ? "ski" : "snow" });
   if (S.sessions.length > 300) S.sessions = S.sessions.slice(-300);
   persist(); markToday();
   PL.phase = "done"; renderPlayer(); buzz([60,50,120]);
@@ -2019,12 +2134,12 @@ function badges(){
   var grabs = TR.filter(function(t){ return t.cat==="grab"; });
   return [
     { n:"Premier trick posé", ok: st.some(function(s){ return s>=2; }), c:"#7CE0C3", i:I.check },
-    { n:"Première séance", ok: S.sessions.length>=1, c:"#5EC8FF", i:I.timer },
-    { n:"Switch assumé", ok: mastered("switch"), c:"#7CE0C3", i:I.spin },
+    { n:"Première séance", ok: mySessions().length>=1, c:"#5EC8FF", i:I.timer },
+    { n:"Switch assumé", ok: mastered(isSki() ? "sk_switch" : "switch"), c:"#7CE0C3", i:I.spin },
     { n:"5 tricks maîtrisés", ok: nm>=5, c:"#A78BFA", i:I.star },
     { n:"3 jours de suite", ok: bestStreak()>=3, c:"#FFB44D", i:I.flame },
     { n:"Première rotation", ok: TR.some(function(t){ return t.cat==="spin" && ts(t.id).status>=2; }), c:"#5EC8FF", i:I.spin },
-    { n:"10 séances", ok: S.sessions.length>=10, c:"#FF8A5B", i:I.medal },
+    { n:"10 séances", ok: mySessions().length>=10, c:"#FF8A5B", i:I.medal },
     { n:"Tous les grabs", ok: grabs.every(function(t){ return mastered(t.id); }), c:"#FF8A5B", i:I.grab },
     { n:"Niveau Pro", ok: l>=4, c:"#FF4D7D", i:I.medal }
   ];
@@ -2032,13 +2147,13 @@ function badges(){
 function renderProfile(){
   var xp = totalXp(), l = playerLevel(xp); setAccent(l);
   var bs = badges(), got = bs.filter(function(b){ return b.ok; }).length;
-  var hist = S.sessions.slice(-8).reverse();
+  var hist = mySessions().slice(-8).reverse();
   var fmt = function(iso){ var d = new Date(iso); if (isNaN(d)) return {d:"–",m:""}; var m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."]; return { d:d.getDate(), m:m[d.getMonth()] }; };
   $("#view").innerHTML = '<h1 class="h1">Profil</h1>'+
-    '<div class="prof" style="margin-top:20px"><span class="av">'+signSvg(l, l>=3?18:34)+'</span><div><div class="lv">'+esc(LV[l].name)+'</div><p class="muted" style="margin-top:6px">'+xp+' XP · '+S.sessions.length+' séance'+(S.sessions.length>1?'s':'')+' · record '+bestStreak()+' j</p></div></div>'+
-    '<section class="section"><h2 class="h2">Stance</h2><div class="seg" role="group" aria-label="Stance">'+
-      '<button data-stance="regular" aria-pressed="'+(S.stance==="regular")+'">Regular</button><button data-stance="goofy" aria-pressed="'+(S.stance==="goofy")+'">Goofy</button></div>'+
-      '<p class="muted small" style="margin-top:8px">'+(S.stance==="goofy"?"Pied droit devant.":"Pied gauche devant.")+'</p></section>'+
+    '<div class="prof" style="margin-top:20px"><span class="av">'+signSvg(l, l>=3?18:34)+'</span><div><div class="lv">'+esc(LV[l].name)+'</div><p class="muted" style="margin-top:6px">'+xp+' XP · '+mySessions().length+' séance'+(mySessions().length>1?'s':'')+' · record '+bestStreak()+' j</p></div></div>'+
+    '<section class="section"><h2 class="h2">Type de profil</h2><div class="seg" role="group" aria-label="Type de profil">'+
+      [["regular","Snow regular"],["goofy","Snow goofy"],["ski","Ski"]].map(function(o){ return '<button data-stance="'+o[0]+'" aria-pressed="'+(S.stance===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div>'+
+      '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Badges</h2><span class="muted small">'+got+' / '+bs.length+'</span></div><div class="badges">'+
       bs.map(function(b){ return '<div class="bdg'+(b.ok?'':' off')+'" style="--c:'+b.c+'"><div class="ic">'+(b.ok?b.i:I.lock)+'</div>'+esc(b.n)+'</div>'; }).join("")+'</div></section>'+
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
@@ -2053,17 +2168,18 @@ function renderProfile(){
 /* ---------------- ONBOARDING ---------------- */
 var OB = { step:0, level:0, stance:"regular" }, snowRaf = 0;
 function renderOnb(){
+  useProfile(OB.stance);
   var o = $("#onb");
   var dots = '<div class="ob-dots" aria-label="Étape '+(OB.step+1)+' sur 3">'+[0,1,2].map(function(i){ return '<i class="'+(i<=OB.step?'on':'')+'"></i>'; }).join("")+'</div>';
   var main, btn;
   if (OB.step === 0) {
-    main = '<div class="brand">Huez<span>Lab</span></div><p class="lead">Ton plan de progression en freestyle snowboard, du premier ollie au 720. Des tricks à débloquer, des séances à suivre, des XP à gagner.</p>';
+    main = '<div class="brand">Huez<span>Lab</span></div><p class="lead">Ton plan de progression en freestyle, à snowboard ou à ski, du premier ollie au 720. Des tricks à débloquer, des séances à suivre, des XP à gagner.</p>';
     btn = '<button class="btn block" data-ob="next" style="min-height:58px;font-size:17px">C\'est parti</button>'+
       '<button class="link" data-ob="restore" style="align-self:center;margin-top:10px">J\'ai un code de sauvegarde</button>';
-  } else if (OB.step === 1) {
+  } else if (OB.step === 2) {
     main = '<h2>Tu en es où ?</h2><p class="muted">Les tricks des niveaux en dessous seront marqués comme maîtrisés.</p><div class="choices">'+
       LV.map(function(L){ return '<button class="choice" style="--c:'+L.color+'" data-oblevel="'+L.id+'" aria-pressed="'+(OB.level===L.id)+'"><span class="sg">'+signSvg(L.id, L.id>=3?12:22)+'</span><span><b>'+esc(L.name)+' · '+esc(L.tag)+'</b><span>'+esc(L.goal)+'</span></span></button>'; }).join("")+'</div>';
-    btn = '<button class="btn block" data-ob="next" style="min-height:56px">Continuer</button>';
+    btn = '<button class="btn block" data-ob="finish" style="min-height:56px">Commencer</button>';
   } else {
     var board = function(goofy){
       var f = goofy ? [116,44] : [44,116];
@@ -2072,15 +2188,16 @@ function renderOnb(){
         '<path d="M'+(goofy?150:10)+' 35 l'+(goofy?8:-8)+' 0" stroke="#7CE0C3" stroke-width="3" stroke-linecap="round"/>'+
         '<path d="M'+(goofy?142:18)+' 64 h'+(goofy?16:-16)+' m'+(goofy?-5:5)+' -4 l'+(goofy?5:-5)+' 4 l'+(goofy?-5:5)+' 4" fill="none" stroke="#9AA6C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     };
-    main = '<h2>Quel pied devant ?</h2><p class="muted">Le pied plein indique le pied avant, la flèche le sens de la glisse.</p><div class="stance-grid">'+
-      '<button class="stance" data-obstance="regular" aria-pressed="'+(OB.stance==="regular")+'">'+board(false)+'<b>Regular</b><span>Pied gauche devant</span></button>'+
-      '<button class="stance" data-obstance="goofy" aria-pressed="'+(OB.stance==="goofy")+'">'+board(true)+'<b>Goofy</b><span>Pied droit devant</span></button></div>'+
+    main = '<h2>Ton profil</h2><p class="muted">Snowboard : le pied plein indique le pied avant, la flèche le sens de la glisse.</p><div class="stance-grid">'+
+      '<button class="stance" data-obstance="regular" aria-pressed="'+(OB.stance==="regular")+'">'+board(false)+'<b>Regular</b><span>Snowboarder, pied gauche devant</span></button>'+
+      '<button class="stance" data-obstance="goofy" aria-pressed="'+(OB.stance==="goofy")+'">'+board(true)+'<b>Goofy</b><span>Snowboarder, pied droit devant</span></button>'+
+      '<button class="stance" style="grid-column:1/-1" data-obstance="ski" aria-pressed="'+(OB.stance==="ski")+'"><b>Skieur</b><span>Ski freestyle</span></button></div>'+
       '<p class="tip">Pas sûr ? Le pied que tu avances par réflexe quand on te pousse doucement dans le dos est souvent ton pied avant.</p>';
-    btn = '<button class="btn block" data-ob="finish" style="min-height:56px">Commencer</button>';
+    btn = '<button class="btn block" data-ob="next" style="min-height:56px">Continuer</button>';
   }
   o.innerHTML = '<canvas id="snowcv" aria-hidden="true"></canvas><div class="ob">'+dots+'<div class="ob-main">'+main+'</div>'+btn+
     (OB.step>0?'<button class="link" data-ob="back" style="align-self:center;margin-top:6px">Retour</button>':'')+'</div>';
-  o.style.setProperty("--lv", lvColor(OB.step===1?OB.level:0));
+  o.style.setProperty("--lv", lvColor(OB.step===2?OB.level:0));
   startSnow();
 }
 function startSnow(){
@@ -2102,7 +2219,7 @@ function startSnow(){
   })();
 }
 function finishOnb(){
-  S.onboarded = true; S.stance = OB.stance; S.startLevel = OB.level;
+  S.onboarded = true; S.stance = OB.stance; S.startLevel = OB.level; useProfile();
   TR.forEach(function(t){
     if (t.level < OB.level) { var s = ts(t.id); s.status = 3; S.tricks[t.id] = s; }
   });
@@ -2114,6 +2231,7 @@ function finishOnb(){
 
 /* ---------------- rendu & événements ---------------- */
 function render(){
+  useProfile();
   document.querySelectorAll(".tab").forEach(function(b){
     if (b.getAttribute("data-tab") === UI.tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
@@ -2137,7 +2255,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-workout"))) return openWorkout(a);
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
   if ((a = el.getAttribute("data-where"))) { UI.where = a; return renderWorkouts(); }
-  if ((a = el.getAttribute("data-stance"))) { S.stance = a; persist(); return renderProfile(); }
+  if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
   if ((a = el.getAttribute("data-camfs"))) return openCamFs(a);
   if (el.hasAttribute("data-cond-refresh")) return condLoad(true);
