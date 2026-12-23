@@ -26,3 +26,16 @@ Les tricks de ski (ids en `sk_`) suivent l'ordre commun à ces guides :
 - Sécurité : NSAA, [Park SMART](https://nsaa.org/terrainparksafety/) ; inversions : [Lake Louise](https://www.lakelouiseallmountain.ca/airbag--inverts.html)
 
 Ne jamais renommer un id de trick : la progression enregistrée en dépend.
+
+## Entraînement maison, ski
+
+La page ski a ses propres exercices et séances (`HOME_SKI`). Sources :
+
+- Skadefri / Fit to Play (Norvège), [programme freeski](https://fittoplay.org/sports/freestyle/freeskiing/) : ciseaux, squats, squat avec rotation, main au sol, sauts avant et arrière, sauts à 90° et 270°
+- ISPAInt, [programme de prévention des jeunes skieurs suisses](https://www.frontiersin.org/articles/10.3389/fphys.2022.826212/full) : nordic, pont, planche dynamique, dead bug
+- Pat Sharples, [Freeskiing Strength and Form](https://coachweb.com/exercises/101/freeskiing) : montée sur une marche, squat sur une jambe, aquaman
+- OnTheSnow, [exercices de l'équipe américaine](https://www.onthesnow.com/news/us-ski-teams-training-exercises/) : squat sur une jambe vers une boîte, sauts latéraux
+- Löfquist et Björklund, [forces à la réception en slopestyle](https://pmc.ncbi.nlm.nih.gov/articles/PMC7745909) : environ deux fois le poids du corps sur un 180
+- Hinge Health, [étirements pour le ski](https://www.hingehealth.com/gb/en/resources/articles/ski-exercises/) : mollets, avant et arrière des cuisses
+
+Les doses qu'une source ne donne pas, les grabs sur le dos et le saut 180 viennent des exercices du parcours ski ou sont adaptés pour la maison.
