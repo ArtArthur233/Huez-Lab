@@ -47,4 +47,4 @@ Deux séances debout au pied des pistes, en version snowboard et ski (`SLOPE_EX`
 - Behm et al. 2016, [effets des étirements avant l'effort](https://pubmed.ncbi.nlm.nih.gov/26642915/) : tenus, ils font un peu baisser la performance juste après ; dynamiques, non
 - PhysioExtra, [échauffement ski et snowboard](https://physioextra.ca/en/health-tips/warm-up-skiing-snowboarding/)
 - Big White, [échauffement et étirements](https://bigwhite.com/explore-big-white/blog/mountain-safety/stretch-it-out-pro-ski-snowboard-warm-stretches) : dynamique avant, 20 à 45 s tenus après
-- Cochrane, [étirements et courbatures](https://pubmed.ncbi.nlm.nih.gov/21735398/)
+- Afonso et al. 2021, [étirements après l'effort](https://pmc.ncbi.nlm.nih.gov/articles/PMC8133317/) : pas d'effet démontré sur les courbatures

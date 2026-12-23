@@ -138,26 +138,15 @@ p{margin:0}
 .bar{height:8px;border-radius:99px;background:rgba(var(--ik),.08);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:inherit;background:var(--lv);box-shadow:0 0 14px var(--lv);transition:width .8s var(--ease)}
 .section{margin-top:34px}
+#today>.section:first-child{margin-top:0}
 .rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 .rowhead .h2{margin:0}
 .link{color:var(--frost);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 
 /* ---------- accueil ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.greet{font-size:17px;color:var(--frost)}
-.greet b{color:var(--snow);font-weight:600}
 .streak{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border-radius:999px;background:var(--slope);border:1px solid var(--line);font-weight:700}
 .streak svg{width:20px;height:20px;color:var(--warm)}
 .streak.cold svg{color:var(--dim)}
-.hero{margin-top:26px;position:relative}
-.hero .lvline{display:flex;align-items:center;gap:10px;color:var(--frost);font-size:15px}
-.hero .lvname{
-  font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:calc((min(calc(100*var(--vw)),430px) - 44px) / 4.5);line-height:.8;margin:12px 0 0 -3px;
-  color:var(--snow);text-shadow:0 0 38px color-mix(in srgb,var(--lv) 45%,transparent);letter-spacing:-.01em;
-}
-.xprow{display:flex;align-items:flex-end;justify-content:space-between;margin:20px 0 10px}
-.xprow .num{font-family:var(--display);font-weight:800;font-size:40px;line-height:.9}
-.xprow .num small{font-size:20px;color:var(--frost);font-weight:700;margin-left:4px}
 .next-card{
   position:relative;display:block;width:100%;text-align:left;border-radius:26px;padding:20px;overflow:hidden;
   background:linear-gradient(160deg,color-mix(in srgb,var(--lv) 26%,var(--slope)) 0%,var(--slope) 62%);
@@ -1553,7 +1542,6 @@ function setTs(id, o){ S.tricks[id] = o; persist(); }
 function mastered(id){ return ts(id).status >= 3; }
 // un trick de ski déjà commencé reste ouvert, même si ses prérequis ont changé
 function unlocked(t){ return t.prereq.every(mastered) || (isSki() && ts(t.id).status > 0); }
-function markToday(){ var k = dayKey(); if (S.days.indexOf(k) < 0) { S.days.push(k); if (S.days.length > 400) S.days = S.days.slice(-400); persist(); } }
 
 /* ---------------- XP & niveaux ---------------- */
 var TH;
@@ -1574,20 +1562,13 @@ function totalXp(){
 }
 function mySessions(){ return S.sessions.filter(function(s){ return (s.d === "ski" || /^sk_/.test(s.id)) === isSki(); }); }
 function playerLevel(x){ var i = 0; for (var k=0;k<TH.length;k++) if (x >= TH[k]) i = k; return i; }
+// série de jours avec une séance maison, ski et snowboard confondus
+function isHome(id){ return HOME_SNOW.wo.concat(HOME_SKI.wo).some(function(w){ return w.id === id; }); }
 function streak(){
-  var set = {}; S.days.forEach(function(d){ set[d]=1; });
+  var set = {}; S.sessions.forEach(function(x){ if (isHome(x.id)) set[dayKey(new Date(x.date))] = 1; });
   var d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate()-1);
   var n = 0; while (set[dayKey(d)]) { n++; d.setDate(d.getDate()-1); }
   return n;
-}
-function bestStreak(){
-  var ds = S.days.slice().sort(), best = 0, run = 0, prev = null;
-  ds.forEach(function(k){
-    var p = k.split("-"), d = new Date(+p[0], +p[1]-1, +p[2]);
-    if (prev && Math.round((d-prev)/864e5) === 1) run++; else run = 1;
-    best = Math.max(best, run); prev = d;
-  });
-  return best;
 }
 function nextTrick(){ for (var i=0;i<TR.length;i++){ var t = TR[i]; if (!mastered(t.id) && unlocked(t)) return t; } return null; }
 /* ---------------- THÈMES ----------------
@@ -1757,7 +1738,6 @@ function lockBody(){
 }
 
 /* ---------------- ACCUEIL ---------------- */
-function greeting(){ var h = new Date().getHours(); return h < 5 ? "Session de nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir"; }
 // les deux séances autour de la session, celle de l'heure en premier
 function slopeWorkouts(){
   var w = (isSki() ? HOME_SKI : HOME_SNOW).slope.slice();
@@ -1793,10 +1773,8 @@ function rideDayHtml(t){
     '<p class="daynote">Calée sur 10h–17h avec une heure de pause.</p></section>';
 }
 function renderHome(){
-  var xp = totalXp(), l = playerLevel(xp), lv = LV[l], nx = TH[l+1];
-  setAccent(l);
-  var pct = nx ? Math.min(100, (xp-TH[l])/(nx-TH[l])*100) : 100;
-  var st = streak(), t = nextTrick();
+  setAccent(playerLevel(totalXp()));
+  var t = nextTrick();
   var nm = TR.filter(function(x){ return mastered(x.id); }).length;
   var strip = LV.map(function(L){
     var all = TR.filter(function(x){ return x.level===L.id; }), m = all.filter(function(x){ return mastered(x.id); }).length;
@@ -1811,15 +1789,6 @@ function renderHome(){
       '<span class="foot"><span class="xp-pill">+'+t.xp+' XP</span><span class="go">'+(ts(t.id).status? "Continuer":"Voir la fiche")+I.arrow+'</span></span>'+
     '</button>') : '<div class="empty">Tous les tricks sont maîtrisés. Il reste à les enchaîner en run.</div>';
   $("#today").innerHTML =
-    '<div class="top"><p class="greet">'+greeting()+', <b>'+({regular:"rider regular",goofy:"rider goofy",ski:"skieur"})[S.stance]+'</b></p>'+
-    '<span class="streak '+(st?'':'cold')+'" aria-label="Série de '+st+' jour'+(st>1?'s':'')+'">'+I.flame+st+' j</span></div>'+
-    '<section class="hero">'+
-      '<div class="lvline">'+signSvg(l,18)+'<span>Niveau '+(l+1)+' sur '+LV.length+' · '+esc(lv.tag)+'</span></div>'+
-      '<h1 class="lvname">'+esc(lv.name)+'</h1>'+
-      '<div class="xprow"><span class="num">'+xp+'<small>XP</small></span>'+
-      '<span class="muted small">'+(nx ? (nx-xp)+' XP avant '+esc(LV[l+1].name) : 'Niveau max')+'</span></div>'+
-      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
-    '</section>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
     '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+slopeWorkouts().map(function(w){ return wcard(w); }).join("")+'</div></section>'+
@@ -2148,7 +2117,7 @@ function setStatus(n){
   var s = ts(id), before = totalXp(), lvBefore = playerLevel(before);
   s.status = s.status === n ? n-1 : n;
   if (s.status >= 2 && s.lands < 1) { s.lands = 1; if (s.tries < 1) s.tries = 1; }
-  setTs(id, s); markToday();
+  setTs(id, s);
   var after = totalXp(), gain = after - before, lvAfter = playerLevel(after);
   renderSheet(s.status === n ? n : 0);
   if (s.status === 3) { UI.popId = id; confetti([LV[t.level].color, lvColor(Math.min(t.level+1,4))]); buzz([30,40,60]); }
@@ -2161,7 +2130,7 @@ function bump(key, d){
   s[key] = Math.max(0, s[key] + d);
   if (key === "lands" && s.lands > s.tries) s.tries = s.lands;
   if (key === "tries" && s.tries < s.lands) s.lands = s.tries;
-  setTs(id, s); if (d > 0) { markToday(); buzz(10); }
+  setTs(id, s); if (d > 0) buzz(10);
   var y = $("#sheet").scrollTop; renderSheet(); $("#sheet").scrollTop = y;
 }
 
@@ -2215,10 +2184,10 @@ function hxFig(x, small){
   return '<svg class="hx" viewBox="0 '+top.toFixed(0)+' '+W+' '+(110-top).toFixed(0)+'" aria-hidden="true"><path d="M2 '+(F.mat ? 103 : 102.5)+'H'+(W-2)+'" class="'+(F.mat ? "hx-mat" : "hx-s")+'"/>'+g+'</svg>';
 }
 function renderMaison(){
-  var H = isSki() ? HOME_SKI : HOME_SNOW;
-  $("#p-maison").innerHTML = '<h2 class="h2 hx-t">Séances<svg viewBox="0 0 24 28" width="26" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(isSki() ? "Ski" : "Snowboard")+'">'+
+  var H = isSki() ? HOME_SKI : HOME_SNOW, st = streak();
+  $("#p-maison").innerHTML = '<div class="rowhead"><h2 class="h2 hx-t">Séances<svg viewBox="0 0 24 28" width="26" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(isSki() ? "Ski" : "Snowboard")+'">'+
       (isSki() ? '<g transform="rotate(18 12 14)"><path d="M10 25V6.2C10 4 9.3 2.8 7.6 2.2M15.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M8.4 15.5h3.2M14 15.5h3.2"/></g>'
-        : '<g transform="rotate(18 12 14)"><rect x="8" y="2" width="8" height="24" rx="4"/><path d="M9.6 9.8h4.8M9.6 18.2h4.8"/></g>')+'</svg></h2><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
+        : '<g transform="rotate(18 12 14)"><rect x="8" y="2" width="8" height="24" rx="4"/><path d="M9.6 9.8h4.8M9.6 18.2h4.8"/></g>')+'</svg></h2><span class="streak'+(st ? '' : ' cold')+'" role="img" aria-label="Série de '+st+' jour'+(st > 1 ? 's' : '')+'">'+I.flame+st+' j</span></div><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
     '<div class="wlist">'+H.wo.map(function(w){ return wcard(w); }).join("")+'</div>'+
     H.cats.map(function(c){
       return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+H.ex.filter(function(x){ return x.cat === c[0]; }).map(function(x){
@@ -2306,7 +2275,7 @@ function renderPlayer(){
   }
   if (PL.phase === "done") {
     p.innerHTML = '<div class="pl">'+top+'<div class="pl-main"><span class="pl-count">Séance terminée</span><h2 class="pl-name" style="font-size:34px">'+esc(w.name)+'</h2>'+
-      '<div class="done-xp">+30</div><p class="muted" style="margin-top:6px">XP gagnés · série de '+streak()+' jour'+(streak()>1?'s':'')+'</p></div>'+
+      '<div class="done-xp">+30</div><p class="muted" style="margin-top:6px">XP gagnés'+(isHome(w.id) ? ' · série de '+streak()+' jour'+(streak()>1?'s':'') : '')+'</p></div>'+
       '<button class="btn block" data-pl="close-done" style="min-height:58px;font-size:17px">Terminer</button></div>';
     return;
   }
@@ -2336,7 +2305,7 @@ function finishWorkout(){
   var before = playerLevel(totalXp());
   S.sessions.push({ id:PL.w.id, name:PL.w.name, date:new Date().toISOString(), xp:30, d:isSki() ? "ski" : "snow" });
   if (S.sessions.length > 300) S.sessions = S.sessions.slice(-300);
-  persist(); markToday();
+  persist();
   PL.phase = "done"; renderPlayer(); buzz([60,50,120]);
   confetti([lvColor(Math.min(4,PL.w.intensity)), "#5EC8FF", "#A78BFA"]);
   var after = playerLevel(totalXp());
@@ -2920,7 +2889,7 @@ function renderProfile(){
   var hist = mySessions().slice(-8).reverse();
   var fmt = function(iso){ var d = new Date(iso); if (isNaN(d)) return {d:"–",m:""}; var m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."]; return { d:d.getDate(), m:m[d.getMonth()] }; };
   $("#p-profile").innerHTML = '<h1 class="h1">Profil</h1>'+
-    '<div class="prof" style="margin-top:20px"><span class="av">'+signSvg(l, l>=3?18:34)+'</span><div><div class="lv">'+esc(LV[l].name)+'</div><p class="muted" style="margin-top:6px">'+xp+' XP · '+mySessions().length+' séance'+(mySessions().length>1?'s':'')+' · record '+bestStreak()+' j</p></div></div>'+
+    '<div class="prof" style="margin-top:20px"><span class="av">'+signSvg(l, l>=3?18:34)+'</span><div><div class="lv">'+esc(LV[l].name)+'</div><p class="muted" style="margin-top:6px">'+xp+' XP · '+mySessions().length+' séance'+(mySessions().length>1?'s':'')+'</p></div></div>'+
     '<section class="section"><h2 class="h2">Type de profil</h2><div class="seg" role="group" aria-label="Type de profil">'+
       [["regular","Snow regular"],["goofy","Snow goofy"],["ski","Ski"]].map(function(o){ return '<button data-stance="'+o[0]+'" aria-pressed="'+(S.stance===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div>'+
       '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+themeHtml()+
