@@ -229,6 +229,8 @@ p{margin:0}
 /* ---------- parcours ---------- */
 .subtabs{position:fixed;top:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:calc(var(--sat) + 10px) 20px 10px;background:#060914}
 .subspace{height:58px}
+.pager{position:relative}
+.pane.ghost{position:absolute;left:0;right:0;pointer-events:none}
 .subtabs button{min-height:42px;border-radius:12px;background:var(--ridge);color:var(--frost);font-weight:600;font-size:15px}
 .subtabs button[aria-pressed="true"]{background:var(--snow);color:#060914}
 .pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -1340,9 +1342,9 @@ function renderHome(){
   if (UI.sub === "path" && $("#path")) return renderPath();
   var subs = '<div class="subtabs" role="group" aria-label="Progression">'+[["today","Aujourd\'hui"],["path","Parcours"]].map(function(x){
     return '<button data-sub="'+x[0]+'" aria-pressed="'+(UI.sub===x[0])+'">'+x[1]+'</button>';
-  }).join("")+'</div><div class="subspace"></div>';
-  if (UI.sub === "path") { $("#view").innerHTML = subs+'<section id="path"></section>'; renderPath(); return; }
-  $("#view").innerHTML = subs+
+  }).join("")+'</div><div class="subspace"></div><div class="pager">';
+  if (UI.sub === "path") { $("#view").innerHTML = subs+'<div class="pane"><section id="path"></section></div></div>'; renderPath(); return; }
+  $("#view").innerHTML = subs+'<div class="pane">'+
     '<div class="top"><p class="greet">'+greeting()+', <b>'+({regular:"rider regular",goofy:"rider goofy",ski:"skieur"})[S.stance]+'</b></p>'+
     '<span class="streak '+(st?'':'cold')+'" aria-label="Série de '+st+' jour'+(st>1?'s':'')+'">'+I.flame+st+' j</span></div>'+
     '<section class="hero">'+
@@ -1358,7 +1360,7 @@ function renderHome(){
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
       '<div class="stat"><b>'+mySessions().length+'</b><span>Séances terminées</span></div>'+
-    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>';
+    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section></div></div>';
 }
 
 /* ---------------- PARCOURS ---------------- */
@@ -2242,26 +2244,67 @@ function render(){
   else if (UI.tab === "cond") renderCond();
   else renderProfile();
 }
-function goSub(t){ UI.sub = t; $("#view").innerHTML = ""; window.scrollTo(0,0); render(); }
-// Onglet Progression : on passe d'un sous-onglet à l'autre en glissant le doigt n'importe où
-var swipe = null;
+// Onglet Progression : les deux sous-onglets glissent comme deux pages côte à côte.
+var PAGER = null;
+function showSub(t){ UI.sub = t; UI.popId = null; $("#view").innerHTML = ""; window.scrollTo(0,0); render(); window.scrollTo(0,0); }
+function pagerStart(){
+  var y = window.scrollY, from = UI.sub, ghost = $(".pane").cloneNode(true); // copie de la page qu'on quitte
+  ghost.classList.add("ghost"); ghost.style.top = (-y)+"px"; ghost.setAttribute("aria-hidden", "true");
+  ghost.querySelectorAll("[id]").forEach(function(n){ n.removeAttribute("id"); });
+  showSub(from === "today" ? "path" : "today");
+  $(".pager").appendChild(ghost);
+  PAGER = { from:from, y:y, dir: from === "today" ? 1 : -1, live:$(".pane"), ghost:ghost, W:$("#view").clientWidth, done:false };
+  pagerMove(0);
+}
+function pagerMove(dx){
+  PAGER.ghost.style.transform = "translate3d("+dx+"px,0,0)";
+  PAGER.live.style.transform = "translate3d("+(PAGER.dir*PAGER.W + dx)+"px,0,0)";
+}
+function pagerEnd(commit){
+  var p = PAGER; if (!p || p.done) return; p.done = true;
+  var ms = RM ? 0 : 320;
+  p.live.getBoundingClientRect(); // fixe la position de départ avant d'animer
+  p.live.style.transition = p.ghost.style.transition = "transform "+ms+"ms cubic-bezier(.22,.8,.24,1)";
+  p.ghost.style.transform = "translate3d("+(commit ? -p.dir*p.W : 0)+"px,0,0)";
+  p.live.style.transform = "translate3d("+(commit ? 0 : p.dir*p.W)+"px,0,0)";
+  setTimeout(function(){
+    PAGER = null;
+    if (!p.live.isConnected) { if (!commit) UI.sub = p.from; return; } // on a changé d'écran entre-temps
+    if (commit) { p.ghost.remove(); p.live.style.transform = p.live.style.transition = ""; }
+    else { showSub(p.from); window.scrollTo(0, p.y); }
+  }, ms + 20);
+}
+function goSub(t){ if (t === UI.sub || PAGER) return; pagerStart(); pagerEnd(true); }
+// le pouce glisse n'importe où sur l'écran
 document.addEventListener("touchstart", function(e){
-  swipe = null;
-  if (UI.tab !== "home" || e.touches.length !== 1 || document.body.classList.contains("locked") || $("#dlg").classList.contains("show")) return;
-  var row = e.target.closest && e.target.closest(".chips");
+  if (UI.tab !== "home" || PAGER || e.touches.length !== 1 || document.body.classList.contains("locked") || $("#dlg").classList.contains("show")) return;
+  var el = e.target, row = el.closest && el.closest(".chips");
   if (row && row.scrollWidth > row.clientWidth) return; // la ligne de filtres défile déjà sur le côté
-  swipe = { x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now() };
+  var x0 = e.touches[0].clientX, y0 = e.touches[0].clientY, dx = 0, lastX = x0, lastT = e.timeStamp, v = 0, mine = false;
+  function move(ev){
+    if (ev.touches.length !== 1) return end(ev);
+    var x = ev.touches[0].clientX, dy = ev.touches[0].clientY - y0; dx = x - x0;
+    if (!mine) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      // vertical, ou pas de page de ce côté : on laisse le défilement normal
+      if (Math.abs(dx) < Math.abs(dy)*1.3 || (UI.sub === "today") !== (dx < 0) || !$(".pane")) return off();
+      mine = true; pagerStart();
+    }
+    if (ev.cancelable) ev.preventDefault();
+    if (ev.timeStamp > lastT) v = (x - lastX)/(ev.timeStamp - lastT);
+    lastX = x; lastT = ev.timeStamp;
+    pagerMove(PAGER.dir > 0 ? Math.max(-PAGER.W, Math.min(0, dx)) : Math.min(PAGER.W, Math.max(0, dx)));
+  }
+  function end(ev){
+    off(); if (!mine || !PAGER) return;
+    var toward = -PAGER.dir, flick = ev.timeStamp - lastT < 100 && v*toward > .25;
+    var back = ev.timeStamp - lastT < 100 && v*toward < -.25;
+    pagerEnd(ev.type !== "touchcancel" && !back && (flick || dx*toward > PAGER.W*.3));
+  }
+  // écouté sur l'élément touché : il reçoit la suite du geste même après le redessin de la page
+  function off(){ el.removeEventListener("touchmove", move); el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); }
+  el.addEventListener("touchmove", move, { passive:false }); el.addEventListener("touchend", end); el.addEventListener("touchcancel", end);
 }, { passive:true });
-document.addEventListener("touchmove", function(e){ if (e.touches.length !== 1) swipe = null; }, { passive:true });
-document.addEventListener("touchcancel", function(){ swipe = null; });
-document.addEventListener("touchend", function(e){
-  if (!swipe) return;
-  var dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, quick = Date.now() - swipe.t < 800;
-  swipe = null;
-  if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)*1.5) return;
-  var next = dx < 0 ? "path" : "today"; // vers la gauche : Parcours, vers la droite : Aujourd'hui
-  if (next !== UI.sub) goSub(next);
-});
 function goTab(t){ UI.tab = t; if (t === "cond") condLoad(true); render(); window.scrollTo(0,0); }
 // on revient dans l'app sur l'onglet Conditions : on actualise aussi
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") condLoad(true); });
