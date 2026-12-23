@@ -255,6 +255,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .lvsign.locked{filter:saturate(.35)}
 .trail{position:relative;margin-top:8px}
 .trail svg.route{position:absolute;inset:0;overflow:visible}
+.route circle{fill:rgba(var(--ik),.4)}
 .node{
   position:absolute;width:132px;margin-left:-66px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
 }
@@ -1872,7 +1873,7 @@ function nodeState(t){
 function renderPath(){
   var box = $("#path"); if (!box) return;
   setAccent(playerLevel(totalXp()));
-  var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25), ROW = 116;
+  var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25);
   var chips = '<button class="chip" data-cat="all" aria-pressed="'+(UI.cat==="all")+'">Tout</button>' +
     Object.keys(CATS).map(function(k){ return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(UI.cat===k)+'">'+catIcon(k)+esc(CATS[k].label)+'</button>'; }).join("");
   var html = '<div class="pathhead"><h2 class="h2 hx-t">Parcours'+gearIcon()+'</h2><span class="muted small">'+
@@ -1888,22 +1889,15 @@ function renderPath(){
     html += '<section class="lvsec" style="--c:'+L.color+'"><div class="lvsign'+(lvlLocked?' locked':'')+'">'+
       '<span class="badge">'+signSvg(L.id, L.id>=3?14:22)+'</span><div style="flex:1;min-width:0"><div class="t">'+esc(L.name)+'</div>'+
       '<div class="tagrow"><span class="tag" style="margin:0">'+esc(L.tag)+'</span><span class="count" aria-label="'+m+' maîtrisés sur '+all.length+'">'+m+'/'+all.length+'</span></div><p class="goal">'+esc(L.goal)+'</p></div></div>';
-    var pts = list.map(function(t, i){ var k = gi + i; return { x: cx + Math.sin(k*1.05)*amp, y: 64 + i*ROW, t:t }; });
+    var pts = list.map(function(t, i){ var k = gi + i; return { x: cx + Math.sin(k*1.05)*amp, t:t }; });
     gi += list.length;
-    var h = 64 + (list.length-1)*ROW + 90;
-    var segs = "";
-    for (var i=1;i<pts.length;i++){
-      var a = pts[i-1], b = pts[i], my = (a.y+b.y)/2;
-      var solid = mastered(a.t.id) && mastered(b.t.id);
-      segs += '<path d="M'+a.x.toFixed(1)+' '+a.y+' C'+a.x.toFixed(1)+' '+my+' '+b.x.toFixed(1)+' '+my+' '+b.x.toFixed(1)+' '+b.y+'" fill="none" style="stroke:'+(solid?L.color:'rgba(var(--ik),.4)')+'" stroke-width="'+(solid?4:4.5)+'" stroke-linecap="round" '+(solid?'':'stroke-dasharray="0.1 9"')+' />';
-    }
-    html += '<div class="trail" style="height:'+h+'px"><svg class="route" width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" aria-hidden="true">'+segs+'</svg>';
+    html += '<div class="trail"><svg class="route" aria-hidden="true"></svg>';
     pts.forEach(function(p){
       var t = p.t, s = nodeState(t), st = ts(t.id).status, isNext = nt && nt.id === t.id;
       var cls = "node " + s + (isNext ? " next" : "") + (UI.popId === t.id ? " pop" : "");
       var inner = s === "locked" ? I.lock : catIcon(t.cat);
       var label = t.name + ", " + ({done:"maîtrisé",locked:"verrouillé",prog:"en cours",open:"disponible"})[s];
-      html += '<button class="'+cls+'" style="left:'+p.x.toFixed(1)+'px;top:'+(p.y-33)+'px" data-trick="'+t.id+'" aria-label="'+esc(label)+'">'+
+      html += '<button class="'+cls+'" style="left:'+p.x.toFixed(1)+'px" data-trick="'+t.id+'" aria-label="'+esc(label)+'">'+
         '<span class="dot" style="--p:'+(st/3)+'">'+inner+(s==="done"?'<span class="tick">'+I.check+'</span>':'')+(t.danger?'<span class="warn">'+I.warn+'</span>':'')+(isNext?'<span class="here">À toi</span>':'')+'</span>'+
         '<span class="nm">'+esc(t.name)+'</span></button>';
     });
@@ -1911,12 +1905,39 @@ function renderPath(){
   });
   if (!any) html += '<div class="empty">Aucun trick dans cette catégorie.</div>';
   box.innerHTML = html;
+  layTrails();
   if (UI.popId && UI.sub === "path") {
     var pid = UI.popId; UI.popId = null;
     var el = $('.node[data-trick="'+pid+'"]'), pane = $("#pathpane");
     if (el) pane.scrollTo({ top: pane.scrollTop + topIn(el, pane) - pane.clientHeight/2 + 40, behavior: RM ? "auto" : "smooth" });
   }
 }
+
+// Place les ronds selon la hauteur réelle de chaque nom, puis relie le bas d'un nom au rond suivant.
+// Chaque point est dessiné entier, à intervalle régulier : rien ne passe derrière un texte.
+function layTrails(){
+  document.querySelectorAll("#path .trail").forEach(function(tr){
+    var svg = $(".route", tr), y = 31, prev = null, out = "", ns = "http://www.w3.org/2000/svg", list = [];
+    tr.querySelectorAll(".node").forEach(function(n){ var nm = $(".nm", n); list.push({ n:n, x:parseFloat(n.style.left), h:nm.offsetTop + nm.offsetHeight, done:n.classList.contains("done") }); });
+    list.forEach(function(o){
+      if (prev) {
+        var ring = o.n.classList.contains("next") ? 10 : 0, a = y + 7, b = (y += 46 + ring) - 9 - ring, m = (a+b)/2; // le trick à faire a un anneau autour du rond
+        var d = "M"+prev.x+" "+a+"C"+prev.x+" "+m+" "+o.x+" "+m+" "+o.x+" "+b;
+        if (prev.done && o.done) out += '<path d="'+d+'" fill="none" style="stroke:var(--c)" stroke-width="4" stroke-linecap="round"/>';
+        else {
+          var c = document.createElementNS(ns, "path"); c.setAttribute("d", d);
+          var len = c.getTotalLength(), k = Math.max(2, Math.round(len/9));
+          for (var i = 0; i <= k; i++) { var q = c.getPointAtLength(len*i/k); out += '<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="2.25"/>'; }
+        }
+      }
+      o.n.style.top = y+"px"; y += o.h; prev = o;
+    });
+    y += 26; tr.style.height = y+"px";
+    svg.setAttribute("width", tr.clientWidth); svg.setAttribute("height", y); svg.innerHTML = out;
+  });
+}
+// les noms changent de hauteur quand la police arrive
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layTrails);
 
 /* ---------------- FICHE TRICK ---------------- */
 var sheetStack = [], noteT;
