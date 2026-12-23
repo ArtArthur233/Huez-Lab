@@ -558,7 +558,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .passcard .pc-go svg{width:18px;height:18px}
 
 /* ---------- conditions ---------- */
-.cd-bar{display:flex;align-items:center;justify-content:space-between;margin-top:14px;min-height:44px}
+.cd-top{display:flex;align-items:center;justify-content:space-between;margin-top:14px;min-height:44px}
 .cond{margin-top:14px;padding:14px;border-radius:24px;background:linear-gradient(180deg,rgba(238,242,255,.06),rgba(238,242,255,.02));border:1px solid var(--line-2,rgba(238,242,255,.16))}
 .cd-head{display:flex;align-items:flex-start;gap:10px}
 .cd-head .h2{margin:0;font-size:24px}
@@ -2188,7 +2188,7 @@ function condSpotHtml(spot, d){
 function renderCond(){
   setAccent(playerLevel(totalXp()));
   var head = '<h1 class="h1">Conditions</h1><p class="muted" style="margin:8px 0 0">Neige au sol et météo des 5 prochains jours, tronçon par tronçon, du bas au sommet.</p>';
-  var bar = '<div class="cd-bar"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh aria-label="Actualiser maintenant">'+(COND.busy ? '' : 'Actualiser')+'</button></div>';
+  var bar = '<div class="cd-top"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh aria-label="Actualiser maintenant">'+(COND.busy ? '' : 'Actualiser')+'</button></div>';
   var body;
   if (COND.data) {
     var order = COND_SPOTS.map(function(s, i){ return i; }).sort(function(a, b){ return COND_SPOTS[a].alt - COND_SPOTS[b].alt; });
@@ -2196,7 +2196,7 @@ function renderCond(){
   } else body = '<div class="empty">'+(COND.err ? esc(COND.err) : "Chargement de la météo…")+'</div>';
   $("#p-cond").innerHTML = head + bar + (COND.err && COND.data ? '<p class="phstatus err">'+esc(COND.err)+' Données affichées : dernière mise à jour.</p>' : '') + body +
     '<p class="camnote">Estimations du modèle météo à l\'altitude de chaque tronçon (Open-Meteo), pas les hauteurs mesurées par la station. Les jours : max / min, neige attendue, rafales max.</p>';
-  condLoad(false);
+  if (!COND.err) condLoad(false); // après un échec, on attend le bouton Actualiser ou le retour sur l'onglet
 }
 
 /* ---------------- PROFIL ---------------- */
