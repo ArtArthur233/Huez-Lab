@@ -2418,10 +2418,14 @@ function renderOnb(){
         '<path d="M'+(goofy?150:10)+' 35 l'+(goofy?8:-8)+' 0" stroke="#7CE0C3" stroke-width="3" stroke-linecap="round"/>'+
         '<path d="M'+(goofy?142:18)+' 64 h'+(goofy?16:-16)+' m'+(goofy?-5:5)+' -4 l'+(goofy?5:-5)+' 4 l'+(goofy?-5:5)+' 4" fill="none" stroke="#9AA6C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     };
+    // deux skis vus du dessus, spatules à gauche comme le sens de glisse du regular
+    var ski = function(y){ return '<path d="M154 '+(y-5)+' H34 C22 '+(y-7)+' 10 '+(y-6)+' 6 '+y+' C10 '+(y+6)+' 22 '+(y+7)+' 34 '+(y+5)+' H154 a3 3 0 0 0 3-3 v-4 a3 3 0 0 0-3-3z" fill="#18213F" stroke="rgba(238,242,255,.25)"/><rect x="72" y="'+(y-7)+'" width="32" height="14" rx="5" fill="#EEF2FF"/>'; };
+    var skis = '<svg viewBox="0 0 160 70" aria-hidden="true">'+ski(16)+ski(42)+
+      '<path d="M18 64 h-16 m5 -4 l-5 4 l5 4" fill="none" stroke="#9AA6C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     main = '<h2>Ton profil</h2><p class="muted">Snowboard : le pied plein indique le pied avant, la flèche le sens de la glisse.</p><div class="stance-grid">'+
       '<button class="stance" data-obstance="regular" aria-pressed="'+(OB.stance==="regular")+'">'+board(false)+'<b>Regular</b><span>Snowboarder, pied gauche devant</span></button>'+
       '<button class="stance" data-obstance="goofy" aria-pressed="'+(OB.stance==="goofy")+'">'+board(true)+'<b>Goofy</b><span>Snowboarder, pied droit devant</span></button>'+
-      '<button class="stance" style="grid-column:1/-1" data-obstance="ski" aria-pressed="'+(OB.stance==="ski")+'"><b>Skieur</b><span>Ski freestyle</span></button></div>'+
+      '<button class="stance" style="grid-column:1/-1" data-obstance="ski" aria-pressed="'+(OB.stance==="ski")+'">'+skis+'<b>Skieur</b><span>Ski freestyle</span></button></div>'+
       '<p class="tip">Pas sûr ? Le pied que tu avances par réflexe quand on te pousse doucement dans le dos est souvent ton pied avant.</p>';
     btn = '<button class="btn block" data-ob="next" style="min-height:56px">Continuer</button>';
   }
