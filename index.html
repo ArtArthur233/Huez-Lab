@@ -690,8 +690,9 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
 .theme[aria-checked="true"] .tm{box-shadow:0 0 0 2px var(--night),0 0 0 4.5px var(--lv)}
 .tm>span{flex:1;min-width:0;overflow:hidden;background:radial-gradient(120% 70% at 88% -12%,var(--ray1),transparent 60%),var(--night)}
 .tm svg{width:100%;height:100%}
-/* l'heure et la batterie de l'iPhone sont toujours en blanc : bande foncée derrière en thème clair */
-[data-tone="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--snow);z-index:74;pointer-events:none}
+/* l'heure et la batterie de l'iPhone sont toujours en blanc (réglage figé à l'ajout de l'icône) :
+   en thème clair, un ciel bleu en fondu derrière, sans bord net. iOS l'éclaircit avec son propre voile. */
+html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:linear-gradient(#001F7A 44%,rgba(0,31,122,.6) 57%,rgba(0,31,122,.24) 72%,rgba(0,31,122,.06) 88%,rgba(0,31,122,0));z-index:74;pointer-events:none}
 </style>
 </head>
 <body>
