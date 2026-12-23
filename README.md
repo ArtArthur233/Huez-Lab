@@ -12,3 +12,17 @@ Le bloc en haut de Conditions affiche le niveau le plus élevé prévu, évoluti
 ## Mise à jour
 
 Profil > « Mettre à jour » charge la dernière version sans toucher à la progression. À l'ouverture et au retour dans l'app, une fenêtre propose la mise à jour s'il y en a une, en comparant `document.lastModified` à la date du fichier en ligne.
+
+## Parcours ski
+
+Les tricks de ski (ids en `sk_`) suivent l'ordre commun à ces guides :
+
+- PSIA-AASI, [Freestyle Specialist Performance Guide](https://thesnowpros.org/wp-content/uploads/2025/01/Frestyle-Specialist-Performance-Guide-Nov2022_2-2.pdf) et PSIA-NW, [Freestyle Guide](https://www.psia-nw.org/wp-content/uploads/FreestyleGuide_112117.pdf)
+- Newschoolers, How to Ski Park, [partie 1](https://www.newschoolers.com/news/how-to-ski-park-part-1.50178/) et [partie 2](https://www.newschoolers.com/news/read/How-Ski-Park-Part-2)
+- Stomp It, [The 10 First Tricks](https://stompitcamps.com/blogs/playful/the-10-first-tricks-to-learn-on-skis) et ses fiches par trick
+- SkiAddiction, [180](https://skiaddiction.com/blogs/training-education/how-to-180), [nose butter 180](https://skiaddiction.com/blogs/training-education/how-to-nose-butter-180), [540](https://skiaddiction.com/blogs/training-education/how-to-540)
+- Prime Skiing, [Welche Tricks zuerst](https://prime-skiing.de/freestyle-skifahren-welche-tricks-man-zuerst-lernen-sollte-pid47967/)
+- ski-park.net, [box ou rail](https://www.ski-park.net/box-large-ou-rail-fin-pourquoi-debuter-sur-une-box-est-psychologiquement-plus-facile) et [structurer une session](https://www.ski-park.net/comment-structurer-une-session-de-park-pour-valider-un-nouveau-trick-sans-se-blesser/)
+- Sécurité : NSAA, [Park SMART](https://nsaa.org/terrainparksafety/) ; inversions : [Lake Louise](https://www.lakelouiseallmountain.ca/airbag--inverts.html)
+
+Ne jamais renommer un id de trick : la progression enregistrée en dépend.

@@ -947,93 +947,163 @@ window.PROGRAM.ski = (function(){
   function T(id, level, cat, name, xp, prereq, desc, steps, drills, mistakes, danger){
     return { id:"sk_"+id, level:level, cat:cat, name:name, xp:xp, prereq:prereq.map(function(p){ return "sk_"+p; }), desc:desc, steps:steps, drills:drills, mistakes:mistakes, danger:!!danger };
   }
+  // Refonte de décembre 2026 d'après plusieurs guides de ski freestyle : la liste est dans le README.
   return {
     goals: [
-      "Être à l'aise sur les carres, en marche arrière (switch) et sur les petites bosses.",
-      "Premiers modules : box faciles, petits sauts, premières rotations au sol.",
-      "180 sur kicker, slides en travers, premiers grabs.",
-      "360 sur kicker, rotations en switch, entrées en 270.",
-      "540, 720, combos et premières inversions, avec un coach."
+      "Sur piste : le pop, la marche arrière et les premiers pivots, avant d'entrer au park.",
+      "Premier park : box large, petits sauts, 180 et premier grab.",
+      "360 sur petit saut, sauts en switch, rails et grabs variés.",
+      "360 grabbés, switch 360, 270 et changements de sens sur les modules.",
+      "540, 720, pretzels et premiers corks, avec un coach."
     ],
     tricks: [
-      T("stance",0,"base","Position freestyle",20,[],"Skis parallèles, chevilles fléchies, mains devant. La base de tout.",
-        ["Skis à largeur de hanches","Tibias en appui sur l'avant des chaussures","Mains devant, regard loin","Glisse tout droit sur une pente douce, skis à plat"],
+      // ───── NIVEAU 0 : sur piste
+      T("stance",0,"base","Position freestyle",20,[],"Bien empilé au-dessus des skis. Tout le reste part de là.",
+        ["Skis à largeur d'épaules","Poids réparti sur tout le pied","Tibias en appui léger sur la languette","Mains devant, regard loin"],
         ["3 descentes en petits rebonds sur piste verte"],["Poids sur les talons","Bras le long du corps"]),
-      T("switch",0,"base","Ski en marche arrière (switch)",40,["stance"],"Descendre dos à la pente. Indispensable pour les rotations.",
-        ["Sur une piste verte large et peu fréquentée","Pars en chasse-neige inversé","Regarde par-dessus une épaule","Passe peu à peu en skis parallèles"],
-        ["2 descentes en switch à chaque session"],["Regarder ses skis","S'asseoir en arrière"]),
-      T("ollie",0,"base","Ollie",40,["stance"],"Pop en s'appuyant sur les talons des skis.",
-        ["Charge l'arrière des skis","Laisse les spatules se lever","Pousse sur les talons","Ramène les genoux et atterris souple"],
-        ["10 ollies à l'arrêt","Ollie sur chaque petite bosse"],["Atterrir jambes tendues"]),
-      T("straightair",0,"air","Saut droit (straight air)",50,["ollie"],"Premier saut tout droit sur un roller ou le plus petit kicker.",
-        ["Repère la réception avant de sauter","Approche skis à plat, sans virage avant la lèvre","Pousse au bout du kick","Mains devant, regard sur la réception","Atterris sur les deux skis"],
-        ["5 passages sans sauter pour lire le module"],["Freiner juste avant la lèvre","Partir en arrière"]),
-      T("box5050",0,"jib","50-50 sur box",60,["ollie"],"Glisser tout droit sur une box, skis dans l'axe.",
-        ["Choisis la box la plus large et basse","Approche skis à plat et écartés","Reste centré, sans prendre de carres","Regarde le bout de la box"],
-        ["Passe la même box 5 à 10 fois"],["Prendre une carre","Regarder ses pieds"]),
-      T("flat360",1,"spin","360 au sol",60,["switch"],"Tour complet en glissant, sans décoller.",
-        ["Piste très plate, vitesse lente","Lance avec les épaules","Pivote en passant par le switch","Termine face à la pente"],
-        ["Enchaîne deux 180 au sol"],["Prendre une carre pendant le pivot"]),
-      T("air180",1,"spin","180 sur petit saut",70,["straightair","switch"],"Demi-tour en l'air, réception en switch.",
-        ["Arrive skis à plat","Regarde vers l'épaule du côté choisi","Lance les épaules au bout du kick","Atterris en switch, genoux fléchis"],
-        ["180 à l'arrêt","180 sur des side hits"],["Lancer avant la lèvre"]),
-      T("safety",1,"grab","Safety grab",50,["straightair"],"Attraper le côté du ski sous la chaussure, avec la main du même côté.",
-        ["Saut droit bien maîtrisé","Remonte les genoux","Attrape sous la chaussure","Lâche avant d'atterrir"],
-        ["Au sol : tiens la position"],["Se plier au lieu de remonter les genoux"]),
-      T("noseslide",1,"butter","Butter avant / arrière",60,["ollie","switch"],"Appuyer sur les spatules ou les talons en glissant.",
-        ["Piste plate","Avance les hanches pour lever les talons","Tiens 2 s et recentre","Essaie ensuite vers l'arrière"],
-        ["Alterne avant / arrière"],["Plier le buste sans déplacer les hanches"]),
-      T("boxslide",1,"jib","Slide en travers sur box",80,["box5050"],"Skis perpendiculaires à la box.",
-        ["Au sol : entraîne le quart de tour des deux skis","Sur la box, pivote le bas du corps","Buste face à l'aval, poids centré","Ressors en remettant les skis dans l'axe"],
-        ["Box très basse et large"],["Se pencher vers l'arrière"]),
-      T("air180sw",2,"spin","Switch 180",100,["air180"],"Partir en marche arrière et revenir face à la pente.",
-        ["Approche en switch avec de la marge de vitesse","Regarde la lèvre par-dessus l'épaule","Tourne à 180°","Atterris face à la pente"],
-        ["Saut droit en switch d'abord"],["Hésiter à l'approche"]),
-      T("mute",2,"grab","Mute grab",90,["safety"],"Attraper le ski opposé devant la chaussure, skis croisés.",
-        ["Saut avec de l'amplitude","Croise les skis","Attrape le ski opposé","Décroise avant la réception"],
-        ["Au sol : décompose la position"],["Décroiser trop tard"]),
-      T("japan",2,"grab","Japan grab",100,["mute"],"Comme un mute, genoux repliés derrière et buste cambré.",
-        ["Mute grab régulier","Ramène les talons sous les fesses","Cambre le dos","Lâche tôt"],
-        ["Trampoline"],["Perdre l'équilibre vers l'avant"]),
-      T("rail5050",2,"jib","50-50 sur rail",100,["boxslide"],"Glisser dans l'axe sur un rail étroit.",
-        ["Rail court et bas","Approche bien alignée","Petit ollie pour monter","Regard sur la sortie"],
-        ["Box étroite avant le rail"],["Glisser sur le côté"]),
-      T("railslide",2,"jib","Slide en travers sur rail",120,["rail5050"],"Skis perpendiculaires au rail.",
-        ["Maîtrise le slide sur box","Ollie en pivotant à 90°","Poids centré au-dessus du rail","Sors skis dans l'axe"],
-        ["Tube large et bas d'abord"],["Prendre appui sur une carre"]),
-      T("spin360",3,"spin","360 sur kicker",150,["air180sw"],"Un tour complet, réception face à la pente.",
-        ["Approche en léger virage","Lance épaules et bras au bout du kick","Repère la réception à mi-rotation","Atterris souple"],
-        ["360 sur des side hits"],["Lancer trop tôt"]),
-      T("in270",3,"jib","270 in sur box",160,["boxslide","spin360"],"Entrer sur le module avec trois quarts de tour.",
-        ["Slides maîtrisés des deux côtés","Approche sur le côté","Ollie en tournant à 270°","Pose en travers"],
-        ["270 sur une ligne tracée dans la neige"],["Rotation lancée trop tôt"]),
-      T("truck",3,"grab","Truck driver",110,["mute"],"Attraper les deux spatules en même temps.",
-        ["Gros pop","Remonte les genoux vers la poitrine","Attrape les deux spatules","Relâche avant la réception"],
-        ["Trampoline"],["Se pencher en avant"]),
-      T("sw360",3,"spin","Switch 360",170,["spin360"],"360 en partant en marche arrière.",
-        ["Approche en switch","Lance comme un 360","Atterris en switch"],["Switch 180 très propre d'abord"],["Trajectoire hésitante"]),
-      T("spin540",4,"spin","540",220,["spin360"],"Un tour et demi, réception en switch.",
-        ["360 solides des deux côtés","Kicker moyen à grand","Ajoute un 180 et repère la réception"],["Trampoline / airbag"],["Rotation incontrôlée"]),
-      T("spin720",4,"spin","720",300,["spin540"],"Deux tours complets, sur un grand kicker propre.",
-        ["540 réguliers","Grand kicker avec bonne réception","Ajoute un grab pour stabiliser"],["Airbag"],["Lancer avec le buste penché"]),
-      T("cork",4,"spin","Cork 540",350,["spin540"],"Rotation désaxée. Avec un coach, après trampoline et airbag.",
-        ["Trampoline encadré","Airbag","Neige en conditions parfaites"],["Séances encadrées"],["Essayer seul : risque de blessure grave"], true),
-      T("combo",4,"jib","Line slopestyle complète",250,["in270","spin360"],"Enchaîner rails et sauts en une seule run.",
-        ["Choisis 3 ou 4 modules","Planifie la vitesse","Enchaîne sans t'arrêter"],["Commence avec 3 modules faciles"],["Trop de vitesse entre deux modules"])
+      T("pop",0,"base","Pop",30,["stance"],"Sauter droit avec les deux pieds. C'est le geste qui sert à tous les sauts, les grabs et les rails.",
+        ["Fléchis en gardant le poids au centre","Pousse dans la neige : chevilles, puis genoux, puis hanches","Décolle les skis entiers","Reçois-toi souple, à plat"],
+        ["10 pops à l'arrêt","10 pops en glissant lentement","Pop sur chaque petite bosse de la piste"],["Tirer les genoux vers le haut au lieu de pousser","Partir sur les talons des skis : c'est un ollie, pas un pop"]),
+      T("switch",0,"base","Ski en marche arrière (switch)",40,["stance"],"Descendre dos à la pente. Indispensable pour les réceptions de 180 et les départs en switch.",
+        ["Commence à l'arrêt, puis sur une piste école","Pars en petit chasse-neige inversé","Regarde par-dessus une épaule","Tourne avec les jambes, pas avec le buste","Passe peu à peu en skis parallèles"],
+        ["Avec un ami qui surveille la piste","2 descentes en switch à chaque session","Courbes en switch en gardant le regard sur la même épaule"],
+        ["Regarder du mauvais côté","Se plier trop aux hanches","Garder un chasse-neige trop large"]),
+      T("ollie",0,"base","Ollie",40,["pop"],"Sauter en se servant du ressort des talons des skis. Utile pour monter sur un module ou passer un obstacle.",
+        ["Fléchis et charge les talons des skis","Laisse les spatules se lever","Pousse sur les talons pour décoller","Ramène les skis à plat et atterris souple"],
+        ["10 ollies à l'arrêt","Ollie sur chaque petite bosse","Essaie aussi sur les spatules : c'est le nollie"],["Atterrir jambes tendues","Rester assis en arrière"]),
+      T("flat180",0,"spin","180 au sol",40,["switch"],"Pivoter d'un demi-tour en glissant et repartir en switch, sans décoller.",
+        ["Piste douce et lisse, vitesse lente","Garde les skis à plat, poids au centre","Plante le bâton du côté où tu tournes","Pivote et repars en switch"],
+        ["5 de chaque côté","Puis de switch vers l'avant"],["Mettre une carre pendant le pivot","Ne travailler qu'un seul côté"]),
+      T("sideslip",0,"jib","Dérapage sauté",40,["pop"],"Sauter en quart de tour et retomber en dérapage. C'est le slide sur box, mais sur la neige.",
+        ["Fais d'abord des dérapages propres des deux côtés","Pop, puis tourne les jambes à 90°","Garde les épaules face à la pente","Retombe en glissant, skis presque à plat"],
+        ["5 de chaque côté sur piste damée","Repère ton côté naturel : la jambe qui passe devant quand tu glisses en chaussettes"],["Freiner comme un arrêt hockey","Tourner tout le corps d'un bloc"]),
+      T("straightair",0,"air","Saut droit (straight air)",50,["pop"],"Premier saut tout droit, d'abord sur une bosse de piste, puis sur le plus petit kicker.",
+        ["Regarde le module et sa réception avant de sauter","Approche tout droit, skis à plat","Pop au bout du kick","Mains devant, regard sur la réception","Pose les skis dans la pente de la réception"],
+        ["Bosses de bord de piste d'abord","Regarde quelqu'un passer pour juger la vitesse"],["Oublier le pop","Freiner juste avant la lèvre","Partir en arrière"]),
+      // ───── NIVEAU 1 : premier park
+      T("spread",1,"air","Spread (écart)",40,["straightair"],"Écarter les jambes en l'air puis les refermer. Apprend le bon moment pour les grabs.",
+        ["Pop d'abord","Écarte les skis au point le plus haut","Referme avant la réception"],
+        ["5 à la suite sur le plus petit saut"],["Penser à la figure et oublier le pop"]),
+      T("shifty",1,"air","Shifty",50,["straightair"],"Tourner les jambes d'un côté et le buste de l'autre, puis revenir. Sert à corriger une rotation et à tenir un slide.",
+        ["Pop d'abord","Tourne les jambes, le buste part à l'opposé","Reviens dans l'axe avant la réception"],
+        ["À l'arrêt en sautant sur place","Des deux côtés"],["Tourner tout le corps au lieu des jambes"]),
+      T("safety",1,"grab","Safety grab",50,["spread"],"Main du même côté, sur l'extérieur du ski, sous la fixation. Le premier grab à apprendre.",
+        ["Regarde le bout du saut","Pop fort","Remonte le ski vers la main","Attrape sous la fixation","Lâche avant d'atterrir"],
+        ["À l'arrêt ou allongé sur le dos","Touche d'abord le ski, attrape ensuite"],["Regarder ses pieds","Se plier vers le ski au lieu de le remonter"]),
+      T("box5050",1,"jib","50-50 sur box",60,["straightair"],"Glisser tout droit, skis dans l'axe, pour découvrir à quel point ça glisse.",
+        ["Choisis une box large, basse, où on entre en glissant","Approche droit, jambes fléchies","Skis bien à plat, sans carre","Regarde le bout de la box","Reste souple : la neige freine à la sortie"],
+        ["Passe la même box 5 à 10 fois"],["Mettre une carre ou faire un chasse-neige","Regarder ses pieds","Se pencher en arrière"]),
+      T("boxslide",1,"jib","Slide sur box",80,["box5050","sideslip"],"Skis en travers de la box, buste face à la sortie.",
+        ["Pop, puis tourne les jambes une fois les spatules passées","Épaules face au bout de la box","Un peu plus de poids sur le pied avant, skis à plat","Ramène les skis dans l'axe pour sortir"],
+        ["Augmente l'angle petit à petit : 30°, 60°, puis 90°","Même box facile jusqu'à ce que ce soit régulier"],["Se pencher vers l'arrière","Mettre une carre","Laisser les épaules suivre les jambes"]),
+      T("air180",1,"spin","180 sur petit saut",70,["straightair","flat180"],"Demi-tour en l'air, réception en switch. La première rotation à apprendre.",
+        ["Même approche qu'un saut droit","Pop, puis tourne les épaules","Un demi-tour demande peu d'élan","Regarde la réception","Pose en switch et laisse filer avant de te retourner"],
+        ["180 sauté sur le plat, puis sur une bosse de piste","Des deux côtés"],["Tourner avant le pop","Trop lancer","Rester bloqué à 90°"]),
+      T("noseslide",1,"butter","Nose butter",60,["pop"],"Appuyer sur les spatules pour lever les talons en glissant.",
+        ["Piste douce, vitesse lente","Avance les hanches au-dessus des spatules","Appuie sur la languette des chaussures","Tiens 2 s, puis recentre"],
+        ["Appuie-toi sur un bâton au début"],["Avancer d'un coup au lieu d'y aller progressivement","Plier le buste sans avancer les hanches"]),
+      T("flat360",1,"spin","360 au sol",60,["flat180"],"Tour complet en glissant, sans décoller. À savoir faire avant le 360 en l'air.",
+        ["Piste douce, vitesse lente","Skis à plat","Lance avec les épaules, passe par le switch","Termine face à la pente"],
+        ["Des deux côtés","Ajoute un petit pop au départ et finis le tour sur la neige"],["Mettre une carre pendant le pivot","Regarder ses skis"]),
+      // ───── NIVEAU 2
+      T("mute",2,"grab","Mute grab",90,["safety"],"Skis croisés, la main attrape l'extérieur du ski opposé, devant la fixation.",
+        ["Pop fort","Croise les skis","Attrape le ski opposé devant la fixation","Décroise avant la réception"],
+        ["Au sol : décompose la position","Le grab seul d'abord, le croisement ensuite"],["Décroiser trop tard","Regarder en bas"]),
+      T("tail",2,"grab","Tail grab",90,["safety","shifty"],"Attraper le talon du ski.",
+        ["Pars sur un shifty","Plie le genou et remonte le talon du ski","Amène le talon vers la main","Attrape, puis reviens dans l'axe"],
+        ["Shifty avec le talon remonté, sans attraper"],["Aller chercher le ski en se penchant","Perdre l'axe du shifty"]),
+      T("swair",2,"air","Saut droit en switch",80,["straightair","switch"],"Décoller et atterrir en marche arrière. À faire avant toute rotation en switch.",
+        ["Petit saut que tu connais bien","Approche en switch, regard par-dessus l'épaule","Pop avec les deux pieds","Atterris en switch, jambes souples"],
+        ["Pops en switch sur le plat","Puis sur une bosse de piste"],["Trop se pencher sur l'avant des chaussures","Hésiter à l'approche"]),
+      T("air180sw",2,"spin","Switch 180",100,["air180","swair"],"Partir en marche arrière et revenir face à la pente.",
+        ["Approche en switch","Pop, puis tourne","Garde le regard haut","Atterris face à la pente"],
+        ["Sauté sur le plat d'abord","Des deux côtés"],["Tourner avant le pop"]),
+      T("tailbutter",2,"butter","Tail butter",80,["noseslide","ollie"],"Appuyer sur les talons des skis en glissant, spatules levées.",
+        ["Vitesse lente","Recule le poids petit à petit","Tiens la pression sur les talons","Recentre pour sortir"],
+        ["Ajoute un peu de vitesse, puis un pivot"],["Démarrer trop vite","Confondre avec un ollie : ici on ne décolle pas"]),
+      T("nb180",2,"butter","Nose butter 180",100,["noseslide","air180"],"Pivoter d'un demi-tour sur les spatules et finir en switch.",
+        ["D'abord un 180 au sol, poids au centre","Plante le bâton côté rotation avant de tourner","Passe le poids sur les spatules quand la rotation démarre","Étends les genoux, les talons se lèvent","Finis en switch"],
+        ["Sur le plat, puis sur une bosse douce"],["Basculer d'un coup sur l'avant","Écarter les pieds : une carre accroche"]),
+      T("boxsw",2,"jib","Slide, sortie en switch",90,["boxslide","switch"],"Choisir de sortir du slide en marche arrière.",
+        ["Slide centré jusqu'au bout","Avance légèrement l'épaule côté descente","Petit pop à la fin de la box","Laisse tourner et pars en switch"],
+        ["Alterne sortie normale et sortie en switch"],["Croiser les bras devant soi : la rotation se bloque","Oublier le pop de sortie"]),
+      T("rail5050",2,"jib","50-50 sur rail",100,["box5050","boxslide"],"Glisser dans l'axe sur un module plus étroit.",
+        ["Rail court et bas","Approche bien alignée, un peu plus vite que sur une box","Pop pour monter, ne marche pas dessus","Regard sur le bout du rail"],
+        ["Box étroite, puis rail plat large","Vise d'abord un mètre, puis la moitié, puis tout le rail"],["Hésiter à l'approche","Regarder ses pieds"]),
+      T("railslide",2,"jib","Slide sur rail",120,["rail5050"],"Comme le slide sur box, avec plus d'équilibre et d'engagement.",
+        ["Pop, puis tourne quand les spatules ont passé le rail","Épaules face au bout du rail","Poids sur la jambe avant, légèrement fléchie","Regarde le bout, sors skis dans l'axe"],
+        ["Même geste sur box étroite d'abord","Si tu perds l'équilibre, saute du rail tout de suite"],["Trop de poids sur la jambe arrière","Tourner trop tôt : les spatules accrochent"]),
+      T("spin360",2,"spin","360",150,["air180","flat360"],"Un tour complet, réception face à la pente. Sur petit saut d'abord.",
+        ["Appuis larges, skis à plat","Cale ta vitesse, pop, puis tourne","Regard haut, sur l'horizon","Repère la réception par-dessus l'épaule","Atterris au centre des skis"],
+        ["Rotations en chaussures, sans skis","360 sauté sur le plat","Sur une bosse, du 90 au 180, puis au 360"],
+        ["Se lancer sans vrai pop","Regarder en bas","Basculer en arrière","Tourner le buste et les jambes en sens contraire"]),
+      T("japan",2,"grab","Japan grab",100,["mute"],"La main passe derrière le genou du même côté et attrape l'intérieur du ski opposé, sous la chaussure.",
+        ["Mute régulier d'abord","Replie la jambe du ski que tu attrapes","Tends l'autre jambe vers l'avant","Lâche tôt pour te remettre à plat"],
+        ["Allongé dans la neige pour trouver la position"],["Chercher le grab parfait dès le début"]),
+      // ───── NIVEAU 3
+      T("spin360g",3,"spin","360 avec grab",160,["spin360","mute"],"Un 360 avec un grab tenu. Le grab ralentit la rotation : il faut lancer un peu plus.",
+        ["360 régulier d'abord","Lance un peu plus fort","Attends d'avoir décollé pour attraper","Tiens le grab, lâche avant la réception"],
+        ["Safety ou mute d'abord, tail ensuite","Essaie avec chaque main"],["Attraper avant d'avoir fini le pop"]),
+      T("sw360",3,"spin","Switch 360",170,["spin360","air180sw"],"Partir et revenir en marche arrière, avec un tour complet.",
+        ["Petit saut, approche en switch","Pop, puis lance","Regard haut","Atterris en switch"],["Switch 180 propre des deux côtés d'abord"],["Trajectoire hésitante","Tourner avant le pop"]),
+      T("truck",3,"grab","Truck driver",110,["mute","tail"],"Attraper l'avant des deux skis, une main sur chaque.",
+        ["Pop fort pour avoir du temps","Remonte les deux skis vers les mains","Attrape devant les fixations","Lâche avant la réception"],
+        ["Nose grab d'une seule main d'abord"],["Plonger vers les skis"]),
+      T("out270",3,"jib","270 out",140,["boxsw","spin360"],"Sortir du slide avec trois quarts de tour. Plus accessible que d'entrer en 270.",
+        ["Slide centré jusqu'au bout","Bras ouverts, lance avec le buste","Pop au bout du module","Termine le tour et regarde la réception"],
+        ["Au sol : dérapage, puis trois quarts de tour","Sur une box basse"],["Lancer avant le bout","Sortir sans pop"]),
+      T("in270",3,"jib","270 in",160,["out270","railslide"],"Entrer sur le module avec trois quarts de tour.",
+        ["À l'aise en slide, face à la pente et en switch","Prends assez de vitesse et de hauteur","Pop, tourne en l'air","Pose en travers, skis à plat"],
+        ["Imagine la box et fais le geste sur la neige","Module plat d'abord"],["Pas assez de hauteur : les skis touchent le module","Compter sur la box pour finir la rotation"]),
+      T("switchup",3,"jib","Switch-up",170,["railslide","boxsw"],"En plein slide, sauter, tourner de 180° et retomber en slide de l'autre côté.",
+        ["Slide centré, genoux souples","Petit saut pour alléger les skis","Tourne les jambes de 180°","Retombe à plat, regard sur le bout"],
+        ["Au sol : d'un dérapage à l'autre","Sur box large"],["Sauter trop haut","Quitter le bout du module des yeux"]),
+      T("nb360",3,"butter","Nose butter 360",170,["nb180","spin360"],"Premier demi-tour sur les spatules, second en l'air.",
+        ["Bosse douce, hors des gros kickers","Penche-toi sur les spatules et tourne épaules et hanches","Pop au 180","Finis le tour en l'air"],
+        ["Nose butter 180 sur la même bosse"],["Ne pas assez avancer","Écarter les skis : une carre accroche"]),
+      // ───── NIVEAU 4
+      T("spin540",4,"spin","540",220,["spin360g","sw360"],"Un tour et demi, réception en switch. Sur un saut moyen bien connu.",
+        ["360 réguliers, avec plusieurs grabs","Hanches et épaules tournent ensemble au décollage","Finis le 360, puis ajoute le dernier 180","Pose skis à plat, en switch"],
+        ["Trampoline : 180 puis switch 360, puis 360 et switch 180","Airbag"],["Trop armer avant le saut","Chercher la réception trop tôt","Manquer de pop"]),
+      T("spin720",4,"spin","720",300,["spin540"],"Deux tours complets, réception face à la pente.",
+        ["540 réguliers, avec grab","Saut avec assez de temps en l'air","Même départ qu'un 540, lancé plus fort","Resserre bras et jambes pour tourner plus vite"],
+        ["Trampoline, puis airbag"],["Monter en rotation avant d'avoir un 540 régulier"]),
+      T("pretzel",4,"jib","Pretzel",240,["in270","out270"],"Entrer en tournant d'un côté, ressortir en tournant de l'autre.",
+        ["Entre en slide et stabilise-toi","Arrête la première rotation","Lance dans l'autre sens au bout du module","Repère la réception"],
+        ["Au sol : pivote d'un côté, puis de l'autre"],["Repartir dans l'autre sens avant d'être stable"]),
+      T("cork",4,"spin","Cork",350,["spin540"],"Rotation désaxée, d'abord en 360. Avec un coach, après trampoline et airbag.",
+        ["360 et 540 lancés sur les carres","Trampoline, puis airbag, avec un coach","Répète jusqu'à 5 réussites de suite sur airbag","Sur neige : saut raide et court, choisi avec le coach","Lance avec le tronc, garde la tête haute"],
+        ["Petites inclinaisons d'abord, puis de plus en plus"],["Se jeter en arrière","Vouloir aller trop vite","Essayer seul : risque de blessure grave"], true),
+      T("combo",4,"jib","Line slopestyle complète",250,["in270","spin360g"],"Enchaîner rails et sauts en une seule run.",
+        ["Choisis 3 ou 4 modules que tu maîtrises","Repère-les en passant à côté","Prévois ta vitesse et ta sortie pour chacun","Enchaîne sans t'arrêter dans l'axe des modules"],["Commence avec 3 modules faciles"],["Trop de vitesse entre deux modules","Ajouter un nouveau trick dans la line"])
     ],
     workouts: [
-      { id:"sk_warmup", name:"Échauffement ski", duration:10, where:"neige", intensity:1, items:[
-        {name:"Descente cool",time:180},{name:"Descente en switch",time:180},{name:"Ollies sur les bosses",reps:10},{name:"Butters avant / arrière",reps:6},{name:"50-50 sur la box la plus facile",reps:3} ] },
+      { id:"sk_warmup", name:"Échauffement ski", duration:12, where:"neige", intensity:1, items:[
+        {name:"Descente cool",time:180},{name:"Pops sur la piste",reps:10},{name:"Descente en switch",time:180},{name:"180 au sol",reps:5,sides:true},{name:"Saut droit sur le plus petit module",reps:3} ] },
+      { id:"sk_ground", name:"Rotations sur piste", duration:20, where:"neige", intensity:1, items:[
+        {name:"Sauts tournés en chaussures, sans skis",reps:6,sides:true},{name:"180 au sol",reps:5,sides:true},{name:"360 au sol",reps:5,sides:true},{name:"180 sauté sur le plat",reps:5,sides:true},{name:"Nose butter",reps:6} ] },
       "balance", "power", "spin",
       { id:"sk_jib", name:"Session jib", duration:45, where:"neige", intensity:2, items:[
-        {name:"Échauffement : 50-50 sur box",reps:5},{name:"Trick du jour sur la box facile",reps:8},{name:"Trick du jour sur un module plus dur",reps:5},{name:"Combo libre",reps:3} ] },
+        {name:"Dérapages sautés sur la piste",reps:5,sides:true},{name:"50-50 sur box",reps:5},{name:"Trick du jour sur la box facile",reps:8},{name:"Trick du jour sur un module plus dur",reps:4} ] },
       { id:"sk_jump", name:"Session sauts", duration:60, where:"neige", intensity:3, items:[
-        {name:"Lecture du kicker sans sauter",reps:2},{name:"Sauts droits pour caler la vitesse",reps:3},{name:"Grab maîtrisé",reps:3},{name:"Trick du jour",reps:6},{name:"Run complète avec le trick",reps:2} ] }
+        {name:"Passage de repérage, sans sauter",reps:1},{name:"Sauts droits pour caler la vitesse",reps:3},{name:"Grab ou shifty maîtrisé",reps:3},{name:"Trick du jour",reps:6} ] },
+      { id:"sk_method", name:"Valider un trick", duration:45, where:"neige", intensity:2, items:[
+        {name:"Visualise approche, pop, figure, réception",time:120},{name:"Essais d'échauffement",reps:3},{name:"Essai filmé de profil",reps:1},{name:"Regarde la vidéo, choisis un seul point à corriger",time:300},{name:"Essais sur ce seul point",reps:3},{name:"Nouvel essai filmé, compare",reps:1} ] }
     ],
     rideText: {
-      "Échauffement":"Descentes cool, switch, ollies, butters, 50-50 facile.",
+      "Échauffement":"Descentes cool, pops, switch, 180 au sol, petit saut droit.",
+      "Monte d'un cran":"Même trick sur un module un peu plus dur, ou de l'autre côté (gauche / droite).",
       "Reprise douce":"Jambes froides après le repas : switch et butters avant de retourner au park."
-    }
+    },
+    safety: [
+      "Casque obligatoire au park, dorsale recommandée. Change de casque après un gros choc, même sans fissure.",
+      "Commence petit : chaque trick d'abord sur la neige, puis sur le plus petit module.",
+      "Passe une première fois à côté pour regarder l'entrée, la sortie et la réception.",
+      "Regarde autour de toi, puis annonce ton départ de la voix ou en levant la main.",
+      "Une personne par module. Ne t'arrête jamais sur un module ni dans une réception.",
+      "En cas de chute, dégage vite. Si quelqu'un reste au sol, croise les bras en X pour prévenir au-dessus.",
+      "Corks et flips : seulement avec un coach, après trampoline et airbag."
+    ]
   };
 })();
 </script>
@@ -1066,7 +1136,7 @@ function load(){ try { var s = localStorage.getItem(KEY); return s ? JSON.parse(
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function persist(){ S.t = Date.now(); saveLocal(); cloudSave(); }
 function wipe(){ try { localStorage.removeItem(KEY); } catch(e){} }
-function fresh(){ return { v:1, t:0, resetAt:0, onboarded:false, stance:"regular", startLevel:0, tricks:{}, sessions:[], days:[] }; }
+function fresh(){ return { v:1, ski:2, t:0, resetAt:0, onboarded:false, stance:"regular", startLevel:0, tricks:{}, sessions:[], days:[] }; }
 // Fusionne deux copies sans jamais perdre de progrès (sauf réinitialisation volontaire plus récente).
 function mergeData(a, b){
   if ((b.resetAt||0) > (a.t||0)) return b;
@@ -1087,6 +1157,19 @@ function mergeData(a, b){
   var ds = {}; a.days.concat(b.days).forEach(function(d){ ds[d] = 1; }); n.days = Object.keys(ds).sort().slice(-400);
   return n;
 }
+// Le parcours ski a été refait (ski:2). Une copie d'avant garde tous ses tricks ; ceux qu'un trick déjà maîtrisé suppose acquis,
+// ou que le niveau choisi au départ aurait cochés, sont cochés aussi pour que rien ne se retrouve verrouillé.
+var SKI_NEW = "pop flat180 sideslip spread shifty tail swair tailbutter nb180 boxsw spin360g out270 switchup nb360 pretzel".split(" ");
+function skiUpgrade(n){
+  var st = function(id){ return +((n.tricks[id] || {}).status) || 0; };
+  var give = function(id){ if (st(id) < 3) n.tricks[id] = Object.assign({ tries:0, lands:0, notes:"" }, n.tricks[id], { status:3 }); };
+  var walk = function(id){ BY[id].prereq.forEach(function(p){ give(p); walk(p); }); };
+  var old = P.ski.tricks.filter(function(t){ return SKI_NEW.indexOf(t.id.slice(3)) < 0; });
+  var below = old.filter(function(t){ return t.level < n.startLevel && t.id !== "sk_spin360"; });
+  if (n.stance === "ski" && below.length && below.every(function(t){ return st(t.id) >= 3; }))
+    P.ski.tricks.forEach(function(t){ if (t.level < n.startLevel && SKI_NEW.indexOf(t.id.slice(3)) >= 0) give(t.id); });
+  old.filter(function(t){ return st(t.id) >= 3; }).forEach(function(t){ walk(t.id); });
+}
 function applyData(d){
   var n = fresh();
   if (d && typeof d === "object") {
@@ -1098,6 +1181,7 @@ function applyData(d){
     if (d.tricks && typeof d.tricks === "object") n.tricks = d.tricks;
     if (Array.isArray(d.sessions)) n.sessions = d.sessions.filter(function(x){ return x && typeof x === "object"; });
     if (Array.isArray(d.days)) n.days = d.days.filter(function(x){ return typeof x === "string"; });
+    if (!(d.ski >= 2)) skiUpgrade(n);
   }
   return n;
 }
@@ -1148,7 +1232,8 @@ function ts(id){
 }
 function setTs(id, o){ S.tricks[id] = o; persist(); }
 function mastered(id){ return ts(id).status >= 3; }
-function unlocked(t){ return t.prereq.every(mastered); }
+// un trick de ski déjà commencé reste ouvert, même si ses prérequis ont changé
+function unlocked(t){ return t.prereq.every(mastered) || (isSki() && ts(t.id).status > 0); }
 function markToday(){ var k = dayKey(); if (S.days.indexOf(k) < 0) { S.days.push(k); if (S.days.length > 400) S.days = S.days.slice(-400); persist(); } }
 
 /* ---------------- XP & niveaux ---------------- */
@@ -2389,7 +2474,7 @@ function renderProfile(){
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
       return '<li><span class="dt"><b>'+f.d+'</b><span>'+f.m+'</span></span><span>'+esc(h.name)+'</span><span class="xp">+'+(+h.xp||0)+' XP</span></li>'; }).join("")+'</ul>'
       : '<div class="empty">Aucune séance pour l\'instant. Lance celle du jour depuis l\'accueil.</div>')+'</section>'+
-    '<section class="section"><h2 class="h2">Sécurité au park</h2><ul class="rules">'+P.safety.map(function(r){ return '<li>'+I.shield+'<span>'+esc(r)+'</span></li>'; }).join("")+'</ul></section>'+
+    '<section class="section"><h2 class="h2">Sécurité au park</h2><ul class="rules">'+(isSki() ? P.ski.safety : P.safety).map(function(r){ return '<li>'+I.shield+'<span>'+esc(r)+'</span></li>'; }).join("")+'</ul></section>'+
     '<section class="section"><h2 class="h2">Sauvegarde</h2><p class="muted small" style="margin:8px 0 12px">'+(CL.ready ? "Ta progression est synchronisée avec ton compte Claude." : "Ta progression est enregistrée sur ce téléphone. Garde un code de sauvegarde au cas où.")+'</p>'+
       '<div class="seg" role="group" aria-label="Sauvegarde"><button data-backup="out">Copier un code</button><button data-backup="in">Restaurer</button></div></section>'+
     '<section class="section"><button class="btn danger block" data-reset>Réinitialiser la progression</button></section>';
