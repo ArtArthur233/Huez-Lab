@@ -669,6 +669,17 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
 /* Chrome juge l'axe de défilement par rapport à l'écran, pas à la page retournée : on n'en ferme aucun */
 :is(html.turn-l,html.turn-r) :is(.pager,.pane,.sheet,.chips,.cd-days){overflow:auto;overscroll-behavior:auto}
 
+/* ---------- remontées ---------- */
+.lifts{display:grid;gap:14px}
+.lifts .btn{margin:0;text-decoration:none}
+.lifts .btn svg{width:18px;height:18px}
+.lifts a:not(.btn){color:inherit}
+.lf-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lf{padding:16px 14px;border-radius:20px;background:var(--slope);border:1px solid var(--line)}
+.lf-n{display:flex;align-items:baseline;gap:6px}
+.lf-n b{font-family:var(--display);font-weight:900;font-size:clamp(44px,calc(14*var(--vw)),56px);line-height:.85}
+.lf-n span{font-family:var(--display);font-weight:700;font-size:20px;color:var(--frost);white-space:nowrap}
+.lf p{margin:8px 0 12px;color:var(--frost);font-size:14px}
 /* ---------- thèmes ---------- */
 [data-theme="light"]{--tint:9%}
 [data-theme="light"] .day li.past{opacity:.72}
@@ -689,7 +700,7 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
   <main id="view" aria-live="polite"></main>
   <nav class="tabbar" aria-label="Navigation principale">
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Progression</button>
-    <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>Forfait</button>
+    <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5L21 3.5M12 5v4"/><rect x="5" y="9" width="14" height="10" rx="3"/><path d="M5 14h14M12 9v5"/></svg>Huez</button>
     <button class="tab" data-tab="cond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>Conditions</button>
     <button class="tab" data-tab="cams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.4"/></svg>Webcams</button>
     <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Profil</button>
@@ -2376,13 +2387,34 @@ function renderPass(){
   setAccent(playerLevel(totalXp()));
   var card = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>';
   var ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-  $("#p-pass").innerHTML = '<h1 class="h1">Forfait</h1><p class="muted" style="margin:8px 0 0">Ton pass EMBLEM pour l\'Alpe d\'Huez et Les 2 Alpes.</p>'+
+  $("#p-pass").innerHTML = '<h1 class="h1">Huez</h1>'+
     '<a class="passcard" href="'+PASS_URL+'" target="_blank" rel="noopener">'+
       '<span class="pc-top"><span class="pc-ic">'+card+'</span><span class="pc-brand">EMBLEM</span></span>'+
       '<span class="pc-t">Mon compte forfait</span>'+
       '<span class="pc-d">Connexion ou création de compte, renouvellement et offres de forfait de la saison.</span>'+
       '<span class="pc-go">Ouvrir le site '+ext+'</span></a>'+
-    '<p class="camnote">Le site s\'ouvre dans ton navigateur. Huez Lab ne voit ni tes identifiants ni ton compte.</p>';
+    '<section class="section"><h2 class="h2">Remontées mécaniques</h2><div class="lifts">'+liftHtml()+
+      '<a class="btn block" href="'+LIFT_LIVE+'" target="_blank" rel="noopener">Remontée par remontée '+ext+'</a></div></section>';
+}
+/* Remontées : relevé déclaré par la station, déposé sur la branche lifts par .github/workflows/lifts.yml.
+   Un relevé d'un autre jour n'est jamais affiché comme l'état du moment. */
+var LIFT_URL = "https://raw.githubusercontent.com/ArtArthur233/Huez-Lab/lifts/lifts.json";
+var LIFT_LIVE = "https://live.aten-altitude.com/alpehuez/"; // page officielle, liée depuis skipass.alpedhuez.com
+var LIFT = { d:null, busy:false, done:false, err:false };
+function liftLoad(){
+  if (LIFT.busy) return; LIFT.busy = true;
+  var ctl = ("AbortController" in window) ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
+  fetch(LIFT_URL, ctl ? { signal:ctl.signal, cache:"no-cache" } : { cache:"no-cache" }).then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(j){ LIFT.d = j; LIFT.err = false; }).catch(function(){ LIFT.err = true; /* le dernier relevé lu garde son heure, et disparaît le lendemain */ })
+    .then(function(){ clearTimeout(to); LIFT.busy = false; LIFT.done = true; if (pageDone["p-pass"]) renderPass(); });
+}
+function liftHtml(){
+  var d = LIFT.d, t = d ? new Date(d.at) : null, day = function(x){ return x.toLocaleDateString("fr-FR", { timeZone:"Europe/Paris" }); };
+  if (!d || isNaN(t) || !(d.total > 0) || day(t) !== day(new Date()))
+    return '<p class="muted">'+(LIFT.err ? "Relevé indisponible pour l'instant." : LIFT.done ? "Pas encore de relevé aujourd'hui." : "Chargement…")+'</p>';
+  var row = function(n, a, b){ return '<div class="lf"><div class="lf-n"><b>'+(+a)+'</b><span>/ '+(+b)+'</span></div><p>'+n+'</p><div class="bar"><i style="width:'+Math.round(a/b*100)+'%"></i></div></div>'; };
+  return '<div class="lf-g">'+row("remontées ouvertes", d.open, d.total)+(d.pTotal > 0 && d.pOpen != null ? row("pistes ouvertes", d.pOpen, d.pTotal) : '')+'</div>'+
+    '<p class="muted small">Relevé de la station à '+t.toLocaleTimeString("fr-FR", { timeZone:"Europe/Paris", hour:"2-digit", minute:"2-digit" }).replace(":", "h")+' · <a href="https://skiradar.fr/stations/alpe-d-huez" target="_blank" rel="noopener">skiradar.fr</a></p>';
 }
 
 /* ---------------- CONDITIONS (Open-Meteo, sans clé) ---------------- */
@@ -2405,7 +2437,7 @@ function condUrl(){
     "&timezone=Europe%2FParis&past_days=7&forecast_days=9";
 }
 // météo et avalanche : chargées à l'ouverture de l'app (ou à son retour au premier plan) et par le bouton Actualiser, jamais en changeant d'onglet
-function condOpen(){ condLoad(); braLoad(); }
+function condOpen(){ condLoad(); braLoad(); liftLoad(); }
 function condLoad(){
   if (COND.busy) return;
   COND.busy = true; COND.err = ""; if (pageDone["p-cond"]) renderCond();
