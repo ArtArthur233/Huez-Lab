@@ -1,6 +1,6 @@
 """Récupère le bulletin avalanche officiel (BERA) de Météo-France pour les Grandes Rousses
 et en tire un petit fichier bra.json que l'app lit. Aucun niveau n'est calculé ici."""
-import base64, json, os, sys, urllib.parse, urllib.request
+import base64, json, os, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -12,13 +12,31 @@ TOKEN_URL = "https://portail-api.meteofrance.fr/token"
 
 def get(url, headers, data=None):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": "bra-fetch", **headers})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        # la réponse de Météo-France dit pourquoi l'accès est refusé ; elle ne contient pas la clé
+        print("Météo-France répond %s : %s" % (e.code, e.read(400).decode("utf-8", "replace")), file=sys.stderr)
+        raise
+
+
+def describe(key):
+    """Type et durée de la clé, pour comprendre un refus. N'affiche jamais la clé."""
+    try:
+        part = key.split(".")[1]
+        c = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        apis = [a.get("name") for a in c.get("subscribedAPIs", [])]
+        print("Clé : type %s, valable %s s, expire %s, API %s" % (
+            c.get("token_type") or c.get("typ") or "?", c.get("exp", 0) - c.get("iat", 0), c.get("exp"), apis), file=sys.stderr)
+    except Exception:
+        print("Clé : format illisible, sans doute incomplète (%d parties)" % len(key.split(".")), file=sys.stderr)
 
 
 def download(key):
     # une « API Key » du portail est un long jeton qui commence par eyJ ; sinon c'est l'identifiant d'application
     if key.startswith("eyJ"):
+        describe(key)
         return get(URL, {"apikey": key})
     if ":" in key:
         key = base64.b64encode(key.encode()).decode()
