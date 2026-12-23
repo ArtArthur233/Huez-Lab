@@ -251,7 +251,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .pane{flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--sat) + 18px) 20px calc(var(--tabh) + var(--sab) + 28px);overscroll-behavior-y:contain;scrollbar-width:none}
 .pane.sub{padding-top:calc(var(--sat) + 80px)}
 .pane.extra{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
-.pane[hidden],.subseg button[hidden]{display:none}
+.pane[hidden]{display:none}
 .pane .chips{overscroll-behavior-x:contain}
 .pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .lvsec{margin-top:30px}
@@ -394,6 +394,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .hx-b path,.hx-g path{stroke:var(--snow);stroke-width:5}
 .hx-b .far,.hx-g .far{opacity:.5}
 .hx-b .torso,.hx-g .torso{stroke-width:7}
+.hx-b .stick,.hx-g .stick{stroke:var(--lv);stroke-width:3}
 .hx-b circle,.hx-g circle{fill:var(--snow)}
 .hx-g{opacity:.38}
 .hx .hx-a{stroke:var(--lv);stroke-width:3;opacity:1}
@@ -1147,7 +1148,6 @@ window.PROGRAM.ski = (function(){
         {name:"Descente cool",time:180},{name:"Pops sur la piste",reps:10},{name:"Descente en switch",time:180},{name:"180 au sol",reps:5,sides:true},{name:"Saut droit sur le plus petit module",reps:3} ] },
       { id:"sk_ground", name:"Rotations sur piste", duration:20, where:"neige", intensity:1, items:[
         {name:"Sauts tournés en chaussures, sans skis",reps:6,sides:true},{name:"180 au sol",reps:5,sides:true},{name:"360 au sol",reps:5,sides:true},{name:"180 sauté sur le plat",reps:5,sides:true},{name:"Nose butter",reps:6} ] },
-      "balance", "power", "spin",
       { id:"sk_jib", name:"Session jib", duration:45, where:"neige", intensity:2, items:[
         {name:"Dérapages sautés sur la piste",reps:5,sides:true},{name:"50-50 sur box",reps:5},{name:"Trick du jour sur la box facile",reps:8},{name:"Trick du jour sur un module plus dur",reps:4} ] },
       { id:"sk_jump", name:"Session sauts", duration:60, where:"neige", intensity:3, items:[
@@ -1179,11 +1179,12 @@ var P = window.PROGRAM;
 var LV = P.levels, TR = P.tricks, CATS = P.categories, WO = P.workouts;
 var BY = {}; TR.concat(P.ski.tricks).forEach(function(t){ BY[t.id] = t; });
 // Profils : "regular" et "goofy" partagent le programme snowboard, "ski" a le sien
-/* ---------------- MAISON (snowboard) ----------------
+/* ---------------- MAISON ----------------
+   Une page par profil : HOME_SNOW et HOME_SKI, chacune avec ses rubriques, ses exercices et ses séances.
    Schémas : chaque pose donne le bassin, le cou, les pieds et les mains ; genoux et coudes sont calculés.
    Pied ou main : [x, y, sens du pli] ou [x, y, x du genou/coude, y du genou/coude]. Sol à y = 100. */
-var HOME_CATS = [["legs","Jambes"],["core","Gainage"],["bal","Équilibre"],["jump","Sauts"],["spin","Rotations"],["fall","Chutes"],["stretch","Étirements"]];
-var HOME_EX = [
+var HOME_SNOW = { on:"Sur la board", cats:[["legs","Jambes"],["core","Gainage"],["bal","Équilibre"],["jump","Sauts"],["spin","Rotations"],["fall","Chutes"],["stretch","Étirements"]] };
+HOME_SNOW.ex = [
   { id:"squat", cat:"legs", name:"Squat", dose:"3 × 10", why:"Encaisser les réceptions.", tricks:["straightair","ollie"],
     steps:["Pieds écartés comme sur ta board","Descends les fesses en arrière, talons au sol","Remonte en poussant dans les talons"], err:"Genoux qui rentrent vers l'intérieur",
     fig:{ w:96, p:[ { b:[46,55], n:[46,23], f:[[43,100,1],[50,100,1]], m:[[52,55,-1]] }, { b:[30,77], n:[46,49], f:[[46,100,1],[52,100,1]], m:[[76,52,-1]] } ], ar:[[84,30,87,48,84,64]] } },
@@ -1269,9 +1270,9 @@ var HOME_EX = [
     steps:["Debout, genoux un peu fléchis","Passe les bras derrière les genoux","Arrondis le dos, relâche la nuque"], err:"Forcer par à-coups",
     fig:{ w:100, p:[ { b:[38,60], n:[64,73], c:[62,50], h:[66,87], f:[[44,100,1],[50,100,1]], m:[[48,84,62,88]] } ], ar:[[40,40,56,34,72,46]] } }
 ];
-var HX = {}; HOME_EX.forEach(function(x){ HX[x.id] = x; });
+var HX = {}; HOME_SNOW.ex.forEach(function(x){ HX[x.id] = x; });
 var WARM = { name:"Corde à sauter ou marche rapide", time:180 };
-var HOME_WO = [
+HOME_SNOW.wo = [
   { id:"power", name:"Pop & puissance", duration:18, where:"maison", intensity:3, rounds:3, rest:60, pre:[WARM],
     items:[ { ex:"broad", reps:6 }, { ex:"split", reps:8, sides:true }, { ex:"squat", reps:10 }, { ex:"hollow", time:30 } ] },
   { id:"spin", name:"Rotations", duration:15, where:"maison", intensity:2, rounds:2, rest:60, pre:[WARM],
@@ -1285,11 +1286,105 @@ var HOME_WO = [
   { id:"stretch", name:"Étirements", duration:10, where:"maison", intensity:1, rounds:2,
     items:[ { ex:"calf", time:30, sides:true }, { ex:"hipflex", time:20, sides:true }, { ex:"adductor", time:20, sides:true }, { ex:"hams", time:20, sides:true }, { ex:"glute", time:20, sides:true }, { ex:"back", time:20 } ] }
 ];
-HOME_WO.forEach(function(w){ w.items.forEach(function(it){ it.name = HX[it.ex].name; }); });
+var HOME_SKI = { on:"Sur les skis", cats:[["legs","Jambes & genoux"],["core","Gainage & grabs"],["bal","Équilibre"],["jump","Sauts & réceptions"],["spin","Rotations & rails"],["stretch","Étirements"]] };
+HOME_SKI.ex = [
+  { id:"k_squat", cat:"legs", name:"Squat, pieds parallèles", dose:"3 × 10", why:"Une réception, c'est au moins deux fois ton poids à encaisser.", tricks:["straightair","pop"],
+    steps:["Pieds à largeur de hanches, comme sur tes skis","Assieds-toi en arrière, genoux au-dessus des orteils","Remonte sans rentrer les genoux"], err:"Genoux qui se rapprochent",
+    fig:HX.squat.fig },
+  { id:"k_step", cat:"legs", name:"Montée sur une marche", dose:"15 par jambe", why:"Pousser fort au bout du kick, toute la journée.", tricks:["pop","ollie"],
+    steps:["Pose un pied entier sur une marche stable","Monte en poussant sur cette jambe","Lève l'autre genou, puis redescends lentement"], err:"S'aider avec le pied resté au sol",
+    fig:{ w:104, prop:"M54 82H100V100M54 82V100", p:[ { b:[40,58], n:[47,27], f:[[32,100,1],[68,82,1]], m:[[26,46,-1],[66,46,-1]] }, { b:[70,38], n:[71,6], f:[[82,62,1],[68,82,1]], m:[[52,26,-1],[88,24,-1]] } ], ar:[[30,60,36,40,50,28]] } },
+  { id:"k_box", cat:"legs", name:"Squat sur une jambe, vers une chaise", dose:"8 par jambe", why:"Un genou qui reste dans l'axe quand un ski prend tout.", tricks:["air180","rail5050"],
+    steps:["Debout sur une jambe, dos à une chaise stable","Descends lentement jusqu'à t'asseoir","Remonte en poussant dans le talon"], err:"Genou qui part vers l'intérieur",
+    fig:{ w:104, prop:"M12 76H38M15 76V100M35 76V100", p:[ { b:[56,56], n:[58,24], f:[[82,90,1],[58,100,1]], m:[[88,34,-1]] }, { b:[32,72], n:[47,44], f:[[76,86,0,-30],[56,100,1]], m:[[78,46,-1]] } ], ar:[[90,54,92,68,84,78]] } },
+  { id:"k_nordic", cat:"legs", name:"Nordic, à genoux", dose:"3 × 5", why:"L'arrière des cuisses protège le ligament croisé du genou.", tricks:["swair","air180"],
+    steps:["À genoux sur un coussin, pieds calés sous un meuble lourd","Penche-toi en avant, corps droit, le plus lentement possible","Rattrape-toi avec les mains, puis remonte"], err:"Casser aux hanches",
+    fig:{ w:126, prop:"M6 86H34M6 86V100", p:[ { b:[56,76], n:[57,44], f:[[33,98,56,99,60]], m:[[74,62,1]] }, { b:[73,83], n:[98,63], f:[[33,98,56,99,60]], m:[[112,88,-1]] } ], ar:[[70,34,94,36,108,46]] } },
+  { id:"k_bridge", cat:"legs", name:"Pont, talons sur une chaise", dose:"2 × 12", why:"Des genoux tenus par les fessiers et les ischios.", tricks:["straightair","swair"],
+    steps:["Sur le dos, talons sur une chaise calée au mur","Monte le bassin jusqu'à aligner épaules et genoux","Redescends en 3 secondes"], err:"Cambrer le bas du dos",
+    fig:{ w:118, prop:"M84 80H114M87 80V100M111 80V100", p:[ { b:[58,96], n:[27,96], h:[14,94], f:[[92,78,1,-80]], m:[[52,99,0]] }, { b:[56,78], n:[27,94], h:[14,94], f:[[92,78,1,-80]], m:[[52,99,0]] } ], ar:[[50,66,48,58,50,48]] } },
 
-var SNOW = { tricks:TR, workouts:WO.filter(function(w){ return w.where === "neige"; }).concat(HOME_WO), goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
+  { id:"k_plank", cat:"core", name:"Planche, une jambe levée", dose:"2 × 30 s", why:"Rester centré quand la box ou le rail te secoue.", tricks:["box5050","rail5050"],
+    steps:["Planche sur les avant-bras, corps droit","Lève une jambe, tiens 2 s","Alterne sans bouger le bassin"], err:"Bassin qui tourne ou qui tombe",
+    fig:{ w:128, p:[ { b:[66,82], n:[35,76], h:[22,74], f:[[110,95,0,78]], m:[[20,99,35,99]] }, { b:[66,82], n:[35,76], h:[22,74], f:[[110,95,0,78],[110,72,0,78]], m:[[20,99,35,99]] } ], ar:[[92,68,96,60,98,50]] } },
+  { id:"k_dead", cat:"core", name:"Dead bug", dose:"10 par côté", why:"Bouger bras et jambes sans perdre l'axe en l'air.", tricks:["spread","shifty"],
+    steps:["Sur le dos, bras au ciel, genoux à 90°","Tends un bras et la jambe opposée près du sol","Reviens, puis change de côté"], err:"Bas du dos qui décolle",
+    fig:{ w:126, p:[ { b:[66,97], n:[35,96], h:[22,95], f:[[89,74,66,74,-60]], m:[[38,63,0]] }, { b:[66,97], n:[35,96], h:[22,95], f:[[89,74,66,74,-60],[112,91,0,-60]], m:[[38,63,0],[8,82,0]] } ], ar:[[96,62,110,64,116,76]] } },
+  { id:"k_aqua", cat:"core", name:"Aquaman", dose:"3 × 10 s par côté", why:"Un tronc solide pendant la rotation.", tricks:["spin360","spin360g"],
+    steps:["À quatre pattes, dos plat","Tends un bras devant et la jambe opposée derrière","Tiens 10 s, puis change de côté"], err:"Ouvrir le bassin sur le côté",
+    fig:{ w:136, p:[ { b:[76,76], n:[46,73], h:[33,70], f:[[99,98,76,99,60]], m:[[46,99,0]] }, { b:[76,76], n:[46,73], h:[34,66], f:[[99,98,76,99,60],[121,72,0,80]], m:[[46,99,0],[16,76,0]] } ], ar:[[104,62,112,54,118,58]] } },
+  { id:"k_grab", cat:"core", name:"Grabs sur le dos", dose:"5 par côté", why:"C'est le ski qui monte vers la main, pas l'inverse.", tricks:["safety","mute","japan"],
+    steps:["Sur le dos, jambes tendues","Remonte vite les genoux vers la poitrine","Touche l'extérieur de ton pied, tiens 2 s"], err:"Aller chercher le pied en se pliant",
+    fig:{ w:118, p:[ { b:[66,96], n:[35,94], h:[22,92], f:[[110,85,0,-70]], m:[[52,99,0]] }, { b:[66,96], n:[36,88], h:[24,82], f:[[94,76,1,-70],[72,70,1,-60]], m:[[69,75,0]] } ], ar:[[108,62,98,50,84,54]] } },
+
+  { id:"k_scis", cat:"bal", name:"Ciseaux sur une jambe", dose:"3 × 30 s par jambe", why:"Tenir sur un ski, au décollage comme à la pose.", tricks:["switch","noseslide"],
+    steps:["Debout sur une jambe","Balance l'autre d'avant en arrière, vite mais contrôlé","Garde le bassin et le buste droits"], err:"Genou d'appui qui bouge",
+    fig:HX.oneleg.fig },
+  { id:"k_reach", cat:"bal", name:"Squat, main au sol", dose:"3 × 6", why:"Rester sur tes appuis quand la réception te déséquilibre.", tricks:["straightair","boxslide"],
+    steps:["Descends en demi-squat","Touche le sol devant toi, puis en diagonale","Garde les pieds à plat et les genoux dans l'axe"], err:"Talons qui décollent",
+    fig:{ w:100, p:[ { b:[34,68], n:[48,40], f:[[44,100,1],[50,100,1]], m:[[78,48,-1]] }, { b:[28,78], n:[56,62], h:[68,55], f:[[46,100,1],[52,100,1]], m:[[74,92,-1]] } ], ar:[[88,62,92,76,86,88]] } },
+
+  { id:"k_jump", cat:"jump", name:"Squat sauté, réception tenue", dose:"3 × 6", why:"Le pop, puis l'amorti.", tricks:["pop","straightair"],
+    steps:["Fléchis, puis pousse chevilles, genoux, hanches","Pose sans bruit, pieds parallèles","Tiens la position 2 s avant de repartir"], err:"Se recevoir jambes tendues",
+    fig:{ w:86, p:[ { b:[28,76], n:[46,50], f:[[42,100,1]], m:[[18,60,-1]] }, { b:[42,46], n:[42,14], f:[[38,90,0,60],[46,91,0,60]], m:[[56,-10,0]] }, { b:[28,76], n:[46,50], f:[[44,100,1]], m:[[76,54,-1]] } ] } },
+  { id:"k_fb", cat:"jump", name:"Sauts avant, arrière", dose:"3 × 10", why:"Se poser en switch aussi proprement que de face.", tricks:["swair","switch","air180sw"],
+    steps:["Saute en avant par-dessus une ligne, pieds joints","Reviens en sautant en arrière","Pose souple, toujours au même endroit"], err:"Poids sur les talons en reculant",
+    fig:{ w:88, line:88, p:[ { b:[30,72], n:[45,44], f:[[40,100,1],[46,100,1]], m:[[74,50,-1]] }, { b:[30,72], n:[45,44], f:[[40,100,1],[46,100,1]], m:[[74,50,-1]] } ], ar:[[66,86,88,62,110,84],[108,34,88,16,68,32]], arAll:1 } },
+  { id:"k_lat", cat:"jump", name:"Sauts de côté sur une marche", dose:"3 × 30 s", why:"Monter sur un module et en ressortir vite.", tricks:["sideslip","rail5050"], warn:"Marche basse, large et qui ne glisse pas.",
+    steps:["Debout à côté d'une marche basse","Saute dessus de côté, puis redescends de l'autre","Repars dans l'autre sens"], err:"Genoux qui se touchent",
+    fig:{ w:104, prop:"M48 88H98V100M48 88V100", p:[ { b:[24,66], n:[27,35], f:[[17,100,-1,180],[31,100,1]], m:[[6,52,1],[49,54,-1]] }, { b:[73,52], n:[72,21], f:[[65,88,-1,180],[81,88,1]], m:[[50,40,1],[94,40,-1]] } ], ar:[[16,62,24,42,42,46]] } },
+
+  { id:"k_90", cat:"spin", name:"Saut 90°, pose de rail", dose:"4 par sens", why:"Le geste pour monter en slide.", tricks:["sideslip","boxslide","railslide"],
+    steps:["Debout face à une ligne au sol, c'est ton rail","Saute et tourne les jambes de 90°","Pose souple en travers, regard sur le bout"], err:"Laisser les épaules partir avec les jambes",
+    fig:{ w:96, p:[ { b:[46,76], n:[46,45], f:[[30,100,-1,180],[62,100,1]], m:[[20,58,1],[72,58,-1]] }, { b:[48,54], n:[48,22], f:[[38,92,-1],[58,92,1]], m:[[24,34,1],[72,34,-1]], turn:1 }, { b:[32,76], n:[50,50], f:[[44,100,1],[50,100,1]], m:[[80,54,-1]] } ] } },
+  { id:"k_180", cat:"spin", name:"Saut 180", dose:"5 par sens", why:"Le 180, sans les skis.", tricks:["flat180","air180","air180sw"],
+    steps:["Fléchis, puis pousse droit vers le haut","Tourne les épaules une fois en l'air","Pose dos au départ, sans faire un pas"], err:"Tourner avant d'avoir sauté",
+    fig:HX.jump180.fig },
+  { id:"k_270", cat:"spin", name:"Saut 270°", dose:"4 par sens", why:"Entrer et sortir d'un module en 270.", tricks:["out270","in270"], warn:"Quand les 90° et les 180 sont propres. Sur un sol souple, avec de l'espace.",
+    steps:["Même départ que le 180, bras ouverts","Lance trois quarts de tour, regard en avance","Pose souple, en travers de la ligne"], err:"Finir la rotation une fois au sol",
+    fig:{ w:96, p:[ { b:[46,76], n:[46,45], f:[[30,100,-1,180],[62,100,1]], m:[[20,58,1],[36,64,1]] }, { b:[48,54], n:[48,22], f:[[42,92,-1],[54,92,1]], m:[[38,40,1],[58,40,-1]], turn:1 }, { b:[64,76], n:[46,50], f:[[52,100,-1,180],[46,100,-1,180]], m:[[16,54,1]] } ] } },
+  { id:"k_rot", cat:"spin", name:"Squat, bâton qui tourne", dose:"3 × 6", why:"Le buste tourne, les genoux restent dans l'axe.", tricks:["shifty","spin360"],
+    steps:["Un bâton de ski tenu au-dessus de la tête","Descends en squat, garde le bâton à l'horizontale","Amène-le d'un côté, remonte, puis change"], err:"Genoux qui suivent le bâton",
+    fig:{ w:116, p:[ { b:[54,60], n:[54,28], f:[[40,100,-1,180],[68,100,1]], m:[[36,4,0],[72,4,0]], s:[16,4,92,4] }, { b:[52,76], n:[56,44], f:[[36,100,-1,180],[68,100,1]], m:[[60,62,1],[86,62,0]], s:[42,62,110,62] } ], ar:[[80,20,100,26,104,46]] } },
+
+  { id:"k_calf", cat:"stretch", name:"Mollets", dose:"2 × 30 s par jambe", why:"Garder les tibias sur la languette.", tricks:["stance","noseslide"],
+    steps:HX.calf.steps, err:HX.calf.err, fig:HX.calf.fig },
+  { id:"k_quad", cat:"stretch", name:"Avant des cuisses", dose:"2 × 20 s par jambe", why:"Ce qui brûle le plus en fin de journée.", tricks:["tail","stance"],
+    steps:["Debout, une main au mur","Attrape ta cheville derrière toi","Genoux serrés, bassin rentré"], err:"Tirer le genou sur le côté",
+    fig:{ w:104, prop:"M86 8V100", p:[ { b:[46,54], n:[47,22], f:[[46,100,0],[32,60,46,78,-120]], m:[[84,34,-1],[32,57,0]] } ], ar:[[14,74,8,62,14,50]] } },
+  { id:"k_hip", cat:"stretch", name:"Avant des hanches", dose:"2 × 20 s par côté", why:"Se grandir au pop, avancer les hanches en butter.", tricks:["pop","noseslide"],
+    steps:HX.hipflex.steps, err:HX.hipflex.err, fig:HX.hipflex.fig },
+  { id:"k_ham", cat:"stretch", name:"Arrière des cuisses", dose:"3 × 6", why:"Attraper le ski sans arrondir le dos.", tricks:["safety","truck"],
+    steps:["Penché, genoux pliés, mains derrière les genoux","Tends doucement les jambes","Garde le bas du dos immobile"], err:"Forcer par à-coups",
+    fig:{ w:100, p:[ { b:[34,74], n:[62,59], h:[74,53], f:[[44,100,1]], m:[[52,86,-1]] }, { b:[40,54], n:[64,75], h:[72,85], f:[[44,100,0]], m:[[47,84,1]] } ], ar:[[22,72,18,60,24,48]] } },
+  { id:"k_wide", cat:"stretch", name:"Hanches, squat large", dose:"3 × 10", why:"Écarter et croiser les skis sans tirer.", tricks:["spread","mute"],
+    steps:["Pieds très écartés, pointes vers l'extérieur","Descends, genoux au-dessus des orteils","Reste une seconde en bas, dos droit"], err:"Creuser le bas du dos",
+    fig:{ w:120, p:[ { b:[60,60], n:[60,28], f:[[36,100,-1,180],[84,100,1]], m:[[48,58,1],[72,58,-1]] }, { b:[60,80], n:[60,48], f:[[34,100,-1,180],[86,100,1]], m:[[46,72,1],[74,72,-1]] } ], ar:[[104,46,107,58,104,70]] } },
+  { id:"k_glute", cat:"stretch", name:"Fessiers", dose:"2 × 20 s par côté", why:"Des hanches libres pour tourner.", tricks:["flat360","shifty"],
+    steps:HX.glute.steps, err:HX.glute.err, fig:HX.glute.fig },
+  { id:"k_back", cat:"stretch", name:"Dos", dose:"2 × 20 s", why:"Récupérer après une journée de park.", tricks:["stance"],
+    steps:HX.back.steps, err:HX.back.err, fig:HX.back.fig }
+];
+HOME_SKI.ex.forEach(function(x){ HX[x.id] = x; x.tricks = x.tricks.map(function(t){ return "sk_"+t; }); });
+HOME_SKI.wo = [
+  { id:"sk_h_land", name:"Pop & réceptions", duration:15, where:"maison", intensity:3, rounds:3, rest:60, pre:[WARM],
+    items:[ { ex:"k_jump", reps:6 }, { ex:"k_fb", reps:10 }, { ex:"k_step", reps:15, sides:true }, { ex:"k_squat", reps:10 } ] },
+  { id:"sk_h_knee", name:"Genoux solides", duration:15, where:"maison", intensity:2, rounds:3, rest:60, pre:[WARM],
+    items:[ { ex:"k_box", reps:8, sides:true }, { ex:"k_nordic", reps:5 }, { ex:"k_bridge", reps:12 }, { ex:"k_scis", time:30, sides:true } ] },
+  { id:"sk_h_spin", name:"Rotations", duration:12, where:"maison", intensity:2, rounds:3, rest:60, pre:[WARM],
+    items:[ { ex:"k_180", reps:5, sides:true }, { ex:"k_270", reps:4, sides:true }, { ex:"k_rot", reps:6 }, { ex:"k_aqua", time:10, sides:true } ] },
+  { id:"sk_h_rail", name:"Box & rails", duration:12, where:"maison", intensity:2, rounds:3, rest:45, pre:[WARM],
+    items:[ { ex:"k_90", reps:4, sides:true }, { ex:"k_lat", time:30 }, { ex:"k_reach", reps:6 }, { ex:"k_plank", time:30 } ] },
+  { id:"sk_h_grab", name:"Grabs", duration:10, where:"maison", intensity:1, rounds:2, rest:45, pre:[WARM],
+    items:[ { ex:"k_grab", reps:5, sides:true }, { ex:"k_dead", reps:10, sides:true }, { ex:"k_wide", reps:10 }, { ex:"k_ham", reps:6 } ] },
+  { id:"sk_h_stretch", name:"Étirements", duration:10, where:"maison", intensity:1, rounds:2,
+    items:[ { ex:"k_calf", time:30, sides:true }, { ex:"k_quad", time:20, sides:true }, { ex:"k_hip", time:20, sides:true }, { ex:"k_glute", time:20, sides:true }, { ex:"k_ham", reps:6 }, { ex:"k_back", time:20 } ] }
+];
+HOME_SNOW.wo.concat(HOME_SKI.wo).forEach(function(w){ w.items.forEach(function(it){ it.name = HX[it.ex].name; }); });
+
+var SNOW = { tricks:TR, workouts:WO.filter(function(w){ return w.where === "neige"; }).concat(HOME_SNOW.wo), goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
 var SKI = { tricks:P.ski.tricks, goals:P.ski.goals,
-  workouts:P.ski.workouts.map(function(w){ return typeof w === "string" ? WO.filter(function(x){ return x.id === w; })[0] : w; }),
+  workouts:P.ski.workouts.concat(HOME_SKI.wo),
   ride:P.rideDay.map(function(b){ var c = {}; for (var k in b) c[k] = b[k]; if (P.ski.rideText[b.name]) c.text = P.ski.rideText[b.name]; if (b.workout) c.workout = "sk_"+b.workout; return c; }) };
 var RIDE = P.rideDay;
 function isSki(){ return S.stance === "ski"; }
@@ -1426,7 +1521,6 @@ function totalXp(){
   mySessions().forEach(function(s){ x += (+s.xp||0); });
   return x;
 }
-// les séances communes (maison) comptent pour le profil avec lequel elles ont été faites
 function mySessions(){ return S.sessions.filter(function(s){ return (s.d === "ski" || /^sk_/.test(s.id)) === isSki(); }); }
 function playerLevel(x){ var i = 0; for (var k=0;k<TH.length;k++) if (x >= TH[k]) i = k; return i; }
 function streak(){
@@ -1688,31 +1782,24 @@ function renderHome(){
 
 /* ---------------- PAGES CÔTE À CÔTE ----------------
    Toutes les pages sont dans une bande que le téléphone fait glisser lui-même (scroll-snap).
-   Progression en occupe trois : Aujourd'hui, Parcours, Maison (snowboard seulement). */
-var ALL_PAGES = [
+   Progression en occupe trois : Aujourd'hui, Parcours, Maison. */
+var PAGES = [
   { tab:"home", sub:"today", id:"today" }, { tab:"home", sub:"path", id:"pathpane" }, { tab:"home", sub:"maison", id:"p-maison" }, { tab:"pass", id:"p-pass" },
   { tab:"cond", id:"p-cond" }, { tab:"cams", id:"p-cams" }, { tab:"profile", id:"p-profile" }
-], PAGES = ALL_PAGES, SUBN = 3; // SUBN : nombre de sous-onglets de Progression
+], SUBN = 3; // SUBN : nombre de sous-onglets de Progression
 var pageDone = {}, pageAt = -1, settleT = 0, pageW = 0;
 function pageOf(tab, sub){ for (var i=0;i<PAGES.length;i++) if (PAGES[i].tab === tab && (!PAGES[i].sub || PAGES[i].sub === sub)) return i; return 0; }
 function buildPages(){
-  $("#view").innerHTML = '<div class="pager">'+ALL_PAGES.map(function(p){
+  $("#view").innerHTML = '<div class="pager">'+PAGES.map(function(p){
       return '<div class="pane'+(p.sub ? ' sub' : '')+'" id="'+p.id+'">'+(p.sub === "path" ? '<section id="path"></section>' : '')+'</div>'; }).join("")+'</div>'+
     '<div class="subtabs"><div class="subseg" role="group" aria-label="Progression"><i class="ind" aria-hidden="true"></i>'+
-    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button><button data-sub="maison">Maison</button></div></div>'+
+    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button><button data-sub="maison" aria-label="Maison"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.6L14 4.4l10.5 9.2"/><path d="M6.6 11v12.6h14.8V11"/><path d="M11.4 23.6v-7h5.2v7"/><path d="M19.4 9V4.8"/></svg></button></div></div>'+
     '<div class="pane extra" id="extra" hidden></div>';
   var pg = $(".pager"); pageW = pg.clientWidth;
   pg.addEventListener("scroll", function(){
     syncPages();
     clearTimeout(settleT); settleT = setTimeout(pageSettled, 120);
   }, { passive:true });
-}
-// Maison n'existe que pour le snowboard : la page et son sous-onglet disparaissent en ski
-function pagesSync(){
-  var sk = isSki(); if ($("#p-maison").hidden === sk && (PAGES !== ALL_PAGES) === sk) return;
-  PAGES = sk ? ALL_PAGES.filter(function(p){ return p.sub !== "maison"; }) : ALL_PAGES; SUBN = sk ? 2 : 3; pageAt = -1;
-  $("#p-maison").hidden = sk; $('.subseg [data-sub="maison"]').hidden = sk; $(".subseg").style.setProperty("--n", SUBN);
-  if (sk && UI.sub === "maison") UI.sub = "today";
 }
 // prépare une page une seule fois ; ses voisines le sont d'avance pour que rien ne soit vide en glissant
 function ensurePage(i){
@@ -2054,6 +2141,7 @@ function hxPose(p, ghost){
     g += '<path d="'+hxLine(hxLimb(b, f, 23.5))+"L"+(f[0]+9*Math.cos(a)).toFixed(1)+" "+(f[1]+9*Math.sin(a)).toFixed(1)+'"'+(p.f.length > 1 && !i ? ' class="far"' : '')+'/>'; });
   g += '<path d="M'+b.join(" ")+(p.c ? "Q"+p.c.join(" ")+" " : "L")+n.join(" ")+'" class="torso"/>';
   p.m.forEach(function(m, i){ g += '<path d="'+hxLine(hxLimb(s, m, 17))+'"'+(p.m.length > 1 && !i ? ' class="far"' : '')+'/>'; });
+  if (p.s) g += '<path class="stick" d="M'+p.s[0]+" "+p.s[1]+"L"+p.s[2]+" "+p.s[3]+'"/>'; // bâton tenu à deux mains
   g += '<circle cx="'+h[0].toFixed(1)+'" cy="'+h[1].toFixed(1)+'" r="7.5"/>';
   if (p.turn) g += hxArrow([n[0]-22, n[1]-22, n[0]+2, n[1]-46, n[0]+24, n[1]-20]);
   return '<g class="'+(ghost ? "hx-g" : "hx-b")+'">'+g+'</g>';
@@ -2076,15 +2164,16 @@ function hxFig(x, small){
   return '<svg class="hx" viewBox="0 '+top.toFixed(0)+' '+W+' '+(110-top).toFixed(0)+'" aria-hidden="true"><path d="M2 '+(F.mat ? 103 : 102.5)+'H'+(W-2)+'" class="'+(F.mat ? "hx-mat" : "hx-s")+'"/>'+g+'</svg>';
 }
 function renderMaison(){
+  var H = isSki() ? HOME_SKI : HOME_SNOW;
   $("#p-maison").innerHTML = '<h2 class="h2">Séances</h2><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
-    '<div class="wlist">'+HOME_WO.map(function(w){ return wcard(w); }).join("")+'</div>'+
-    HOME_CATS.map(function(c){
-      return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+HOME_EX.filter(function(x){ return x.cat === c[0]; }).map(function(x){
+    '<div class="wlist">'+H.wo.map(function(w){ return wcard(w); }).join("")+'</div>'+
+    H.cats.map(function(c){
+      return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+H.ex.filter(function(x){ return x.cat === c[0]; }).map(function(x){
         return '<button class="hxrow" data-ex="'+x.id+'"><span class="th">'+hxFig(x, true)+'</span><span class="tx"><b>'+esc(x.name)+'</b><span>'+esc(x.dose)+'</span><small>'+esc(x.why)+'</small></span></button>'; }).join("")+'</div></section>';
     }).join("");
 }
 function renderEx(x){
-  var sh = $("#sheet"), cat = HOME_CATS.filter(function(c){ return c[0] === x.cat; })[0][1];
+  var sh = $("#sheet"), H = HOME_SKI.ex.indexOf(x) >= 0 ? HOME_SKI : HOME_SNOW, cat = H.cats.filter(function(c){ return c[0] === x.cat; })[0][1];
   sh.style.setProperty("--lv", lvColor(playerLevel(totalXp())));
   sh.innerHTML = '<div class="sheet-top">'+
       (sheetStack.length > 1 ? '<button class="iconbtn" data-sheet-back aria-label="Retour">'+I.back+'</button>' : '<span style="width:44px"></span>')+
@@ -2095,7 +2184,7 @@ function renderEx(x){
       '<figure class="diag hxbig">'+hxFig(x)+'</figure>'+
       '<div class="block"><h3>Étapes</h3><ol class="steps">'+x.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("")+'</ol></div>'+
       '<div class="block"><h3>À éviter</h3><ul class="list mist"><li>'+I.x+'<span>'+esc(x.err)+'</span></li></ul></div>'+
-      '<div class="block"><h3>Sur la board</h3><p class="tk-desc" style="margin:0 0 14px">'+esc(x.why)+'</p><div class="prq">'+x.tricks.map(function(id){ var t = BY[id];
+      '<div class="block"><h3>'+H.on+'</h3><p class="tk-desc" style="margin:0 0 14px">'+esc(x.why)+'</p><div class="prq">'+x.tricks.map(function(id){ var t = BY[id];
         return '<button style="--c:'+lvColor(t.level)+'" data-goto="'+id+'"><span class="s" style="background:transparent;color:'+lvColor(t.level)+'">'+catIcon(t.cat)+'</span>'+esc(t.name)+'</button>'; }).join("")+'</div></div>'+
     '</div>';
 }
@@ -2865,12 +2954,12 @@ function finishOnb(){
 function render(){
   useProfile();
   if (!$(".pager")) buildPages();
-  pagesSync();
   var pg = $(".pager");
   $("#extra").hidden = UI.tab !== "workouts";
   if (UI.tab === "workouts") { renderWorkouts(); markTabs(); return; }
   var i = pageOf(UI.tab, UI.sub);
   pageDone.today = pageDone.pathpane = true; renderHome();
+  if (pageDone["p-maison"]) renderMaison();
   if (pageDone["p-profile"]) renderProfile();
   if (Math.round(pg.scrollLeft/pg.clientWidth) !== i) pg.scrollLeft = i*pg.clientWidth;
   syncPages(); pageSettled();
