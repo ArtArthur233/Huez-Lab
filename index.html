@@ -615,6 +615,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .lvsign>div{min-width:0}
 .anim3d{position:relative;border-radius:16px;overflow:hidden;background:#0B1020;aspect-ratio:680/380;margin-bottom:10px}
 .anim3d video{display:block;width:100%;height:100%;object-fit:cover}
+.anim3d.v2{aspect-ratio:4/3}
 .anim3d-tag{position:absolute;top:8px;left:8px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:999px;background:rgba(11,16,32,.7);color:var(--lv,#7CE0C3);border:1px solid rgba(238,242,255,.18)}
 /* app ouverte depuis l'écran d'accueil : iOS floute le haut de page un peu au-delà de la barre d'état, on commence dessous */
 html.homeapp{--edge:24px}
@@ -771,9 +772,9 @@ window.PROGRAM = {
     // ───── NIVEAU 2 — RIDER
     { id: "fs180kicker", level: 2, cat: "spin", name: "Frontside 180 sur kicker", xp: 100, prereq: ["fs180flat", "straightair"],
       desc: "Le 180 sur un vrai saut de park. Arrivée en carre talons, puis rotation en douceur.",
-      steps: ["Contrôle ta vitesse avec des straight airs", "Approche en légère carre talons", "Lance la rotation au bout du kick", "Repère l'atterrissage par-dessus l'épaule", "Atterris en switch, planche à plat"],
+      steps: ["Arme les épaules : à l'opposé de la rotation, légère carre talons", "Lance les épaules : en montant le kick", "Pousse sur les jambes : au bout du kick", "Ramène les genoux : repère l'atterrissage", "Amortis : pose à plat, en switch"],
       drills: ["3 straight airs pour caler la vitesse", "FS 180 sur le plus petit kicker"],
-      mistakes: ["Trop de rotation → 270", "Anticiper la rotation avant la lèvre"] },
+      mistakes: ["Trop de rotation → 270", "Tourner la planche avant la lèvre"] },
     { id: "bs180kicker", level: 2, cat: "spin", name: "Backside 180 sur kicker", xp: 100, prereq: ["bs180flat", "straightair"],
       desc: "Même progression que le frontside, mais en tournant le dos à l'aval. Il faut faire confiance à la rotation.",
       steps: ["Approche sur la carre orteils", "Rotation douce et stable", "Tête qui suit la rotation", "Atterris en switch"],
@@ -988,7 +989,7 @@ window.PROGRAM.ski = (function(){
         ["Pop d'abord","Tourne les jambes, le buste part à l'opposé","Reviens dans l'axe avant la réception"],
         ["À l'arrêt en sautant sur place","Des deux côtés"],["Tourner tout le corps au lieu des jambes"]),
       T("safety",1,"grab","Safety grab",50,["spread"],"Main du même côté, sur l'extérieur du ski, sous la fixation. Le premier grab à apprendre.",
-        ["Regarde le bout du saut","Pop fort","Remonte le ski vers la main","Attrape sous la fixation","Lâche avant d'atterrir"],
+        ["Fléchis les jambes : regarde le bout du saut","Pousse sur les jambes : pop fort au bout du kick","Ramène les skis : ils montent vers la main","Attrape sous la fixation : main du même côté, extérieur du ski","Amortis : lâche avant d'atterrir"],
         ["À l'arrêt ou allongé sur le dos","Touche d'abord le ski, attrape ensuite"],["Regarder ses pieds","Se plier vers le ski au lieu de le remonter"]),
       T("box5050",1,"jib","50-50 sur box",60,["straightair"],"Glisser tout droit, skis dans l'axe, pour découvrir à quel point ça glisse.",
         ["Choisis une box large, basse, où on entre en glissant","Approche droit, jambes fléchies","Skis bien à plat, sans carre","Regarde le bout de la box","Reste souple : la neige freine à la sortie"],
@@ -1626,7 +1627,7 @@ var DG = {
   indy:{s:"kicker",grab:"indy"}, mute:{s:"kicker",grab:"mute"},
   boxboardslide:{s:"box",slide:"board",dir:"bs"}, rail5050:{s:"rail",slide:"50"},
   butter180:{s:"press",end:"nose",spin:180,dir:"fs"},
-  fs180kicker:{s:"kicker",spin:180,dir:"fs"}, bs180kicker:{s:"kicker",spin:180,dir:"bs"},
+  fs180kicker:{s:"kicker",spin:180,dir:"fs",note:"Épaules d'abord, planche ensuite"}, bs180kicker:{s:"kicker",spin:180,dir:"bs"},
   fsboardslide:{s:"box",slide:"board",dir:"fs"}, boxpress:{s:"box",press:"tail"},
   method:{s:"kicker",grab:"method"}, melon:{s:"kicker",grab:"melon"},
   butter360:{s:"press",end:"nose",spin:360,dir:"fs"},
@@ -1639,7 +1640,7 @@ var DG = {
   "720":{s:"kicker",spin:720,dir:"fs"}, rodeo:{s:"kicker",spin:540,dir:"bs",off:true},
   combo:{s:"line"}
 };
-var VID3D = { ollie:1, box5050:1, fs180kicker:1, indy:1 };
+var VID3D = { ollie:1, box5050:1, fs180kicker:2, indy:1, sk_safety:2 };
 var GRABS = {
   indy:{x:-8,edge:"toe",hand:"Main arrière",zone:"carre orteils, entre les pieds"},
   mute:{x:8,edge:"toe",hand:"Main avant",zone:"carre orteils, entre les pieds"},
@@ -1694,7 +1695,9 @@ function dgSlide(kind){
     '<text x="'+cx+'" y="'+(cy+56)+'" class="dg-lab" text-anchor="middle">'+lab+'</text></g>';
 }
 function trickDiagram(t){
-  var d = DG[t.id]; if (!d) return "";
+  var d = DG[t.id], n = VID3D[t.id], v2 = n === 2;
+  var vid = n ? '<div class="anim3d'+(v2?' v2':'')+'"><video src="anim/'+t.id+'.mp4'+(v2?'?v=2':'')+'" poster="anim/'+t.id+'.jpg'+(v2?'?v=2':'')+'" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video>'+(v2?'':'<span class="anim3d-tag">3D</span>')+'</div>' : "";
+  if (!d) return vid ? '<figure class="diag" style="--lv:'+lvColor(t.level)+'">'+vid+'</figure>' : "";
   var g = "", y0 = 160, cap = "";
   var ground = '<path d="M0 '+y0+' L340 '+(y0+14)+'" class="dg-snow"/>';
   if (d.s === "flat") {
@@ -1727,12 +1730,11 @@ function trickDiagram(t){
       '<path d="M110 '+(y0-28)+' Q170 '+(y0-110)+' 260 '+(y0+18)+'" class="dg-path"/>'+
       dgRider(100,y0-22,-24,"low",1)+dgRider(172,y0-74,d.off?-35:4,d.grab?"tuck":"tuck",0,d.grab?GRABS[d.grab]:null)+dgRider(262,y0+22,15,"low",1);
     if (d.s === "line") g += '<path d="M8 '+(y0-46)+' L46 '+(y0-34)+'" class="dg-rail"/>';
-    cap = d.grab ? GRABS[d.grab].hand+" · "+GRABS[d.grab].zone : d.sw ? d.note : d.spin ? "Lance au bout du kick · repère l'atterrissage" : d.s==="line" ? "Rail → kicker → réception : une seule run" : "Planche à plat sur le kick · ollie à la lèvre";
+    cap = d.grab ? GRABS[d.grab].hand+" · "+GRABS[d.grab].zone : d.note ? d.note : d.spin ? "Lance au bout du kick · repère l'atterrissage" : d.s==="line" ? "Rail → kicker → réception : une seule run" : "Planche à plat sur le kick · ollie à la lèvre";
   }
   if (d.spin) g += dgSpin(d.spin, d.dir, d.cab, d.off);
   else if (d.grab) g += dgGrab(d.grab);
   else if (d.slide) g += dgSlide(d.slide);
-  var vid = VID3D[t.id] ? '<div class="anim3d"><video src="anim/'+t.id+'.mp4" poster="anim/'+t.id+'.jpg" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video><span class="anim3d-tag">3D</span></div>' : '';
   return '<figure class="diag" style="--lv:'+lvColor(t.level)+'">'+vid+'<svg viewBox="0 0 340 190" role="img" aria-label="Schéma : '+esc(t.name)+'">'+g+'</svg>'+
     (cap ? '<figcaption>'+esc(cap)+'</figcaption>' : '')+'</figure>';
 }
