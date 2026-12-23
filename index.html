@@ -143,7 +143,7 @@ p{margin:0}
 .hero{margin-top:26px;position:relative}
 .hero .lvline{display:flex;align-items:center;gap:10px;color:var(--frost);font-size:15px}
 .hero .lvname{
-  font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(84px,27vw,116px);line-height:.8;margin:12px 0 0 -3px;
+  font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:calc((min(100vw,430px) - 44px) / 4.5);line-height:.8;margin:12px 0 0 -3px;
   color:var(--snow);text-shadow:0 0 38px color-mix(in srgb,var(--lv) 45%,transparent);letter-spacing:-.01em;
 }
 .xprow{display:flex;align-items:flex-end;justify-content:space-between;margin:20px 0 10px}
@@ -227,7 +227,10 @@ p{margin:0}
 .levelstrip i{display:block;height:100%;background:var(--c)}
 
 /* ---------- parcours ---------- */
-#path{scroll-margin-top:calc(var(--sat) + 14px)}
+.subtabs{position:fixed;top:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:calc(var(--sat) + 10px) 20px 10px;background:#060914}
+.subspace{height:58px}
+.subtabs button{min-height:42px;border-radius:12px;background:var(--ridge);color:var(--frost);font-weight:600;font-size:15px}
+.subtabs button[aria-pressed="true"]{background:var(--snow);color:#060914}
 .pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .lvsec{margin-top:30px}
 .lvsign{
@@ -1159,7 +1162,7 @@ function backupDlg(mode){
 }
 
 /* ---------------- état d'interface ---------------- */
-var UI = { tab:"home", cat:"all", where:"all", popId:null };
+var UI = { tab:"home", sub:"today", cat:"all", where:"all", popId:null };
 function lockBody(){
   var any = $("#sheet").classList.contains("open") || $("#player").classList.contains("open") || $("#onb").classList.contains("show");
   document.body.classList.toggle("locked", any);
@@ -1218,7 +1221,13 @@ function renderHome(){
       '<span class="desc" style="display:block">'+esc(t.desc)+'</span>'+
       '<span class="foot"><span class="xp-pill">+'+t.xp+' XP</span><span class="go">'+(ts(t.id).status? "Continuer":"Voir la fiche")+I.arrow+'</span></span>'+
     '</button>') : '<div class="empty">Tous les tricks sont maîtrisés. Il reste à les enchaîner en run.</div>';
-  $("#view").innerHTML =
+  // Parcours déjà affiché : on ne redessine que lui, pour garder la position de défilement
+  if (UI.sub === "path" && $("#path")) return renderPath();
+  var subs = '<div class="subtabs" role="group" aria-label="Accueil">'+[["today","Aujourd\'hui"],["path","Parcours"]].map(function(x){
+    return '<button data-sub="'+x[0]+'" aria-pressed="'+(UI.sub===x[0])+'">'+x[1]+'</button>';
+  }).join("")+'</div><div class="subspace"></div>';
+  if (UI.sub === "path") { $("#view").innerHTML = subs+'<section id="path"></section>'; renderPath(); return; }
+  $("#view").innerHTML = subs+
     '<div class="top"><p class="greet">'+greeting()+', <b>rider '+(S.stance==="goofy"?"goofy":"regular")+'</b></p>'+
     '<span class="streak '+(st?'':'cold')+'" aria-label="Série de '+st+' jour'+(st>1?'s':'')+'">'+I.flame+st+' j</span></div>'+
     '<section class="hero">'+
@@ -1228,15 +1237,13 @@ function renderHome(){
       '<span class="muted small">'+(nx ? (nx-xp)+' XP avant '+esc(LV[l+1].name) : 'Niveau max')+'</span></div>'+
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
     '</section>'+
-    '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-jump="path">Voir le parcours</button></div>'+nextHtml+'</section>'+
+    '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
     '<section class="section"><div class="rowhead"><h2 class="h2">Séance du jour</h2><button class="link" data-tab="workouts">Toutes</button></div>'+wcard(w)+'</section>'+
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
       '<div class="stat"><b>'+S.sessions.length+'</b><span>Séances terminées</span></div>'+
-    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>'+
-    '<section class="section" id="path"></section>';
-  renderPath();
+    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>';
 }
 
 /* ---------------- PARCOURS ---------------- */
@@ -1249,6 +1256,7 @@ function nodeState(t){
 }
 function renderPath(){
   var box = $("#path"); if (!box) return;
+  setAccent(playerLevel(totalXp()));
   var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25), ROW = 116;
   var chips = '<button class="chip" data-cat="all" aria-pressed="'+(UI.cat==="all")+'">Tout</button>' +
     Object.keys(CATS).map(function(k){ return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(UI.cat===k)+'">'+catIcon(k)+esc(CATS[k].label)+'</button>'; }).join("");
@@ -2124,7 +2132,7 @@ document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
   var a;
   if ((a = el.getAttribute("data-tab"))) return goTab(a);
-  if ((a = el.getAttribute("data-jump"))) return $("#"+a).scrollIntoView({ block:"start", behavior: RM ? "auto" : "smooth" });
+  if ((a = el.getAttribute("data-sub"))) { UI.sub = a; $("#view").innerHTML = ""; window.scrollTo(0,0); return render(); }
   if ((a = el.getAttribute("data-trick"))) return openTrick(a, false);
   if ((a = el.getAttribute("data-workout"))) return openWorkout(a);
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
