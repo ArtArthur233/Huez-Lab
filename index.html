@@ -2134,8 +2134,8 @@ function condUrl(){
   var c = COND_SPOTS;
   return "https://api.open-meteo.com/v1/forecast?latitude="+c.map(function(x){ return x.lat; }).join(",")+
     "&longitude="+c.map(function(x){ return x.lon; }).join(",")+"&elevation="+c.map(function(x){ return x.alt; }).join(",")+
-    "&current=temperature_2m,apparent_temperature,snow_depth,weather_code,wind_speed_10m,wind_gusts_10m"+
-    "&hourly=snowfall,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max"+
+    "&current=temperature_2m,apparent_temperature,snow_depth,weather_code"+
+    "&hourly=snowfall,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max"+
     "&timezone=Europe%2FParis&past_days=7&forecast_days=9";
 }
 function condLoad(force){
@@ -2182,7 +2182,9 @@ function condSpotHtml(spot, d, si){
   // neige tombée sur les dernières 24 h (horaire, en cm)
   var fresh = 0, nowT = c.time ? new Date(c.time).getTime() : Date.now();
   (hr.time || []).forEach(function(t, k){ var tt = new Date(t).getTime(); if (tt <= nowT && tt > nowT - 864e5) fresh += (+hr.snowfall[k] || 0); });
-  var iso = null; (hr.time || []).forEach(function(t, k){ if (iso == null && new Date(t).getTime() >= nowT) iso = hr.freezing_level_height[k]; });
+  // visibilité à l'heure la plus proche, en mètres
+  var vis = null, gap = 36e5; (hr.time || []).forEach(function(t, k){ var g = Math.abs(new Date(t).getTime() - nowT), v = (hr.visibility || [])[k]; if (g < gap && v != null) { gap = g; vis = +v; } });
+  var visT = vis == null ? "" : vis < 1000 ? Math.round(vis/50)*50+" m" : (vis < 10000 ? nf1(vis/1000) : Math.round(vis/1000))+" km";
   var days = (dl.time || []).map(function(t, k){ return { t:t, k:k }; });
   var dn = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
   // les 7 jours passés : neige tombée chaque jour, pour savoir si elle est fraîche
@@ -2202,7 +2204,7 @@ function condSpotHtml(spot, d, si){
   return '<section class="cond">'+
     '<div class="cd-head"><div style="min-width:0"><h2 class="h2">'+esc(spot.n)+'</h2><p class="muted small">'+esc(spot.d)+'</p></div><span class="phalt">'+spot.alt+' m</span></div>'+
     '<div class="cd-now"><div class="cd-snow"><b>'+(snow == null ? "–" : snow)+'<small>cm</small></b><span>de neige au sol</span>'+(fresh >= 0.5 ? '<em>+'+Math.round(fresh)+' cm en 24 h</em>' : '')+'</div>'+
-      '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'° · vent '+rnd(c.wind_speed_10m)+' km/h, rafales '+rnd(c.wind_gusts_10m)+'</span>'+(iso != null ? '<span class="muted tiny">Isotherme 0 °C : '+(Math.round(iso/50)*50)+' m</span>' : '')+'</div></div>'+
+      '<div class="cd-wx"><span class="cd-ic">'+WX[w.i]+'</span><b>'+rnd(c.temperature_2m)+'°</b><span>'+esc(w.t)+'</span><span class="muted tiny">Ressenti '+rnd(c.apparent_temperature)+'°</span>'+(visT ? '<span class="muted tiny">Visibilité : '+visT+'</span>' : '')+'</div></div>'+
     pastHtml+
     '<div class="cd-ph" style="margin-top:12px"><b>Jour par jour</b><span>Touche un jour pour le détail</span></div>'+
     '<div class="cd-days" tabindex="0" role="group" aria-label="Météo jour par jour, défile sur le côté">'+days.map(function(o){
