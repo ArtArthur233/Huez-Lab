@@ -13,7 +13,7 @@ const flex = (e, s, n, t) => { const a = Math.abs(s), o = Math.max(0, a - e.free
 function ik(a, b, l1, l2, pole) { const d = b.clone().sub(a); let L = d.length(); const m = (l1 + l2) * 0.998; const gap = Math.max(0, L - m); if (gap) { b.copy(a).addScaledVector(d, m / L); L = m; } const u = d.normalize(), h = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(), c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L); return { j: a.clone().addScaledVector(u, l1 * c).addScaledVector(h, l1 * Math.sqrt(Math.max(0, 1 - c * c))), gap }; }
 
 /* pose : yaw/tilt/pitch/roll du matériel, chest = cap du buste, gaze = cap du regard, hipH = hauteur du bassin au-dessus des chevilles… */
-const DEF = { yaw: 0, tilt: 0, pitch: 0, roll: 0, bendN: 0, bendT: 0, hipH: 0.68, hipF: 0, hipA: 0, lean: 24, side: 0, chest: 0, gaze: 0, look: -8, wide: 0.15, L: null, R: null, handL: [0.3, -0.3, 0.3], handR: [0.3, -0.3, 0.3], grab: 0, grabHand: "R", grabPos: [-0.13, 0.01, 0.06], poleUp: 0, pivot: 0, z: 0 };
+const DEF = { yaw: 0, tilt: 0, pitch: 0, roll: 0, bendN: 0, bendT: 0, hipH: 0.68, hipF: 0, hipA: 0, hipS: 0, lean: 24, side: 0, chest: 0, gaze: 0, look: -8, wide: 0.15, L: null, R: null, handL: [0.3, -0.3, 0.3], handR: [0.3, -0.3, 0.3], grab: 0, grabHand: "R", grabPos: [-0.13, 0.01, 0.06], poleUp: 0, pivot: 0, z: 0 };
 export function solve(kind, pose, fixed) {
   const p = Object.assign({}, DEF, pose), snow = kind === "snow", s = { p, L: {}, R: {} };
   const eq = mul(rz(p.tilt), ry(p.yaw)), up = Y.clone().applyQuaternion(rz(p.tilt * 0.8)); s.board = mul(eq, rz(p.pitch), rx(p.roll));
@@ -22,7 +22,7 @@ export function solve(kind, pose, fixed) {
     else { S.eqq = mul(eq, ry(f.yaw || 0), rz(p.pitch + (f.pitch || 0)), rx(p.roll + (f.roll || 0))); S.eqp = V(f.x || 0, f.y || 0, sg * (p.wide + (f.z || 0))).applyQuaternion(eq); S.fq = S.eqq; S.foot = V(0, 0.035, 0).applyQuaternion(S.eqq).add(S.eqp); }
     S.ankle = V(-0.045, D.ankle, 0).applyQuaternion(S.fq).add(S.foot); }
   const mid = s.L.ankle.clone().add(s.R.ankle).multiplyScalar(0.5), body = snow ? p.yaw - 90 : p.yaw, dc = p.chest - body, pel = body + dc * (snow ? 0.42 : 0.35), fw = V(1, 0, 0).applyQuaternion(ry(body)), al = V(1, 0, 0).applyQuaternion(ry(p.yaw));
-  s.pelvis = mid.clone().addScaledVector(up, p.hipH).addScaledVector(fw, p.hipF).addScaledVector(al, p.hipA);
+  s.pelvis = mid.clone().addScaledVector(up, p.hipH).addScaledVector(fw, p.hipF).addScaledVector(al, p.hipA).addScaledVector(V(0, 0, 1).applyQuaternion(ry(body)), p.hipS);
   const tq = rz(p.tilt * 0.45), q1 = mul(tq, ry(pel), rz(-p.lean * 0.45), rx(p.side * 0.5)), q2 = mul(tq, ry(pel + (p.chest - pel) * 0.6), rz(-p.lean * 0.85), rx(p.side)), q3 = mul(tq, ry(p.chest), rz(-p.lean * 1.05), rx(p.side));
   s.qp = q1; s.qc = q3; s.spine = s.pelvis.clone().add(V(0, D.s1, 0).applyQuaternion(q2)); s.chest = s.spine.clone().add(V(0, D.s2, 0).applyQuaternion(q3));
   let g = p.gaze - p.chest; g = clamp(((g + 540) % 360) - 180, -76, 76); s.qh = mul(tq, ry(p.chest + g), rz(p.look)); s.neck = s.chest.clone().add(V(0.015, 0.075, 0).applyQuaternion(q3)); s.head = s.neck.clone().add(V(0.02, 0.05, 0).applyQuaternion(q3)).add(V(0.015, 0.115, 0).applyQuaternion(s.qh));

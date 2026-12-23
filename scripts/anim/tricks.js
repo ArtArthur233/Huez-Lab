@@ -1,8 +1,9 @@
 // Les tricks : t = 0 au décollage, T = durée en l'air (s). Chaque courbe passe par les valeurs relevées sur la vidéo de référence.
 import { K, K3 } from "./keys.js";
 import { SNOW } from "./snow.js";
+import { SKI } from "./ski.js";
 export { K };
-export const TRICKS = { ...SNOW,
+export const TRICKS = { ...SNOW, ...SKI,
   // Référence : Snowboard Addiction, « How To Frontside 180 On Park Jumps », ralenti de profil de 1:11 à 1:18.
   fs180kicker: { kind: "snow", scene: "kicker", v: 6.5, air: [[0, 1.2]], ghosts: [0.0, 0.27, 0.54, 0.84, 1.2], cues: [
     { t: -0.8, txt: "Arme les épaules", m: ["obliques", "épaules"], a: [["buste", -60, -165]] }, { t: -0.36, txt: "Lance les épaules", m: ["obliques", "épaules"], a: [["buste", -120, 0]] },
