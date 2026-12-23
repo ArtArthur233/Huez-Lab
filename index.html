@@ -1234,11 +1234,11 @@ function toast(html){
   var t = $("#toast"); t.innerHTML = html; t.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 2400);
 }
-function ask(title, text, ok, cb, danger){
+function ask(title, text, ok, cb, danger, no){
   var d = $("#dlg");
   d.innerHTML = '<div class="box"><h4>'+esc(title)+'</h4><p>'+esc(text)+'</p><div class="acts">'+
     '<button class="btn block '+(danger?'danger':'')+'" data-dlg="ok">'+esc(ok)+'</button>'+
-    '<button class="btn ghost block" data-dlg="cancel">Annuler</button></div></div>';
+    '<button class="btn ghost block" data-dlg="cancel">'+(no || "Annuler")+'</button></div></div>';
   d.classList.add("show");
   d.onclick = function(e){
     var b = e.target.closest("[data-dlg]");
@@ -1915,14 +1915,13 @@ function phLoad(i){
     phFit(i);
   });
 }
-/* Téléphone tourné : TURN vaut 90 ou -90 quand l'app est retournée pour rester en portrait, sinon 0.
-   Les webcams en plein écran gardent le paysage. Ordinateurs et tablettes ne sont pas concernés. */
+/* Téléphone tourné : TURN vaut 90 ou -90 quand l'app est retournée pour rester en portrait, sinon 0. Ordinateurs et tablettes ne sont pas concernés. */
 var TURN = 0;
 function turnSync(){
   var a = typeof window.orientation === "number" ? window.orientation : (screen.orientation || {}).angle || 0;
   if (a === 270) a = -90;
   var phone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 500;
-  var t = phone && (a === 90 || a === -90) && !document.body.classList.contains("phfs") ? a : 0, h = document.documentElement;
+  var t = phone && (a === 90 || a === -90) ? a : 0, h = document.documentElement;
   if (t === TURN) return;
   TURN = t; h.classList.toggle("turn-l", t === 90); h.classList.toggle("turn-r", t === -90);
   rePage();
@@ -1991,7 +1990,7 @@ function phToggleFs(i){
   var on = !w.classList.contains("fs");
   document.querySelectorAll(".phwrap.fs").forEach(function(x){ x.classList.remove("fs"); });
   if (on) { w.classList.add("fs"); PH_FS = i; document.body.classList.add("locked"); } else { PH_FS = -1; lockBody(); }
-  document.body.classList.toggle("phfs", on); turnSync();
+  document.body.classList.toggle("phfs", on);
   setTimeout(function(){ phApply(i); }, 30);
 }
 function photosHtml(){
@@ -2320,6 +2319,61 @@ function dayScrub(k){
   o.addEventListener("pointerleave", function(e){ if (e.pointerType === "mouse") dayScrub(null); });
 })();
 
+/* ---------------- MISE À JOUR ----------------
+   Ouverte depuis l'écran d'accueil, l'app reprend là où elle était sans recharger la page, et iOS garde l'ancienne en cache.
+   On compare la date de la page affichée à celle du site ; recharger ne touche jamais à localStorage. */
+var UP = { mine:Date.parse(document.lastModified) || 0, last:0, busy:false, fresh:0, later:0, page:-1 };
+function upWhen(ms){ var d = new Date(ms); return d.toLocaleDateString("fr-FR", { day:"numeric", month:"long" })+" à "+d.getHours()+"h"+phPad(d.getMinutes()); }
+function upText(){ return UP.fresh ? "Nouvelle version disponible" : UP.mine ? "Version du "+upWhen(UP.mine) : "Version inconnue"; }
+function upStore(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){} return null; }
+function upCheck(){
+  return fetch(location.pathname+"?t="+Date.now(), { method:"HEAD", cache:"no-store" }).then(function(r){
+    var t = r.ok ? Date.parse(r.headers.get("last-modified")) : 0; if (!t) throw new Error("date absente");
+    UP.fresh = UP.mine && t - UP.mine > 1500 ? t : 0;
+    var x = $("#uptxt"); if (x) x.textContent = upText();
+    return UP.fresh;
+  });
+}
+function upReload(){
+  var t = String(UP.fresh), again = upStore("hz.up") === t;
+  upStore("hz.up", t); upStore("hz.page", String(UP.page >= 0 ? UP.page : Math.max(0, pageAt))); upStore("hz.done", "1");
+  if (again) { location.replace(location.pathname+"?v="+t); return; } // déjà rechargée pour cette version : on contourne le cache
+  fetch(location.pathname, { cache:"reload" }).then(function(r){ return r.text(); }).then(function(){ location.reload(); }, function(){ UP.busy = false; upStore("hz.up", null); toast("Connexion impossible, réessaie"); });
+}
+// la fenêtre ne coupe ni une séance, ni une fiche ouverte, ni une saisie
+function upIdle(){
+  var a = document.activeElement;
+  return S.onboarded && !PL && !document.body.classList.contains("locked") && !document.body.classList.contains("phfs") && !$("#dlg").classList.contains("show") && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+function upAsk(){
+  if (!UP.fresh || UP.later === UP.fresh || UP.busy || document.hidden || !upIdle()) return;
+  UP.later = UP.fresh; // une seule fois par version ; le bouton de Profil reste là
+  ask("Nouvelle version", "Une mise à jour de Huez Lab est disponible.", "Mettre à jour", function(){ UP.busy = true; toast("Mise à jour…"); upReload(); }, false, "Plus tard");
+}
+function upAuto(){
+  if (document.hidden || UP.busy || Date.now() - UP.last < 30000) return; UP.last = Date.now();
+  upCheck().then(upAsk).catch(function(){});
+}
+function upNow(){
+  if (UP.busy) return; UP.busy = true; toast("Recherche…");
+  upCheck().then(function(f){ if (f) { toast("Mise à jour…"); upReload(); } else { UP.busy = false; toast(I.check+"Tu as la dernière version"); } })
+    .catch(function(){ UP.busy = false; toast("Connexion impossible, réessaie"); });
+}
+function upStart(){
+  var pg = upStore("hz.page"), done = upStore("hz.done"); upStore("hz.page", null); upStore("hz.done", null);
+  if (pg !== null && PAGES[+pg] && +pg !== pageAt) goPage(+pg);
+  // après le bouton : on vérifie que la nouvelle page est bien arrivée, sinon on contourne le cache une seule fois
+  if (done) upCheck().then(function(f){
+    if (!f) toast(I.check+"Huez Lab est à jour");
+    else if (location.search.indexOf("v="+f) < 0) { UP.page = pg === null ? -1 : +pg; UP.busy = true; upReload(); }
+    else toast("Pas encore disponible, réessaie dans quelques minutes");
+  }).catch(function(){});
+  if (!done) setTimeout(upAuto, 1200);
+  setInterval(function(){ if (UP.fresh) upAsk(); else if (Date.now() - UP.last > 6e5) upAuto(); }, 20000);
+  document.addEventListener("visibilitychange", upAuto);
+  window.addEventListener("pageshow", function(e){ if (e.persisted) upAuto(); });
+}
+
 /* ---------------- PROFIL ---------------- */
 function badges(){
   var st = TR.map(function(t){ return ts(t.id).status; });
@@ -2347,6 +2401,7 @@ function renderProfile(){
     '<section class="section"><h2 class="h2">Type de profil</h2><div class="seg" role="group" aria-label="Type de profil">'+
       [["regular","Snow regular"],["goofy","Snow goofy"],["ski","Ski"]].map(function(o){ return '<button data-stance="'+o[0]+'" aria-pressed="'+(S.stance===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div>'+
       '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+
+    '<section class="section"><h2 class="h2">Mise à jour</h2><p class="muted small" id="uptxt" style="margin:8px 0 12px">'+upText()+'</p><button class="btn ghost block" style="display:flex" data-update>Mettre à jour</button></section>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Badges</h2><span class="muted small">'+got+' / '+bs.length+'</span></div><div class="badges">'+
       bs.map(function(b){ return '<div class="bdg'+(b.ok?'':' off')+'" style="--c:'+b.c+'"><div class="ic">'+(b.ok?b.i:I.lock)+'</div>'+esc(b.n)+'</div>'; }).join("")+'</div></section>'+
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
@@ -2454,6 +2509,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
   if ((a = el.getAttribute("data-where"))) { UI.where = a; return renderWorkouts(); }
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
+  if (el.hasAttribute("data-update")) return upNow();
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
   if ((a = el.getAttribute("data-day"))) { a = a.split("|"); return openDay(+a[0], a[1]); }
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
@@ -2513,6 +2569,8 @@ document.addEventListener("keydown", function(e){
   if ($("#sheet").classList.contains("open")) closeSheet();
 });
 window.addEventListener("resize", turnSync);
+// vrai verrouillage portrait là où le navigateur l'accepte (Android, app installée) ; iOS le refuse
+try { if (Math.min(screen.width, screen.height) < 500 && screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(function(){}); } catch(e){}
 window.addEventListener("orientationchange", turnSync);
 var rzT; window.addEventListener("resize", rePage);
 function rePage(){ clearTimeout(rzT); rzT = setTimeout(function(){ var pg = $(".pager"); if (!pg || pg.clientWidth === pageW) return; pageW = pg.clientWidth; renderPath(); if (pageAt >= 0) pg.scrollLeft = pageAt*pageW; syncPages(); }, 150); }
@@ -2522,6 +2580,7 @@ window.__pl = { TR:TR, trickDiagram:trickDiagram };
 if (navigator.standalone === true) document.documentElement.classList.add("homeapp");
 turnSync();
 render();
+upStart();
 function showOnb(){ if (S.onboarded || $("#onb").classList.contains("show")) return; $("#onb").classList.add("show"); renderOnb(); lockBody(); }
 // Si rien en local, on attend un peu la copie du compte avant d'afficher l'intro.
 var onbT = S.onboarded ? 0 : setTimeout(showOnb, 9000);

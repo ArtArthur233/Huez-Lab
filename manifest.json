@@ -3,6 +3,7 @@
  "short_name": "Huez Lab",
  "start_url": ".",
  "display": "standalone",
+ "orientation": "portrait",
  "background_color": "#060914",
  "theme_color": "#060914",
  "icons": [
