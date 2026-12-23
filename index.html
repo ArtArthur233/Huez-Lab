@@ -371,6 +371,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .pl-cue{margin:0 0 14px}
 .hx-t{display:flex;align-items:center;gap:10px}
 .hx-t svg{flex:none;color:var(--lv)}
+.h1.hx-t svg{width:33px;height:38px}
 .hxlist{display:grid;gap:8px;margin-top:12px}
 .hxrow{display:flex;align-items:center;gap:14px;width:100%;min-width:0;padding:10px;text-align:left;border-radius:18px;background:var(--slope);border:1px solid var(--line)}
 .hxrow:active{background:var(--ridge)}
@@ -1781,7 +1782,7 @@ function renderHome(){
       '<span class="desc" style="display:block">'+esc(t.desc)+'</span>'+
       '<span class="foot"><span class="xp-pill">+'+t.xp+' XP</span><span class="go">'+(ts(t.id).status? "Continuer":"Voir la fiche")+I.arrow+'</span></span>'+
     '</button>') : '<div class="empty">Tous les tricks sont maîtrisés. Il reste à les enchaîner en run.</div>';
-  $("#today").innerHTML = '<h1 class="h1">Journée neige</h1>'+
+  $("#today").innerHTML = '<h1 class="h1 hx-t">Journée neige'+gearIcon()+'</h1>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
     '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+(isSki() ? HOME_SKI : HOME_SNOW).slope.map(function(w){ return wcard(w); }).join("")+'</div></section>'+
@@ -1805,7 +1806,7 @@ function buildPages(){
   $("#view").innerHTML = '<div class="pager">'+PAGES.map(function(p){
       return '<div class="pane'+(p.sub ? ' sub' : '')+'" id="'+p.id+'">'+(p.sub === "path" ? '<section id="path"></section>' : '')+'</div>'; }).join("")+'</div>'+
     '<div class="subtabs"><div class="subseg" role="group" aria-label="Progression"><i class="ind" aria-hidden="true"></i>'+
-    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button><button data-sub="maison" aria-label="Maison"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.6L14 4.4l10.5 9.2"/><path d="M6.6 11v12.6h14.8V11"/><path d="M11.4 23.6v-7h5.2v7"/><path d="M19.4 9V4.8"/></svg></button></div></div>'+
+    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5v19M5.8 9.25l16.4 9.5M5.8 18.75l16.4-9.5"/><path d="M11.6 6.2l2.4 2 2.4-2M11.6 21.8l2.4-2 2.4 2"/></svg></button><button data-sub="path">Parcours</button><button data-sub="maison" aria-label="Maison"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.6L14 4.4l10.5 9.2"/><path d="M6.6 11v12.6h14.8V11"/><path d="M11.4 23.6v-7h5.2v7"/><path d="M19.4 9V4.8"/></svg></button></div></div>'+
     '<div class="pane extra" id="extra" hidden></div>';
   var pg = $(".pager"); pageW = pg.clientWidth;
   pg.addEventListener("scroll", function(){
@@ -1873,7 +1874,7 @@ function renderPath(){
   var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25), ROW = 116;
   var chips = '<button class="chip" data-cat="all" aria-pressed="'+(UI.cat==="all")+'">Tout</button>' +
     Object.keys(CATS).map(function(k){ return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(UI.cat===k)+'">'+catIcon(k)+esc(CATS[k].label)+'</button>'; }).join("");
-  var html = '<div class="pathhead"><h2 class="h2">Parcours</h2><span class="muted small">'+
+  var html = '<div class="pathhead"><h2 class="h2 hx-t">Parcours'+gearIcon()+'</h2><span class="muted small">'+
     TR.filter(function(x){ return mastered(x.id); }).length+' / '+TR.length+' maîtrisés</span></div><div class="chips" role="group" aria-label="Filtrer par catégorie">'+chips+'</div>';
   var gi = 0, any = false;
   LV.forEach(function(L){
@@ -2175,11 +2176,15 @@ function hxFig(x, small){
   if (F.ar && !(small && F.arAll)) g += '<g transform="translate('+(small || F.arAll ? 0 : F.w*last)+' 0)">'+F.ar.map(hxArrow).join("")+'</g>';
   return '<svg class="hx" viewBox="0 '+top.toFixed(0)+' '+W+' '+(110-top).toFixed(0)+'" aria-hidden="true"><path d="M2 '+(F.mat ? 103 : 102.5)+'H'+(W-2)+'" class="'+(F.mat ? "hx-mat" : "hx-s")+'"/>'+g+'</svg>';
 }
+// ski ou snowboard selon le profil, à droite des titres de Progression
+function gearIcon(){
+  return '<svg viewBox="0 0 24 28" width="26" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(isSki() ? "Ski" : "Snowboard")+'">'+
+      (isSki() ? '<g transform="rotate(18 12 14)"><path d="M10 25V6.2C10 4 9.3 2.8 7.6 2.2M15.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M8.4 15.5h3.2M14 15.5h3.2"/></g>'
+        : '<g transform="rotate(18 12 14)"><rect x="8" y="2" width="8" height="24" rx="4"/><path d="M9.6 9.8h4.8M9.6 18.2h4.8"/></g>')+'</svg>';
+}
 function renderMaison(){
   var H = isSki() ? HOME_SKI : HOME_SNOW, st = streak();
-  $("#p-maison").innerHTML = '<div class="rowhead"><h2 class="h2 hx-t">Séances<svg viewBox="0 0 24 28" width="26" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(isSki() ? "Ski" : "Snowboard")+'">'+
-      (isSki() ? '<g transform="rotate(18 12 14)"><path d="M10 25V6.2C10 4 9.3 2.8 7.6 2.2M15.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M8.4 15.5h3.2M14 15.5h3.2"/></g>'
-        : '<g transform="rotate(18 12 14)"><rect x="8" y="2" width="8" height="24" rx="4"/><path d="M9.6 9.8h4.8M9.6 18.2h4.8"/></g>')+'</svg></h2><span class="streak'+(st ? '' : ' cold')+'" role="img" aria-label="Série de '+st+' jour'+(st > 1 ? 's' : '')+'">'+I.flame+st+' j</span></div><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
+  $("#p-maison").innerHTML = '<div class="rowhead"><h2 class="h2 hx-t">Séances'+gearIcon()+'</h2><span class="streak'+(st ? '' : ' cold')+'" role="img" aria-label="Série de '+st+' jour'+(st > 1 ? 's' : '')+'">'+I.flame+st+' j</span></div><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
     '<div class="wlist">'+H.wo.map(function(w){ return wcard(w); }).join("")+'</div>'+
     H.cats.map(function(c){
       return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+H.ex.filter(function(x){ return x.cat === c[0]; }).map(function(x){
