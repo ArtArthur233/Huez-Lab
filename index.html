@@ -2242,6 +2242,26 @@ function render(){
   else if (UI.tab === "cond") renderCond();
   else renderProfile();
 }
+function goSub(t){ UI.sub = t; $("#view").innerHTML = ""; window.scrollTo(0,0); render(); }
+// Onglet Progression : on passe d'un sous-onglet à l'autre en glissant le doigt n'importe où
+var swipe = null;
+document.addEventListener("touchstart", function(e){
+  swipe = null;
+  if (UI.tab !== "home" || e.touches.length !== 1 || document.body.classList.contains("locked") || $("#dlg").classList.contains("show")) return;
+  var row = e.target.closest && e.target.closest(".chips");
+  if (row && row.scrollWidth > row.clientWidth) return; // la ligne de filtres défile déjà sur le côté
+  swipe = { x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now() };
+}, { passive:true });
+document.addEventListener("touchmove", function(e){ if (e.touches.length !== 1) swipe = null; }, { passive:true });
+document.addEventListener("touchcancel", function(){ swipe = null; });
+document.addEventListener("touchend", function(e){
+  if (!swipe) return;
+  var dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y, quick = Date.now() - swipe.t < 800;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy)*1.5) return;
+  var next = dx < 0 ? "path" : "today"; // vers la gauche : Parcours, vers la droite : Aujourd'hui
+  if (next !== UI.sub) goSub(next);
+});
 function goTab(t){ UI.tab = t; if (t === "cond") condLoad(true); render(); window.scrollTo(0,0); }
 // on revient dans l'app sur l'onglet Conditions : on actualise aussi
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") condLoad(true); });
@@ -2250,7 +2270,7 @@ document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
   var a;
   if ((a = el.getAttribute("data-tab"))) return goTab(a);
-  if ((a = el.getAttribute("data-sub"))) { UI.sub = a; $("#view").innerHTML = ""; window.scrollTo(0,0); return render(); }
+  if ((a = el.getAttribute("data-sub"))) return goSub(a);
   if ((a = el.getAttribute("data-trick"))) return openTrick(a, false);
   if ((a = el.getAttribute("data-workout"))) return openWorkout(a);
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
