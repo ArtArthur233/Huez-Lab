@@ -550,7 +550,6 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .cd-ic svg{width:100%;height:100%}
 .bra{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:18px;background:var(--slope)}
 .bra-n{flex:none;min-width:46px;height:46px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:30px;line-height:1;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(238,242,255,.35)}
-.bra-n.two{font-size:22px}
 .bra-n.off{background:var(--ridge-2);color:var(--frost)}
 .bra b{font-size:15px}
 .bra p{color:var(--frost);font-size:12.5px;line-height:1.35;margin-top:2px}
@@ -2075,25 +2074,20 @@ function braLoad(){
     .then(function(j){ BRA.d = j; }).catch(function(){ /* on garde le dernier bulletin lu : il s'efface seul à sa fin de validité */ })
     .then(function(){ clearTimeout(to); BRA.busy = false; BRA.done = true; if (pageDone["p-cond"]) renderCond(); });
 }
-// niveau du bulletin à cette altitude ; null si le bulletin manque ou n'est plus valable
+// niveau le plus élevé prévu par le bulletin à cette altitude (évolution dans la journée comprise) ; null si le bulletin manque ou n'est plus valable
 function braAt(alt){
   var b = BRA.d, now = Date.now(); if (!b || !(b.until > now) || !(b.issued <= now + 36e5)) return null;
   var ok = function(x){ return x >= 1 && x <= 5; }, split = ok(b.r2), byAlt = split && b.alt > 0 && /^[<>]/.test(b.loc1 || "");
-  if (split && !byAlt) { var m = Math.max(b.r1||0, b.r2, b.e1||0, b.e2||0, b.max||0); return { from:m, to:m, note:"Selon le versant : "+Math.min(b.r1||m, b.r2)+" à "+m }; }
+  if (split && !byAlt) { var m = Math.max(b.r1||0, b.r2, b.e1||0, b.e2||0, b.max||0); return m; }
   var up = byAlt && alt >= b.alt, r = up ? b.r2 : b.r1, e = up ? b.e2 : b.e1;
   if (!ok(r)) r = b.max; if (!ok(r)) return null;
-  return { from:r, to:ok(e) ? e : r, note:byAlt ? (up ? "Au-dessus de " : "En dessous de ")+b.alt+" m" : "Toutes altitudes" };
+  return ok(e) ? Math.max(r, e) : r;
 }
-function braWhen(ms, hour){
-  var d = new Date(ms), z = "Europe/Paris";
-  return d.toLocaleDateString("fr-FR", { timeZone:z, weekday:"short", day:"numeric" })+(hour ? " à "+(+d.toLocaleTimeString("fr-FR", { timeZone:z, hour:"2-digit", minute:"2-digit" }).slice(0,2))+"h" : "");
-}
+function braWhen(ms){ return new Date(ms).toLocaleDateString("fr-FR", { timeZone:"Europe/Paris", weekday:"long", day:"numeric", month:"long" }); }
 function braHtml(alt){
-  var a = braAt(alt), link = '<a href="'+BRA_PAGE+'" target="_blank" rel="noopener">Météo-France</a>';
-  if (!a) return '<div class="bra"><span class="bra-n off">?</span><div><b>Risque d\'avalanche</b><p>'+(BRA.done ? "Pas de bulletin valable ici. Vérifie sur "+link+"." : "Chargement du bulletin…")+'</p></div></div>';
-  var hi = Math.max(a.from, a.to), L = BRA_L[hi];
-  return '<div class="bra"><span class="bra-n'+(a.to !== a.from ? ' two' : '')+'" style="background:'+L.c+';color:'+L.t+'">'+(a.to !== a.from ? a.from+"→"+a.to : a.from)+'</span><div><b>Risque d\'avalanche '+L.n.toLowerCase()+'</b>'+
-    '<p>'+a.note+' · hors-piste</p><p>'+link+' du '+esc(braWhen(BRA.d.issued))+', jusqu\'au '+esc(braWhen(BRA.d.until, true))+'</p></div></div>';
+  var n = braAt(alt), L = BRA_L[n], link = function(t){ return '<a href="'+BRA_PAGE+'" target="_blank" rel="noopener">'+t+'</a>'; };
+  if (!n) return '<div class="bra"><span class="bra-n off">?</span><div><b>Risque d\'avalanche</b><p>'+(BRA.done ? "Pas de bulletin valable ici. Vérifie sur "+link("Météo-France")+"." : "Chargement du bulletin…")+'</p></div></div>';
+  return '<div class="bra"><span class="bra-n" style="background:'+L.c+';color:'+L.t+'">'+n+'</span><div><b>Risque d\'avalanche '+L.n.toLowerCase()+'</b><p>'+link("Bulletin du "+esc(braWhen(BRA.d.issued)))+'</p></div></div>';
 }
 function condSpotHtml(spot, d, si){
   var c = d.current || {}, dl = d.daily || {}, hr = d.hourly || {};
