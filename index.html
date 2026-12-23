@@ -2413,15 +2413,13 @@ function renderPass(){
       '<ul><li>Gratuit avec un forfait valide</li><li>Réservable de 24 h à 20 min avant</li><li>Sois là 5 min avant, sinon c\'est annulé</li><li>2 créneaux par jour maximum</li></ul>'+
       '<a class="btn block" href="'+PIC_URL+'" target="_blank" rel="noopener">Réserver un créneau '+ext+'</a></div></div></section>'+
     '<section class="section"><h2 class="h2">Remontées mécaniques</h2><div class="lifts">'+liftHtml()+
-      '<a class="btn block" href="'+LIFT_LIVE+'" target="_blank" rel="noopener">Remontée par remontée '+ext+'</a>'+
-      '<a class="btn block" href="'+RUNS_LIVE+'" target="_blank" rel="noopener">Piste par piste '+ext+'</a></div></section>';
+      '<a class="btn block" href="'+LIFT_LIVE+'" target="_blank" rel="noopener">Remontée par remontée '+ext+'</a></div></section>';
 }
 /* Remontées : relevé déclaré par la station, déposé sur la branche lifts par .github/workflows/lifts.yml.
    Un relevé d'un autre jour n'est jamais affiché comme l'état du moment. */
 var LIFT_URL = "https://raw.githubusercontent.com/ArtArthur233/Huez-Lab/lifts/lifts.json";
 var PIC_URL = "https://skipass.alpedhuez.com/hiver/reservation-pic-blanc/"; // page officielle de réservation, source des conditions affichées
 var LIFT_LIVE = "https://live.aten-altitude.com/alpehuez/"; // page officielle, liée depuis skipass.alpedhuez.com
-var RUNS_LIVE = "https://www.skipass.com/neige/l-alpe-d-huez.html"; // chaque piste par secteur, informations fournies par la station
 var LIFT = { d:null, busy:false, done:false, err:false };
 function liftLoad(){
   if (LIFT.busy) return; LIFT.busy = true;
