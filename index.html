@@ -94,7 +94,7 @@ p{margin:0}
 /* ---------- barre d'onglets ---------- */
 .tabbar{
   position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:20;
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   padding:6px 2px calc(var(--sab) + 6px);
   background:rgba(7,10,24,.78);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
   border-top:1px solid var(--line);
@@ -227,6 +227,7 @@ p{margin:0}
 .levelstrip i{display:block;height:100%;background:var(--c)}
 
 /* ---------- parcours ---------- */
+#path{scroll-margin-top:calc(var(--sat) + 14px)}
 .pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
 .lvsec{margin-top:30px}
 .lvsign{
@@ -601,7 +602,6 @@ textarea:focus{outline:none;border-color:var(--lv)}
   <main id="view" aria-live="polite"></main>
   <nav class="tabbar" aria-label="Navigation principale">
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Accueil</button>
-    <button class="tab" data-tab="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="7" cy="19" r="2.2"/><path d="M8 6.2c5 1 8 2 8.4 4M16.2 13.6c-1.5 2.5-4.6 3.8-7 4.6"/></svg>Parcours</button>
     <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>Forfait</button>
     <button class="tab" data-tab="cond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>Conditions</button>
     <button class="tab" data-tab="cams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.4"/></svg>Webcams</button>
@@ -1228,13 +1228,15 @@ function renderHome(){
       '<span class="muted small">'+(nx ? (nx-xp)+' XP avant '+esc(LV[l+1].name) : 'Niveau max')+'</span></div>'+
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct+'%"></i></div>'+
     '</section>'+
-    '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-tab="path">Parcours</button></div>'+nextHtml+'</section>'+
+    '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-jump="path">Voir le parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
     '<section class="section"><div class="rowhead"><h2 class="h2">Séance du jour</h2><button class="link" data-tab="workouts">Toutes</button></div>'+wcard(w)+'</section>'+
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
       '<div class="stat"><b>'+S.sessions.length+'</b><span>Séances terminées</span></div>'+
-    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>';
+    '</div><div class="levelstrip" aria-label="Progression par niveau">'+strip+'</div></section>'+
+    '<section class="section" id="path"></section>';
+  renderPath();
 }
 
 /* ---------------- PARCOURS ---------------- */
@@ -1246,11 +1248,11 @@ function nodeState(t){
   return "open";
 }
 function renderPath(){
-  var xp = totalXp(); setAccent(playerLevel(xp));
-  var nt = nextTrick(), W = Math.max(280, ($("#view").clientWidth || 390) - 40), cx = W/2, amp = Math.min(92, W*.25), ROW = 116;
+  var box = $("#path"); if (!box) return;
+  var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25), ROW = 116;
   var chips = '<button class="chip" data-cat="all" aria-pressed="'+(UI.cat==="all")+'">Tout</button>' +
     Object.keys(CATS).map(function(k){ return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(UI.cat===k)+'">'+catIcon(k)+esc(CATS[k].label)+'</button>'; }).join("");
-  var html = '<div class="pathhead"><h1 class="h1">Parcours</h1><span class="muted small">'+
+  var html = '<div class="pathhead"><h2 class="h2">Parcours</h2><span class="muted small">'+
     TR.filter(function(x){ return mastered(x.id); }).length+' / '+TR.length+' maîtrisés</span></div><div class="chips" role="group" aria-label="Filtrer par catégorie">'+chips+'</div>';
   var gi = 0, any = false;
   LV.forEach(function(L){
@@ -1285,7 +1287,7 @@ function renderPath(){
     html += '</div></section>';
   });
   if (!any) html += '<div class="empty">Aucun trick dans cette catégorie.</div>';
-  $("#view").innerHTML = html;
+  box.innerHTML = html;
   if (UI.popId) {
     var pid = UI.popId; UI.popId = null;
     var el = $('.node[data-trick="'+pid+'"]');
@@ -2108,7 +2110,6 @@ function render(){
     if (b.getAttribute("data-tab") === UI.tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
   if (UI.tab === "home") renderHome();
-  else if (UI.tab === "path") renderPath();
   else if (UI.tab === "workouts") renderWorkouts();
   else if (UI.tab === "cams") { renderCams(); photosInit(); }
   else if (UI.tab === "pass") renderPass();
@@ -2123,6 +2124,7 @@ document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
   var a;
   if ((a = el.getAttribute("data-tab"))) return goTab(a);
+  if ((a = el.getAttribute("data-jump"))) return $("#"+a).scrollIntoView({ block:"start", behavior: RM ? "auto" : "smooth" });
   if ((a = el.getAttribute("data-trick"))) return openTrick(a, false);
   if ((a = el.getAttribute("data-workout"))) return openWorkout(a);
   if ((a = el.getAttribute("data-cat"))) { UI.cat = a; return renderPath(); }
@@ -2185,7 +2187,7 @@ document.addEventListener("keydown", function(e){
   if ($("#dlg").classList.contains("show")) { $("#dlg").classList.remove("show"); return; }
   if ($("#sheet").classList.contains("open")) closeSheet();
 });
-var rzT; window.addEventListener("resize", function(){ clearTimeout(rzT); rzT = setTimeout(function(){ if (UI.tab === "path") renderPath(); }, 150); });
+var rzT; window.addEventListener("resize", function(){ clearTimeout(rzT); rzT = setTimeout(function(){ if (UI.tab === "home") renderPath(); }, 150); });
 document.addEventListener("visibilitychange", function(){ if (document.hidden && PL && PL.running) { stopTimer(); updatePlayBtn(); } });
 
 window.__pl = { TR:TR, trickDiagram:trickDiagram };
