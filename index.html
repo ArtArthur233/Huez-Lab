@@ -234,6 +234,7 @@ p{margin:0}
 .subseg .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:color-mix(in srgb,var(--lv) 24%,var(--ridge-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lv) 55%,transparent),0 4px 14px rgba(0,0,0,.35);will-change:transform}
 .subseg button{position:relative;min-height:40px;border-radius:999px;color:var(--dim);font-weight:700;font-size:15px;transition:color .2s}
 .subseg button[aria-pressed="true"]{color:var(--snow)}
+.subseg button svg{margin:0 auto}
 .pager{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;scrollbar-width:none}
 body.phfs .pager{z-index:70;overflow:hidden}
 .pager::-webkit-scrollbar,.pane::-webkit-scrollbar{display:none}
@@ -1410,7 +1411,7 @@ function buildPages(){
   $("#view").innerHTML = '<div class="pager">'+PAGES.map(function(p){
       return '<div class="pane'+(p.sub ? ' sub' : '')+'" id="'+p.id+'">'+(p.sub === "path" ? '<section id="path"></section>' : '')+'</div>'; }).join("")+'</div>'+
     '<div class="subtabs"><div class="subseg" role="group" aria-label="Progression"><i class="ind" aria-hidden="true"></i>'+
-    '<button data-sub="today">Aujourd\'hui</button><button data-sub="path">Parcours</button></div></div>'+
+    '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 64 28" width="64" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(18 11 14)"><path d="M9 25V6.2C9 4 8.3 2.8 6.6 2.2M14.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M7.4 15.5h3.2M13 15.5h3.2"/></g><path d="M32 6v16M25.1 10l13.8 8M25.1 18l13.8-8"/><path d="M30 7.4l2 1.7 2-1.7M30 20.6l2-1.7 2 1.7"/><g transform="rotate(18 53 14)"><rect x="49" y="2" width="8" height="24" rx="4"/><path d="M50.6 9.8h4.8M50.6 18.2h4.8"/></g></svg></button><button data-sub="path">Parcours</button></div></div>'+
     '<div class="pane extra" id="extra" hidden></div>';
   var pg = $(".pager"); pageW = pg.clientWidth;
   pg.addEventListener("scroll", function(){
