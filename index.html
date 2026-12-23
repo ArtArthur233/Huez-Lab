@@ -623,6 +623,14 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .anim3d-tag{position:absolute;top:8px;left:8px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:999px;background:rgba(11,16,32,.7);color:var(--lv,#7CE0C3);border:1px solid rgba(238,242,255,.18)}
 /* app ouverte depuis l'écran d'accueil : iOS floute le haut de page un peu au-delà de la barre d'état, on commence dessous */
 html.homeapp{--edge:24px}
+/* ouverte debout, iOS lui donne une fenêtre trop courte de la hauteur de la barre d'état et laisse une bande vide en bas ;
+   il ne l'agrandit que si la page elle-même demande 100vh (100dvh et 100% suivent la fenêtre trop courte) */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}#app{min-height:100vh}}
+html.homeapp,html.homeapp body{height:100vh}
+html.homeapp #app{min-height:100vh}
+html.homeapp,html.homeapp body{background:var(--night)}
+/* une fois la fenêtre à la bonne taille, la page elle-même ne se tire plus : seuls les onglets défilent */
+html.filled,html.filled body{overscroll-behavior:none}
 /* ---------- téléphone tourné ----------
    iOS ne laisse pas un site bloquer la rotation : on retourne l'app dans l'autre sens, elle reste droite par rapport au téléphone. */
 html.turn-l{--vw:1vh;--sat:calc(env(safe-area-inset-left,0px) + var(--edge));--sab:min(env(safe-area-inset-right,0px),34px)}
@@ -1444,7 +1452,6 @@ function pageSettled(){
   ensurePage(i-1); ensurePage(i); ensurePage(i+1);
   if (i === pageAt) return;
   pageAt = i;
-  if (PAGES[i].tab === "cond") { condLoad(true); braLoad(); }
   if (UI.popId && PAGES[i].sub === "path") renderPath();
 }
 function goPage(i){
@@ -2060,9 +2067,10 @@ function condUrl(){
     "&hourly=snowfall,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max"+
     "&timezone=Europe%2FParis&past_days=7&forecast_days=9";
 }
-function condLoad(force){
+// météo et avalanche : chargées à l'ouverture de l'app (ou à son retour au premier plan) et par le bouton Actualiser, jamais en changeant d'onglet
+function condOpen(){ condLoad(); braLoad(); }
+function condLoad(){
   if (COND.busy) return;
-  if (!force && COND.data && Date.now() - COND.at < 20*60000) return;
   COND.busy = true; COND.err = ""; if (pageDone["p-cond"]) renderCond();
   var ctl = ("AbortController" in window) ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 15000);
   fetch(condUrl(), ctl ? { signal: ctl.signal } : {}).then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(function(j){
@@ -2185,7 +2193,6 @@ function renderCond(){
   document.querySelectorAll("#p-cond .cd-days").forEach(function(r, i){
     var t = r.querySelector(".today"); r.scrollLeft = pos[i] != null ? pos[i] : t ? t.offsetLeft - 26 : 0;
   });
-  if (!COND.err) condLoad(false); // après un échec, on attend le bouton Actualiser ou le retour sur l'onglet
 }
 
 /* ---------------- DÉTAIL D'UN JOUR ----------------
@@ -2496,8 +2503,8 @@ function goTab(t){
   // depuis Parcours, toucher Progression ramène à Aujourd'hui ; depuis un autre onglet, on retrouve la dernière page vue
   goPage(pageOf(t, UI.tab === "home" ? "today" : UI.sub));
 }
-// on revient dans l'app sur l'onglet Conditions : on actualise aussi
-document.addEventListener("visibilitychange", function(){ if (!document.hidden && UI.tab === "cond") { condLoad(true); braLoad(); } });
+// on revient dans l'app : c'est une ouverture, on actualise
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) condOpen(); });
 
 document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
@@ -2515,7 +2522,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
   if (el.hasAttribute("data-day-close")) return closeDay();
   if (el.hasAttribute("data-day-retry")) return dayLoad();
-  if (el.hasAttribute("data-cond-refresh")) { braLoad(); return condLoad(true); }
+  if (el.hasAttribute("data-cond-refresh")) { braLoad(); return condLoad(); }
   if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
   if ((a = el.getAttribute("data-phz"))) { var zi = +el.getAttribute("data-i"), zs = phState(zi), bb = phBox(zi); if (a === "in") return phZoomAt(zi, zs.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(zi, zs.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(zi); if (a === "fs") return phToggleFs(zi); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
@@ -2569,6 +2576,16 @@ document.addEventListener("keydown", function(e){
   if ($("#sheet").classList.contains("open")) closeSheet();
 });
 window.addEventListener("resize", turnSync);
+window.addEventListener("resize", function(){ if ($("#onb").classList.contains("show")) startSnow(); fillScreen(5); });
+// si iOS n'a pas agrandi la fenêtre tout seul au lancement, un micro-défilement invisible l'y pousse
+function fillScreen(n){
+  if (navigator.standalone !== true || TURN) return;
+  if (Math.abs(screen.height - innerHeight) < 20) { document.documentElement.classList.add("filled"); return; }
+  if (document.hidden || n > 4) return;
+  var h = document.documentElement; h.style.height = "calc(100vh + 2px)"; window.scrollTo(0, 2);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ window.scrollTo(0, 0); h.style.height = ""; }); });
+  setTimeout(function(){ fillScreen(n+1); }, 500);
+}
 // vrai verrouillage portrait là où le navigateur l'accepte (Android, app installée) ; iOS le refuse
 try { if (Math.min(screen.width, screen.height) < 500 && screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(function(){}); } catch(e){}
 window.addEventListener("orientationchange", turnSync);
@@ -2580,7 +2597,9 @@ window.__pl = { TR:TR, trickDiagram:trickDiagram };
 if (navigator.standalone === true) document.documentElement.classList.add("homeapp");
 turnSync();
 render();
+condOpen();
 upStart();
+setTimeout(function(){ fillScreen(0); }, 700);
 function showOnb(){ if (S.onboarded || $("#onb").classList.contains("show")) return; $("#onb").classList.add("show"); renderOnb(); lockBody(); }
 // Si rien en local, on attend un peu la copie du compte avant d'afficher l'intro.
 var onbT = S.onboarded ? 0 : setTimeout(showOnb, 9000);
