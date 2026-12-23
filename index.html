@@ -138,7 +138,7 @@ p{margin:0}
 .bar{height:8px;border-radius:99px;background:rgba(var(--ik),.08);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:inherit;background:var(--lv);box-shadow:0 0 14px var(--lv);transition:width .8s var(--ease)}
 .section{margin-top:34px}
-#today>.section:first-child{margin-top:0}
+#today>.h1+.section{margin-top:22px}
 .rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
 .rowhead .h2{margin:0}
 .link{color:var(--frost);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
@@ -1783,7 +1783,7 @@ function renderHome(){
       '<span class="desc" style="display:block">'+esc(t.desc)+'</span>'+
       '<span class="foot"><span class="xp-pill">+'+t.xp+' XP</span><span class="go">'+(ts(t.id).status? "Continuer":"Voir la fiche")+I.arrow+'</span></span>'+
     '</button>') : '<div class="empty">Tous les tricks sont maîtrisés. Il reste à les enchaîner en run.</div>';
-  $("#today").innerHTML =
+  $("#today").innerHTML = '<h1 class="h1">Journée neige</h1>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
     '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+(isSki() ? HOME_SKI : HOME_SNOW).slope.map(function(w){ return wcard(w); }).join("")+'</div></section>'+
