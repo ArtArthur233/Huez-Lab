@@ -411,12 +411,6 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .prof{display:flex;align-items:center;gap:16px;margin-top:8px}
 .prof .av{flex:none;width:86px;height:86px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--lv) 40%,var(--slope)),var(--slope));border:1px solid color-mix(in srgb,var(--lv) 50%,transparent)}
 .prof .lv{font-family:var(--display);font-weight:900;font-size:50px;line-height:.85;text-transform:uppercase}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bdg{padding:14px 8px 12px;border-radius:18px;background:var(--slope);border:1px solid var(--line);text-align:center;font-size:13px;font-weight:600;line-height:1.25}
-.bdg .ic{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
-.bdg .ic svg{width:24px;height:24px}
-.bdg.off{color:var(--dim)}
-.bdg.off .ic{background:rgba(238,242,255,.05);color:var(--dim)}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .hist li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--slope)}
 .hist .dt{flex:none;width:46px;text-align:center;line-height:1}
@@ -1222,7 +1216,6 @@ var I = {
   drill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l2-5 4 10 2-5h5"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7 6.4 19.8l1.3-6.2L3 9.3l6.3-.7z"/></svg>',
-  medal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5L5.5 3h4l2.5 5M15.5 10.5l3-7.5h-4L12 8"/></svg>',
   timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4"/></svg>'
 };
 function catIcon(c){ return I[c] || I.base; }
@@ -2383,25 +2376,8 @@ function upStart(){
 }
 
 /* ---------------- PROFIL ---------------- */
-function badges(){
-  var st = TR.map(function(t){ return ts(t.id).status; });
-  var nm = st.filter(function(s){ return s>=3; }).length, l = playerLevel(totalXp());
-  var grabs = TR.filter(function(t){ return t.cat==="grab"; });
-  return [
-    { n:"Premier trick posé", ok: st.some(function(s){ return s>=2; }), c:"#7CE0C3", i:I.check },
-    { n:"Première séance", ok: mySessions().length>=1, c:"#5EC8FF", i:I.timer },
-    { n:"Switch assumé", ok: mastered(isSki() ? "sk_switch" : "switch"), c:"#7CE0C3", i:I.spin },
-    { n:"5 tricks maîtrisés", ok: nm>=5, c:"#A78BFA", i:I.star },
-    { n:"3 jours de suite", ok: bestStreak()>=3, c:"#FFB44D", i:I.flame },
-    { n:"Première rotation", ok: TR.some(function(t){ return t.cat==="spin" && ts(t.id).status>=2; }), c:"#5EC8FF", i:I.spin },
-    { n:"10 séances", ok: mySessions().length>=10, c:"#FF8A5B", i:I.medal },
-    { n:"Tous les grabs", ok: grabs.every(function(t){ return mastered(t.id); }), c:"#FF8A5B", i:I.grab },
-    { n:"Niveau Pro", ok: l>=4, c:"#FF4D7D", i:I.medal }
-  ];
-}
 function renderProfile(){
   var xp = totalXp(), l = playerLevel(xp); setAccent(l);
-  var bs = badges(), got = bs.filter(function(b){ return b.ok; }).length;
   var hist = mySessions().slice(-8).reverse();
   var fmt = function(iso){ var d = new Date(iso); if (isNaN(d)) return {d:"–",m:""}; var m = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."]; return { d:d.getDate(), m:m[d.getMonth()] }; };
   $("#p-profile").innerHTML = '<h1 class="h1">Profil</h1>'+
@@ -2410,8 +2386,6 @@ function renderProfile(){
       [["regular","Snow regular"],["goofy","Snow goofy"],["ski","Ski"]].map(function(o){ return '<button data-stance="'+o[0]+'" aria-pressed="'+(S.stance===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div>'+
       '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+
     '<section class="section"><h2 class="h2">Mise à jour</h2><p class="muted small" id="uptxt" style="margin:8px 0 12px">'+upText()+'</p><button class="btn ghost block" style="display:flex" data-update>Mettre à jour</button></section>'+
-    '<section class="section"><div class="rowhead"><h2 class="h2">Badges</h2><span class="muted small">'+got+' / '+bs.length+'</span></div><div class="badges">'+
-      bs.map(function(b){ return '<div class="bdg'+(b.ok?'':' off')+'" style="--c:'+b.c+'"><div class="ic">'+(b.ok?b.i:I.lock)+'</div>'+esc(b.n)+'</div>'; }).join("")+'</div></section>'+
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
       return '<li><span class="dt"><b>'+f.d+'</b><span>'+f.m+'</span></span><span>'+esc(h.name)+'</span><span class="xp">+'+(+h.xp||0)+' XP</span></li>'; }).join("")+'</ul>'
       : '<div class="empty">Aucune séance pour l\'instant. Lance celle du jour depuis l\'accueil.</div>')+'</section>'+
