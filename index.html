@@ -26,24 +26,21 @@
 <script>
 (function(){ // pas de flash au démarrage
   var t = "night"; try { t = localStorage.getItem("hz.theme") || t; } catch(e){}
+  var gone = { powder:"light", sunrise:"light", retro:"light", aurora:"night", forest:"night" }[t]; // thèmes retirés
+  if (gone) { t = gone; try { localStorage.setItem("hz.theme", t); } catch(e){} }
   if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "night";
   document.documentElement.setAttribute("data-theme", t);
-  document.documentElement.setAttribute("data-tone", /^(light|powder|sunrise|retro)$/.test(t) ? "light" : "dark");
+  document.documentElement.setAttribute("data-tone", t === "light" ? "light" : "dark");
 })();
 </script>
 <style>
 /* ik, nk : texte et fond en r,g,b pour les transparences ; on : texte posé sur la couleur d'accent */
-:root,[data-theme]{--deco:linear-gradient(transparent,transparent);--line:rgba(var(--ik),.09);--line-2:rgba(var(--ik),.16)}
+:root,[data-theme]{--line:rgba(var(--ik),.09);--line-2:rgba(var(--ik),.16)}
 :root,[data-theme="night"]{--night:#070A18;--slope:#0E1530;--ridge:#18213F;--ridge-2:#222C50;--snow:#EEF2FF;--frost:#9AA6C8;--dim:#6E7AA0;--danger:#FF5A5F;--ik:238,242,255;--nk:7,10,24;--on:#060914;--soft:#D4DAF0;--out:#03050D;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#0B1124;--pc1:#1B2650;--pc2:#0B1020;--ray1:rgba(190,210,255,.16);--ray2:rgba(120,150,255,.10);--ray3:rgba(220,230,255,.07);--c1:#3987e5;--c2:#d95926;--sch:dark;}
 [data-theme="light"]{--night:#F3F6FC;--slope:#FFFFFF;--ridge:#E4EAF6;--ridge-2:#D3DDF0;--snow:#0B1230;--frost:#46527A;--dim:#5C6890;--danger:#C81E2B;--ik:11,18,48;--nk:243,246,252;--on:#FFFFFF;--soft:#26315A;--out:#F3F6FC;--bad:#C81E2B;--badt:#7A1019;--warm:#B45F06;--lock:#E9EEF8;--pc1:#FFFFFF;--pc2:#E4EAF6;--ray1:rgba(90,140,255,.16);--ray2:rgba(120,190,255,.14);--ray3:rgba(255,255,255,.7);--c1:#2a78d6;--c2:#c2410c;--sch:light;--line:rgba(var(--ik),.12);--line-2:rgba(var(--ik),.2)}
 [data-theme="dusk"]{--night:#1A0D1E;--slope:#28152F;--ridge:#382040;--ridge-2:#4A2C53;--snow:#FFF1EC;--frost:#CDB2CC;--dim:#A98BAC;--danger:#FF5A5F;--ik:255,241,236;--nk:26,13,30;--on:#1A0D1E;--soft:#EBD5DF;--out:#120815;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#221126;--pc1:#5A2A4A;--pc2:#28152F;--ray1:rgba(255,140,90,.30);--ray2:rgba(255,80,140,.18);--ray3:rgba(255,190,150,.08);--c1:#3987e5;--c2:#d95926;--sch:dark;}
 [data-theme="ice"]{--night:#04191E;--slope:#0A2930;--ridge:#123A43;--ridge-2:#1C4D58;--snow:#EAFBFF;--frost:#9FC7CF;--dim:#7AA5AE;--danger:#FF5A5F;--ik:234,251,255;--nk:4,25,30;--on:#04191E;--soft:#CFE9EE;--out:#021014;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#072126;--pc1:#12505C;--pc2:#0A2930;--ray1:rgba(120,240,255,.22);--ray2:rgba(60,190,220,.16);--ray3:rgba(200,250,255,.07);--c1:#3987e5;--c2:#d95926;--sch:dark;}
-[data-theme="black"]{--danger:#FF5A5F;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--c1:#3987e5;--c2:#d95926;--sch:dark;--night:#000000;--slope:#0E0E10;--ridge:#1C1C20;--ridge-2:#2C2C32;--snow:#FFFFFF;--frost:#A9A9B2;--dim:#85858F;--ik:255,255,255;--nk:0,0,0;--on:#000000;--soft:#DCDCE2;--out:#000000;--lock:#0E0E10;--pc1:#26262C;--pc2:#0E0E10;--ray1:transparent;--ray2:transparent;--ray3:transparent;--deco:linear-gradient(transparent,transparent);}
-[data-theme="aurora"]{--danger:#FF5A5F;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--c1:#3987e5;--c2:#d95926;--sch:dark;--night:#050B1F;--slope:#0D1836;--ridge:#17264C;--ridge-2:#233663;--snow:#F0FFF9;--frost:#B9CEDB;--dim:#9DB3C6;--ik:240,255,249;--nk:5,11,31;--on:#04140F;--soft:#D3EAE6;--out:#030716;--lock:#0A132C;--pc1:#1D3F5C;--pc2:#2A1B57;--ray1:transparent;--ray2:transparent;--ray3:transparent;--deco:linear-gradient(180deg,transparent 35%,var(--night) 92%),linear-gradient(104deg,transparent 4%,rgba(70,240,160,.24) 20%,rgba(70,240,160,.06) 38%,rgba(150,90,255,.34) 58%,rgba(90,120,255,.10) 74%,rgba(70,240,160,.18) 88%,transparent);}
-[data-theme="forest"]{--danger:#FF6F73;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--c1:#3987e5;--c2:#d95926;--sch:dark;--night:#0B1610;--slope:#14241A;--ridge:#203628;--ridge-2:#2E4A38;--snow:#F6F3E6;--frost:#B1C2AC;--dim:#9DB09A;--ik:246,243,230;--nk:11,22,16;--on:#0B1610;--soft:#DEE4D0;--out:#070F0A;--lock:#101E15;--pc1:#2B4A35;--pc2:#14241A;--ray1:rgba(230,200,120,.16);--ray2:transparent;--ray3:transparent;--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='300'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='90' x2='0' y2='300'%3E%3Cstop stop-color='%235FAE72'/%3E%3Cstop offset='1' stop-color='%235FAE72' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath d='M20 120l64 180h-129z' fill='url%28%23g%29' fill-opacity='0.13'/%3E%3Cpath d='M70 170l46 130h-93z' fill='url%28%23g%29' fill-opacity='0.18'/%3E%3Cpath d='M120 90l75 210h-151z' fill='url%28%23g%29' fill-opacity='0.1'/%3E%3Cpath d='M165 160l50 140h-100z' fill='url%28%23g%29' fill-opacity='0.17'/%3E%3Cpath d='M215 130l61 170h-122z' fill='url%28%23g%29' fill-opacity='0.12'/%3E%3C/svg%3E") 0 40px repeat-x;}
-[data-theme="powder"]{--danger:#C2182B;--bad:#C2182B;--badt:#7A1019;--warm:#A85400;--c1:#2a78d6;--c2:#c2410c;--sch:light;--on:#FFFFFF;--night:#E4F0FA;--slope:#F8FCFF;--ridge:#CDE1F2;--ridge-2:#B7D2EA;--snow:#0F2C47;--frost:#3F5C78;--dim:#4D6884;--ik:15,44,71;--nk:228,240,250;--soft:#1F4263;--out:#E4F0FA;--lock:#D9E8F5;--pc1:#F8FCFF;--pc2:#C4DCF1;--ray1:rgba(120,190,255,.35);--ray2:transparent;--ray3:rgba(255,255,255,.35);--deco:linear-gradient(180deg,transparent 55%,var(--night) 95%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='66' cy='83' r='1.9' fill='%23fff' fill-opacity='0.71'/%3E%3Ccircle cx='45' cy='29' r='1.7' fill='%23fff' fill-opacity='0.71'/%3E%3Ccircle cx='80' cy='21' r='2.3' fill='%23fff' fill-opacity='0.76'/%3E%3Ccircle cx='76' cy='50' r='4.4' fill='%23fff' fill-opacity='0.65'/%3E%3Ccircle cx='12' cy='170' r='4.3' fill='%23fff' fill-opacity='0.87'/%3E%3Ccircle cx='55' cy='48' r='2.6' fill='%23fff' fill-opacity='0.80'/%3E%3Ccircle cx='193' cy='101' r='1.8' fill='%23fff' fill-opacity='0.79'/%3E%3Ccircle cx='177' cy='105' r='3.3' fill='%23fff' fill-opacity='0.62'/%3E%3Ccircle cx='127' cy='77' r='1.8' fill='%23fff' fill-opacity='0.92'/%3E%3Ccircle cx='146' cy='82' r='1.5' fill='%23fff' fill-opacity='0.67'/%3E%3Ccircle cx='186' cy='85' r='4.5' fill='%23fff' fill-opacity='0.75'/%3E%3Ccircle cx='111' cy='114' r='3.6' fill='%23fff' fill-opacity='0.72'/%3E%3Ccircle cx='47' cy='65' r='2.6' fill='%23fff' fill-opacity='0.88'/%3E%3Ccircle cx='17' cy='26' r='1.7' fill='%23fff' fill-opacity='0.80'/%3E%3Ccircle cx='77' cy='138' r='3.4' fill='%23fff' fill-opacity='0.74'/%3E%3Ccircle cx='93' cy='43' r='5.0' fill='%23fff' fill-opacity='0.63'/%3E%3Ccircle cx='111' cy='57' r='3.7' fill='%23fff' fill-opacity='0.73'/%3E%3Ccircle cx='53' cy='97' r='3.0' fill='%23fff' fill-opacity='0.79'/%3E%3Ccircle cx='168' cy='148' r='2.2' fill='%23fff' fill-opacity='0.68'/%3E%3Ccircle cx='21' cy='187' r='2.3' fill='%23fff' fill-opacity='0.86'/%3E%3Ccircle cx='163' cy='66' r='1.9' fill='%23fff' fill-opacity='0.92'/%3E%3Ccircle cx='80' cy='123' r='1.6' fill='%23fff' fill-opacity='0.69'/%3E%3Ccircle cx='27' cy='79' r='4.1' fill='%23fff' fill-opacity='0.93'/%3E%3Ccircle cx='10' cy='88' r='2.5' fill='%23fff' fill-opacity='0.94'/%3E%3Ccircle cx='172' cy='111' r='4.5' fill='%23fff' fill-opacity='0.90'/%3E%3Ccircle cx='180' cy='25' r='2.5' fill='%23fff' fill-opacity='0.63'/%3E%3C/svg%3E");--line:rgba(var(--ik),.13);--line-2:rgba(var(--ik),.22)}
-[data-theme="sunrise"]{--danger:#C2182B;--bad:#C2182B;--badt:#7A1019;--warm:#A85400;--c1:#2a78d6;--c2:#c2410c;--sch:light;--on:#FFFFFF;--night:#FFEFE8;--slope:#FFFBF9;--ridge:#FFDCD0;--ridge-2:#FFC9BA;--snow:#47192B;--frost:#6C3748;--dim:#74404F;--ik:71,25,43;--nk:255,239,232;--soft:#5E2A3C;--out:#FFEFE8;--lock:#FBE1D8;--pc1:#FFF6F0;--pc2:#FFC7B0;--ray1:transparent;--ray2:transparent;--ray3:transparent;--deco:radial-gradient(circle at 82% 70px,rgba(255,176,60,.6) 0 46px,rgba(255,150,90,.34) 47px,rgba(255,130,120,.16) 150px,transparent 330px),linear-gradient(180deg,rgba(255,150,170,.35),transparent 60%);--line:rgba(var(--ik),.13);--line-2:rgba(var(--ik),.22)}
-[data-theme="retro"]{--danger:#C2182B;--bad:#C2182B;--badt:#7A1019;--warm:#A85400;--c1:#2a78d6;--c2:#c2410c;--sch:light;--on:#FFFFFF;--night:#FFF4D9;--slope:#FFFDF6;--ridge:#FFE3A3;--ridge-2:#FFD166;--snow:#2B1160;--frost:#54397E;--dim:#5E4585;--ik:43,17,96;--nk:255,244,217;--soft:#41257A;--out:#FFF4D9;--lock:#FBE9BE;--pc1:#FFE14D;--pc2:#FF9BCB;--ray1:transparent;--ray2:transparent;--ray3:transparent;--deco:linear-gradient(180deg,transparent 35%,var(--night) 92%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 40l14-14 14 14 14-14 14 14 14-14' stroke='%23E6178A' stroke-opacity='.24'/%3E%3Cpath d='M170 190l14-14 14 14 14-14 14 14' stroke='%2300A99D' stroke-opacity='.26'/%3E%3Ccircle cx='205' cy='60' r='20' stroke='%236A2BD9' stroke-opacity='.26'/%3E%3C/g%3E%3Cpath d='M60 150l34 14-28 24z' fill='%23FFB800' fill-opacity='.5'/%3E%3Cpath d='M130 90h26v26h-26z' fill='%2300A99D' fill-opacity='.24' transform='rotate%2818 143 103%29'/%3E%3Cg fill='%23E6178A' fill-opacity='.34'%3E%3Ccircle cx='30' cy='220' r='4'/%3E%3Ccircle cx='44' cy='220' r='4'/%3E%3Ccircle cx='58' cy='220' r='4'/%3E%3Ccircle cx='30' cy='234' r='4'/%3E%3Ccircle cx='44' cy='234' r='4'/%3E%3Ccircle cx='58' cy='234' r='4'/%3E%3C/g%3E%3C/svg%3E");--line:rgba(var(--ik),.13);--line-2:rgba(var(--ik),.22)}
+[data-theme="black"]{--danger:#FF5A5F;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--c1:#3987e5;--c2:#d95926;--sch:dark;--night:#000000;--slope:#0E0E10;--ridge:#1C1C20;--ridge-2:#2C2C32;--snow:#FFFFFF;--frost:#A9A9B2;--dim:#85858F;--ik:255,255,255;--nk:0,0,0;--on:#000000;--soft:#DCDCE2;--out:#000000;--lock:#0E0E10;--pc1:#26262C;--pc2:#0E0E10;--ray1:transparent;--ray2:transparent;--ray3:transparent;}
 :root{
   --lv:#7CE0C3;
   --display:"Big Shoulders Display","Avenir Next Condensed","Arial Narrow","Helvetica Neue",Impact,system-ui,sans-serif;
@@ -83,7 +80,7 @@ svg{display:block}
 /* projecteurs + grain neige */
 #app::before{
   content:"";position:absolute;inset:0 0 auto 0;height:620px;z-index:-1;pointer-events:none;
-  background:var(--deco),
+  background:
     radial-gradient(120% 70% at 88% -12%, var(--ray1), transparent 58%),
     radial-gradient(60% 40% at 8% -6%, var(--ray2), transparent 60%),
     linear-gradient(200deg, var(--ray3) 0 18%, transparent 18.2% 100%);
@@ -382,6 +379,9 @@ textarea:focus{outline:none;border-color:var(--lv)}
 #p-maison .wcard .where{display:none}
 #p-maison .wlist .wcard{align-items:center;padding:12px}
 /* ---------- maison ---------- */
+.pl-cue{margin:0 0 14px}
+.hx-t{display:flex;align-items:center;gap:10px}
+.hx-t svg{flex:none;color:var(--lv)}
 .hxlist{display:grid;gap:8px;margin-top:12px}
 .hxrow{display:flex;align-items:center;gap:14px;width:100%;min-width:0;padding:10px;text-align:left;border-radius:18px;background:var(--slope);border:1px solid var(--line)}
 .hxrow:active{background:var(--ridge)}
@@ -695,13 +695,12 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
 [data-tone="light"]{--tint:9%}
 [data-tone="light"] .day li.past{opacity:.72}
 [data-tone="light"] .cd-day.past{opacity:.86}
-.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
-@media (max-width:350px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .theme{min-width:0;display:grid;gap:7px;justify-items:center;align-content:start;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--frost)}
 .theme[aria-checked="true"]{color:var(--snow)}
 .tm{position:relative;display:flex;width:100%;height:84px;border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px var(--line-2)}
 .theme[aria-checked="true"] .tm{box-shadow:0 0 0 2px var(--night),0 0 0 4.5px var(--lv)}
-.tm>span{flex:1;min-width:0;overflow:hidden;background:var(--deco),radial-gradient(120% 70% at 88% -12%,var(--ray1),transparent 60%),var(--night)}
+.tm>span{flex:1;min-width:0;overflow:hidden;background:radial-gradient(120% 70% at 88% -12%,var(--ray1),transparent 60%),var(--night)}
 .tm svg{width:100%;height:100%}
 /* l'heure et la batterie de l'iPhone sont toujours en blanc : bande foncée derrière en thème clair */
 [data-tone="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--snow);z-index:74;pointer-events:none}
@@ -1382,11 +1381,61 @@ HOME_SKI.wo = [
   { id:"sk_h_stretch", name:"Étirements", duration:10, where:"maison", intensity:1, rounds:2,
     items:[ { ex:"k_calf", time:30, sides:true }, { ex:"k_quad", time:20, sides:true }, { ex:"k_hip", time:20, sides:true }, { ex:"k_glute", time:20, sides:true }, { ex:"k_ham", reps:6 }, { ex:"k_back", time:20 } ] }
 ];
-HOME_SNOW.wo.concat(HOME_SKI.wo).forEach(function(w){ w.items.forEach(function(it){ it.name = HX[it.ex].name; }); });
+/* Autour de la session, debout au pied des pistes. Avant : mouvements dynamiques. Après : étirements tenus. */
+var SLOPE_EX = [
+  { id:"g_jog", name:"Genoux hauts sur place", cue:"De plus en plus vite",
+    fig:{ w:96, p:[ { b:[46,54], n:[48,22], f:[[44,100,1],[62,82,68,60]], m:[[28,44,-1],[70,36,-1]] } ], ar:[[82,76,88,64,82,52]] } },
+  { id:"g_arms", name:"Cercles de bras", cue:"Grands cercles, puis dans l'autre sens",
+    fig:{ w:100, p:[ { b:[50,54], n:[50,22], f:[[42,100,0,180],[58,100,0]], m:[[30,0,0],[70,0,0]] } ], ar:[[20,6,4,24,18,46],[80,6,96,24,82,46]] } },
+  { id:"g_twist", name:"Rotations du buste", cue:"Bassin de face, genoux souples",
+    fig:{ w:104, p:[ { b:[52,57], n:[52,25], f:[[38,100,-1,180],[66,100,1]], m:[[20,32,0],[84,32,0]], turn:1 } ] } },
+  { id:"g_swing", name:"Balancés avant, arrière", cue:"Appuie-toi sur un copain ou une barrière", fig:HX.oneleg.fig },
+  { id:"g_side", name:"Balancés de côté", cue:"Buste droit, amplitude progressive",
+    fig:{ w:104, p:[ { b:[44,54], n:[44,22], f:[[44,100,0],[79,82,0]], m:[[20,44,1],[68,44,-1]] } ], ar:[[70,98,86,94,94,78]] } },
+  { id:"g_lunge", name:"Fente avec rotation", cue:"Tourne le buste vers le genou avant", fig:HX.lungetwist.fig },
+  { id:"g_edges", name:"Squat pointes, talons", cue:"Les deux carres, sans la board", fig:HX.edges.fig },
+  { id:"g_wind", name:"Armer, lancer", cue:"Les épaules d'abord, le bassin suit", fig:HX.wind.fig },
+  { id:"g_wrist", name:"Cercles de poignets", cue:"Mains jointes, dans les deux sens",
+    fig:{ w:100, p:[ { b:[50,54], n:[50,22], f:[[42,100,0,180],[58,100,0]], m:[[50,46,1],[50,46,-1]] } ], ar:[[38,54,50,68,62,54]] } },
+  { id:"g_jump", name:"Petits squats sautés", cue:"Pose souple, sans bruit", fig:HX.k_jump.fig },
+  { id:"g_flex", name:"Flexions de chevilles", cue:"Tibias contre la languette, puis relâche",
+    fig:{ w:96, p:[ { b:[42,56], n:[45,24], f:[[40,100,1],[46,100,1]], m:[[66,50,-1]] }, { b:[36,66], n:[50,37], f:[[40,100,1],[46,100,1]], m:[[74,58,-1]] } ], ar:[[66,84,76,86,84,92]] } },
+  { id:"g_latl", name:"Fentes de côté", cue:"Passe d'une jambe à l'autre sans te relever", fig:HX.adductor.fig },
+  { id:"g_bal", name:"Équilibre sur une jambe", cue:"Regard loin devant",
+    fig:{ w:96, p:[ { b:[46,54], n:[46,22], f:[[46,100,0],[62,79,68,60]], m:[[15,34,0],[77,34,0]] } ] } },
+  { id:"g_squat", name:"Squats", cue:"Genoux au-dessus des orteils", fig:HX.squat.fig },
+  { id:"e_walk", name:"Marche tranquille", cue:"Respire lentement",
+    fig:{ w:100, p:[ { b:[48,54], n:[50,22], f:[[26,92,1,40],[64,98,1]], m:[[34,46,-1],[68,42,-1]] } ], ar:[[74,64,84,64,92,64]] } },
+  { id:"e_calf", name:"Mollets", cue:"Talon arrière au sol", fig:HX.calf.fig },
+  { id:"e_quad", name:"Avant des cuisses", cue:"Genoux serrés, une main en appui", fig:HX.k_quad.fig },
+  { id:"e_hip", name:"Avant des hanches", cue:"Grande fente, avance le bassin",
+    fig:{ w:104, p:[ { b:[54,68], n:[55,36], f:[[16,94,0,50],[78,100,1]], m:[[72,62,-1]] } ], ar:[[28,58,38,55,48,57]] } },
+  { id:"e_ham", name:"Arrière des cuisses", cue:"Talon devant, penche-toi dos plat",
+    fig:{ w:104, p:[ { b:[38,58], n:[62,38], f:[[36,100,1],[72,87,0,-50]], m:[[62,68,1]] } ], ar:[[80,28,92,36,94,50]] } },
+  { id:"e_add", name:"Intérieur des cuisses", cue:"Une jambe pliée, l'autre tendue", fig:HX.adductor.fig },
+  { id:"e_glute", name:"Fessiers", cue:"Cheville sur le genou, assieds-toi en appui",
+    fig:{ w:104, prop:"M88 8V100", p:[ { b:[46,68], n:[50,36], f:[[50,100,-1],[36,84,59,80,200]], m:[[26,56,1],[84,42,-1]] } ], ar:[[16,58,12,70,18,82]] } },
+  { id:"e_back", name:"Dos", cue:"Genoux souples, relâche la nuque", fig:HX.back.fig }
+];
+SLOPE_EX.forEach(function(x){ HX[x.id] = x; });
+function slopeWo(id, name, duration, items){ return { id:id, name:name, duration:duration, where:"neige", intensity:1, items:items }; }
+HOME_SNOW.slope = [
+  slopeWo("pre", "Avant la journée", 7, [ { ex:"g_jog", time:60 }, { ex:"g_arms", time:30 }, { ex:"g_swing", reps:10, sides:true }, { ex:"g_lunge", reps:6, sides:true },
+    { ex:"g_edges", reps:10 }, { ex:"g_wind", reps:8, sides:true }, { ex:"g_wrist", time:20 }, { ex:"g_jump", reps:8 } ]),
+  slopeWo("post", "Fin de session", 7, [ { ex:"e_walk", time:60 }, { ex:"e_calf", time:30, sides:true }, { ex:"e_quad", time:30, sides:true }, { ex:"e_hip", time:30, sides:true },
+    { ex:"e_add", time:30, sides:true }, { ex:"e_ham", time:30, sides:true }, { ex:"e_back", time:30 } ])
+];
+HOME_SKI.slope = [
+  slopeWo("sk_pre", "Avant la journée", 7, [ { ex:"g_jog", time:60 }, { ex:"g_twist", time:30 }, { ex:"g_swing", reps:10, sides:true }, { ex:"g_side", reps:10, sides:true },
+    { ex:"g_latl", reps:8 }, { ex:"g_flex", reps:15 }, { ex:"g_squat", reps:10 }, { ex:"g_bal", time:20, sides:true }, { ex:"g_jump", reps:8 } ]),
+  slopeWo("sk_post", "Fin de session", 7, [ { ex:"e_walk", time:60 }, { ex:"e_quad", time:30, sides:true }, { ex:"e_hip", time:30, sides:true }, { ex:"e_glute", time:30, sides:true },
+    { ex:"e_ham", time:30, sides:true }, { ex:"e_add", time:30, sides:true }, { ex:"e_back", time:30 } ])
+];
+HOME_SNOW.wo.concat(HOME_SKI.wo, HOME_SNOW.slope, HOME_SKI.slope).forEach(function(w){ w.items.forEach(function(it){ it.name = HX[it.ex].name; }); });
 
-var SNOW = { tricks:TR, workouts:WO.filter(function(w){ return w.where === "neige"; }).concat(HOME_SNOW.wo), goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
+var SNOW = { tricks:TR, workouts:WO.filter(function(w){ return w.where === "neige"; }).concat(HOME_SNOW.slope, HOME_SNOW.wo), goals:LV.map(function(L){ return L.goal; }), ride:P.rideDay };
 var SKI = { tricks:P.ski.tricks, goals:P.ski.goals,
-  workouts:P.ski.workouts.concat(HOME_SKI.wo),
+  workouts:P.ski.workouts.concat(HOME_SKI.slope, HOME_SKI.wo),
   ride:P.rideDay.map(function(b){ var c = {}; for (var k in b) c[k] = b[k]; if (P.ski.rideText[b.name]) c.text = P.ski.rideText[b.name]; if (b.workout) c.workout = "sk_"+b.workout; return c; }) };
 var RIDE = P.rideDay;
 function isSki(){ return S.stance === "ski"; }
@@ -1546,10 +1595,8 @@ function nextTrick(){ for (var i=0;i<TR.length;i++){ var t = TR[i]; if (!mastere
 var LV_DARK = LV.map(function(L){ return L.color; }), LV_LIGHT = ["#086B53","#0A6CB5","#6B46E0","#C2410C","#C9184A"];
 // id, nom, couleurs des 5 niveaux
 var THEMES = [
-  ["auto","Auto"], ["night","Nuit",LV_DARK], ["black","Noir",LV_DARK], ["dusk","Crépuscule",LV_DARK], ["ice","Glacier",LV_DARK],
-  ["aurora","Aurore",["#5CF2A5","#5AD1FF","#BE97FF","#F79AE5","#FF7F9F"]], ["forest","Forêt",["#B8DE78","#7ED3C4","#E6C56A","#F59A5E","#F2797A"]],
-  ["light","Clair",LV_LIGHT], ["powder","Poudreuse",["#07627F","#1D54BE","#5B3FC4","#A3420B","#AD1C55"]],
-  ["sunrise","Lever de soleil",["#A92E4B","#A34700","#7A3AA8","#1F6078","#B01E1E"]], ["retro","Rétro 90s",["#AE0F61","#00695F","#6A2BD9","#B03E00","#1450BE"]]
+  ["auto","Auto"], ["night","Nuit",LV_DARK], ["black","Noir",LV_DARK],
+  ["dusk","Crépuscule",LV_DARK], ["ice","Glacier",LV_DARK], ["light","Clair",LV_LIGHT]
 ];
 var THM = {}; THEMES.forEach(function(x){ THM[x[0]] = x; });
 var mqLight = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
@@ -1711,9 +1758,10 @@ function lockBody(){
 
 /* ---------------- ACCUEIL ---------------- */
 function greeting(){ var h = new Date().getHours(); return h < 5 ? "Session de nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir"; }
-function todayWorkout(){
-  var d = new Date(), start = new Date(d.getFullYear(),0,0), doy = Math.floor((d-start)/864e5);
-  return WO[doy % WO.length];
+// les deux séances autour de la session, celle de l'heure en premier
+function slopeWorkouts(){
+  var w = (isSki() ? HOME_SKI : HOME_SNOW).slope.slice();
+  return new Date().getHours() >= 15 ? w.reverse() : w;
 }
 function wcard(w, extra){
   var inten = ""; for (var i=1;i<=3;i++) inten += '<i class="'+(i<=w.intensity?'on':'')+'"></i>';
@@ -1748,7 +1796,7 @@ function renderHome(){
   var xp = totalXp(), l = playerLevel(xp), lv = LV[l], nx = TH[l+1];
   setAccent(l);
   var pct = nx ? Math.min(100, (xp-TH[l])/(nx-TH[l])*100) : 100;
-  var st = streak(), t = nextTrick(), w = todayWorkout();
+  var st = streak(), t = nextTrick();
   var nm = TR.filter(function(x){ return mastered(x.id); }).length;
   var strip = LV.map(function(L){
     var all = TR.filter(function(x){ return x.level===L.id; }), m = all.filter(function(x){ return mastered(x.id); }).length;
@@ -1774,7 +1822,7 @@ function renderHome(){
     '</section>'+
     '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
-    '<section class="section"><div class="rowhead"><h2 class="h2">Séance du jour</h2><button class="link" data-tab="workouts">Toutes</button></div>'+wcard(w)+'</section>'+
+    '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+slopeWorkouts().map(function(w){ return wcard(w); }).join("")+'</div></section>'+
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
       '<div class="stat"><b>'+mySessions().length+'</b><span>Séances terminées</span></div>'+
@@ -2168,7 +2216,9 @@ function hxFig(x, small){
 }
 function renderMaison(){
   var H = isSki() ? HOME_SKI : HOME_SNOW;
-  $("#p-maison").innerHTML = '<h2 class="h2">Séances</h2><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
+  $("#p-maison").innerHTML = '<h2 class="h2 hx-t">Séances<svg viewBox="0 0 24 28" width="26" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+(isSki() ? "Ski" : "Snowboard")+'">'+
+      (isSki() ? '<g transform="rotate(18 12 14)"><path d="M10 25V6.2C10 4 9.3 2.8 7.6 2.2M15.6 25V6.2c0-2.2-.7-3.4-2.4-4"/><path d="M8.4 15.5h3.2M14 15.5h3.2"/></g>'
+        : '<g transform="rotate(18 12 14)"><rect x="8" y="2" width="8" height="24" rx="4"/><path d="M9.6 9.8h4.8M9.6 18.2h4.8"/></g>')+'</svg></h2><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
     '<div class="wlist">'+H.wo.map(function(w){ return wcard(w); }).join("")+'</div>'+
     H.cats.map(function(c){
       return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+H.ex.filter(function(x){ return x.cat === c[0]; }).map(function(x){
@@ -2276,7 +2326,7 @@ function renderPlayer(){
     : '<button class="ctl main txt" data-pl="next">'+I.check.replace('<svg','<svg style="width:24px;height:24px"')+'Fait</button>';
   p.innerHTML = '<div class="pl">'+top+'<div class="segs" aria-hidden="true">'+segs+'</div>'+
     '<div class="pl-main"><span class="pl-count">Exercice '+(PL.i+1)+' sur '+PL.steps.length+'</span>'+
-    '<h2 class="pl-name">'+esc(st.name)+'</h2>'+(st.side?'<span class="side">'+esc(st.side)+'</span>':'')+(st.ex?'<div class="pl-fig">'+hxFig(HX[st.ex], true)+'</div>':'')+body+
+    '<h2 class="pl-name">'+esc(st.name)+'</h2>'+(st.side?'<span class="side">'+esc(st.side)+'</span>':'')+(st.ex?'<div class="pl-fig">'+hxFig(HX[st.ex], true)+'</div>':'')+(st.ex && HX[st.ex].cue ? '<p class="muted pl-cue">'+esc(HX[st.ex].cue)+'</p>' : '')+body+
     '<p class="pl-next">'+nextTxt+'</p></div>'+
     '<div class="controls"><button class="ctl" data-pl="prev" aria-label="Exercice précédent"'+(PL.i===0?' disabled':'')+'>'+I.prev+'</button>'+mainBtn+
     '<button class="ctl" data-pl="skip" aria-label="Exercice suivant">'+I.next+'</button></div></div>';
