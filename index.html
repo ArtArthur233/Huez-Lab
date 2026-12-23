@@ -2096,7 +2096,7 @@ function condSpotHtml(spot, d, si){
 }
 function renderCond(){
   setAccent(playerLevel(totalXp()));
-  var head = '<h1 class="h1">Conditions</h1><p class="muted" style="margin:8px 0 0">Neige au sol, météo passée et à venir, tronçon par tronçon, du bas au sommet.</p>';
+  var head = '<h1 class="h1">Conditions</h1>';
   var bar = '<div class="cd-top"><span class="muted tiny">'+(COND.busy ? "Mise à jour…" : COND.at ? "Mis à jour à "+new Date(COND.at).getHours()+"h"+phPad(new Date(COND.at).getMinutes()) : "")+'</span><button class="link" data-cond-refresh aria-label="Actualiser maintenant">'+(COND.busy ? '' : 'Actualiser')+'</button></div>';
   var body;
   if (COND.data) {
