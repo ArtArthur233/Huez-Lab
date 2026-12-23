@@ -1,0 +1,6 @@
+// Courbes de mouvement.
+// Interpolation monotone (Fritsch-Carlson) : pas d'arrêt entre deux clés, pas de dépassement.
+export function K(t, k) { const n = k.length; if (t <= k[0][0]) return k[0][1]; if (t >= k[n - 1][0]) return k[n - 1][1]; let i = 0; while (t > k[i + 1][0]) i++; const d = j => (k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0]), m = j => { if (j <= 0 || j >= n - 1) return 0; const a = d(j - 1), b = d(j); if (a * b <= 0) return 0; const h0 = k[j][0] - k[j - 1][0], h1 = k[j + 1][0] - k[j][0], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0; return (w1 + w2) / (w1 / a + w2 / b); }, h = k[i + 1][0] - k[i][0], s = (t - k[i][0]) / h, s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * k[i][1] + (s3 - 2 * s2 + s) * h * m(i) + (3 * s2 - 2 * s3) * k[i + 1][1] + (s3 - s2) * h * m(i + 1); }
+export const K3 = (t, k) => [0, 1, 2].map(i => K(t, k.map(a => [a[0], a[1][i]])));
+// C({ yaw: [[t, v], …], lean: 20, handL: [[t, [x, y, z]], …] }) : pose complète en fonction du temps
+export const C = o => t => { const r = {}; for (const k in o) { const v = o[k]; r[k] = !Array.isArray(v) ? (v && typeof v === "object" ? C(v)(t) : v) : !Array.isArray(v[0]) ? v : Array.isArray(v[0][1]) ? K3(t, v) : K(t, v); } return r; };

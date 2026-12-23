@@ -15,7 +15,7 @@ let kind = "kicker", base = null, FE = 0; export function setScene(k) { kind = k
 const at = (t, x) => { const f = (x - X0) / DX, i = Math.max(0, Math.min(t.length - 2, Math.floor(f))); return t[i] + (t[i + 1] - t[i]) * (f - i); };
 export const LIPS = 0.47, KH = 4 * LIPS / 2;
 const kick = x => kind !== "kicker" || x < -4 ? 0 : LIPS * (x + 4) ** 2 / 8 + 0.03 * (x + 4);
-export const slope = x => { const f = q => at(base, q) + (x < 0.4 ? kick(Math.min(q, 0.6)) : 0) + mod(q, 0, true); return Math.atan((f(x + 0.25) - f(x - 0.25)) / 0.5); };
+export const slope = x => { if (MOD[kind] && x > -0.3) return Math.atan(FLAT); const f = q => at(base, q) + (x < 0.4 ? kick(Math.min(q, 0.6)) : 0) + mod(q, 0, true); return Math.atan((f(x + 0.25) - f(x - 0.25)) / 0.5); };
 // box et rail : petite rampe de neige puis module, parallèles à la pente
 function mod(x, z, smooth) { const m = MOD[kind]; if (!m) return 0; const w = 1 - S(0.55, 1.1, Math.abs(z)), r = x > -2 && x < 0 ? m.h * 0.92 * S(-2, -0.25, x) * w : 0; if (smooth) return x < -0.3 ? r : m.h * 0.92 * (x < m.len ? 1 : 0); if (x >= 0 && x <= m.len && Math.abs(z) <= m.w) return m.h; return x > -0.12 && x < 0 ? r * -x / 0.12 : r; }
 const snowY = (x, z) => at(base, x) + kick(Math.min(x, 0)) * (1 - S(1.5, 2.5, Math.abs(z))) * (x < 0 ? 1 : 1 - S(0, 0.06, x)) + (MOD[kind] && x < 0 ? mod(x, z) : 0);

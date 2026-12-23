@@ -13,7 +13,7 @@ const flex = (e, s, n, t) => { const a = Math.abs(s), o = Math.max(0, a - e.free
 function ik(a, b, l1, l2, pole) { const d = b.clone().sub(a); let L = d.length(); const m = (l1 + l2) * 0.998; const gap = Math.max(0, L - m); if (gap) { b.copy(a).addScaledVector(d, m / L); L = m; } const u = d.normalize(), h = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(), c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L); return { j: a.clone().addScaledVector(u, l1 * c).addScaledVector(h, l1 * Math.sqrt(Math.max(0, 1 - c * c))), gap }; }
 
 /* pose : yaw/tilt/pitch/roll du matériel, chest = cap du buste, gaze = cap du regard, hipH = hauteur du bassin au-dessus des chevilles… */
-const DEF = { yaw: 0, tilt: 0, pitch: 0, roll: 0, bendN: 0, bendT: 0, hipH: 0.68, hipF: 0, hipA: 0, lean: 24, side: 0, chest: 0, gaze: 0, look: -8, wide: 0.15, L: null, R: null, handL: [0.3, -0.3, 0.3], handR: [0.3, -0.3, 0.3], grab: 0, poleUp: 0 };
+const DEF = { yaw: 0, tilt: 0, pitch: 0, roll: 0, bendN: 0, bendT: 0, hipH: 0.68, hipF: 0, hipA: 0, lean: 24, side: 0, chest: 0, gaze: 0, look: -8, wide: 0.15, L: null, R: null, handL: [0.3, -0.3, 0.3], handR: [0.3, -0.3, 0.3], grab: 0, grabHand: "R", grabPos: [-0.13, 0.01, 0.06], poleUp: 0, pivot: 0, z: 0 };
 export function solve(kind, pose, fixed) {
   const p = Object.assign({}, DEF, pose), snow = kind === "snow", s = { p, L: {}, R: {} };
   const eq = mul(rz(p.tilt), ry(p.yaw)), up = Y.clone().applyQuaternion(rz(p.tilt * 0.8)); s.board = mul(eq, rz(p.pitch), rx(p.roll));
@@ -30,8 +30,8 @@ export function solve(kind, pose, fixed) {
   for (const k of ["L", "R"]) { const S = s[k], sg = S.sg;
     S.hip = V(0, -0.02, sg * D.hip).applyQuaternion(q1).add(s.pelvis); const kn = ik(S.hip, S.ankle, D.thigh, D.shin, V(1, 0.1, snow ? sg * 0.16 : sg * 0.05).applyQuaternion(S.fq)); S.knee = kn.j; s.gap = Math.max(s.gap, kn.gap);
     S.sh = V(0, 0, sg * D.sh).applyQuaternion(q3).add(s.chest); const h = k === "L" ? p.handL : p.handR; S.hand = V(h[0], h[1], sg * h[2]).applyQuaternion(yq).add(s.chest);
-    if (k === "R" && p.grab > 0) { s.grabAt = V(-0.13, 0.01, 0.06).applyQuaternion(S.eqq).add(S.eqp); const dir = s.grabAt.clone().sub(S.sh).normalize(), w = s.grabAt.clone().addScaledVector(dir, -D.palm); S.hand.lerp(w, p.grab); }
-    const el = ik(S.sh, S.hand, D.upper, D.fore, V(-0.55, -0.6, sg * 0.75).applyQuaternion(yq)); S.elbow = el.j; if (k === "R" && p.grab > 0.95) s.grabGap = el.gap;
+    if (k === p.grabHand && p.grab > 0) { s.grabAt = V(...p.grabPos).applyQuaternion(S.eqq).add(S.eqp); const dir = s.grabAt.clone().sub(S.sh).normalize(), w = s.grabAt.clone().addScaledVector(dir, -D.palm); S.hand.lerp(w, p.grab); }
+    const el = ik(S.sh, S.hand, D.upper, D.fore, V(-0.55, -0.6, sg * 0.75).applyQuaternion(yq)); S.elbow = el.j; if (k === p.grabHand && p.grab > 0.95) s.grabGap = el.gap;
     S.fdir = S.hand.clone().sub(S.elbow).normalize(); S.hq = mul(tq, ry(p.chest)); }
   const c = V(0, 0, 0).addScaledVector(s.pelvis, 0.3).addScaledVector(s.chest, 0.34).addScaledVector(s.head, 0.08); for (const k of ["L", "R"]) c.addScaledVector(s[k].knee, 0.07).addScaledVector(s[k].ankle, 0.07); s.com = c; return s;
 }

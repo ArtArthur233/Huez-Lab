@@ -1,8 +1,8 @@
 // Les tricks : t = 0 au décollage, T = durée en l'air (s). Chaque courbe passe par les valeurs relevées sur la vidéo de référence.
-// Interpolation monotone (Fritsch-Carlson) : pas d'arrêt entre deux clés, pas de dépassement.
-export function K(t, k) { const n = k.length; if (t <= k[0][0]) return k[0][1]; if (t >= k[n - 1][0]) return k[n - 1][1]; let i = 0; while (t > k[i + 1][0]) i++; const d = j => (k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0]), m = j => { if (j <= 0 || j >= n - 1) return 0; const a = d(j - 1), b = d(j); if (a * b <= 0) return 0; const h0 = k[j][0] - k[j - 1][0], h1 = k[j + 1][0] - k[j][0], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0; return (w1 + w2) / (w1 / a + w2 / b); }, h = k[i + 1][0] - k[i][0], s = (t - k[i][0]) / h, s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * k[i][1] + (s3 - 2 * s2 + s) * h * m(i) + (3 * s2 - 2 * s3) * k[i + 1][1] + (s3 - s2) * h * m(i + 1); }
-const K3 = (t, k) => [0, 1, 2].map(i => K(t, k.map(a => [a[0], a[1][i]])));
-export const TRICKS = {
+import { K, K3 } from "./keys.js";
+import { SNOW } from "./snow.js";
+export { K };
+export const TRICKS = { ...SNOW,
   // Référence : Snowboard Addiction, « How To Frontside 180 On Park Jumps », ralenti de profil de 1:11 à 1:18.
   fs180kicker: { kind: "snow", scene: "kicker", v: 6.5, air: [[0, 1.2]], ghosts: [0.0, 0.27, 0.54, 0.84, 1.2], cues: [
     { t: -0.8, txt: "Arme les épaules", m: ["obliques", "épaules"], a: [["buste", -60, -165]] }, { t: -0.36, txt: "Lance les épaules", m: ["obliques", "épaules"], a: [["buste", -120, 0]] },
