@@ -2119,7 +2119,7 @@ function renderCond(){
 var DAY = { i:0, t:"", h:null }, DAYH = {};
 function dayUrl(s){
   return "https://api.open-meteo.com/v1/forecast?latitude="+s.lat+"&longitude="+s.lon+"&elevation="+s.alt+
-    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,visibility,cloud_cover,wind_speed_10m,wind_gusts_10m,freezing_level_height,snow_depth,weather_code"+
+    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,visibility,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code"+
     "&timezone=Europe%2FParis&past_days=7&forecast_days=9";
 }
 function openDay(i, t){
@@ -2148,8 +2148,7 @@ var CHARTS = [
   { id:"prob", n:"Risque de précipitations", lo:0, hi:100, f:function(v){ return Math.round(v)+" %"; }, s:[{ k:"precipitation_probability", n:"Risque", c:C1 }] },
   { id:"vis", n:"Visibilité", lo:0, min:5, f:function(v){ return (v < 10 ? nf1(v) : Math.round(v))+" km"; }, s:[{ k:"_vis", n:"Visibilité", c:C1 }] },
   { id:"wind", n:"Vent", ax:function(v){ return Math.round(v); }, lo:0, min:20, f:function(v){ return Math.round(v)+" km/h"; }, s:[{ k:"wind_speed_10m", n:"Vent", c:C1 }, { k:"wind_gusts_10m", n:"Rafales", c:C2 }] },
-  { id:"cloud", n:"Nuages", lo:0, hi:100, f:function(v){ return Math.round(v)+" %"; }, s:[{ k:"cloud_cover", n:"Ciel couvert", c:C1 }] },
-  { id:"iso", n:"Altitude du 0 °C", min:400, f:function(v){ return Math.round(v/50)*50+" m"; }, s:[{ k:"freezing_level_height", n:"Isotherme 0 °C", c:C1 }] }
+  { id:"cloud", n:"Nuages", lo:0, hi:100, f:function(v){ return Math.round(v)+" %"; }, s:[{ k:"cloud_cover", n:"Ciel couvert", c:C1 }] }
 ];
 var CW = 340, CH = 132, CL0 = 44, CR = 8, CT = 10, CB = 20;
 function dayHours(){
@@ -2157,7 +2156,7 @@ function dayHours(){
   var ks = []; d.time.forEach(function(t, k){ if (t.slice(0,10) === DAY.t) ks.push(k); });
   var o = { h: ks.map(function(k){ return +d.time[k].slice(11,13); }) };
   var pick = function(n){ return ks.map(function(k){ var v = d[n] && d[n][k]; return v == null ? null : +v; }); };
-  ["temperature_2m","apparent_temperature","precipitation_probability","snowfall","cloud_cover","wind_speed_10m","wind_gusts_10m","freezing_level_height","weather_code"].forEach(function(n){ o[n] = pick(n); });
+  ["temperature_2m","apparent_temperature","precipitation_probability","snowfall","cloud_cover","wind_speed_10m","wind_gusts_10m","weather_code"].forEach(function(n){ o[n] = pick(n); });
   var r = pick("rain"), sh = pick("showers");
   o._rain = r.map(function(v, k){ return v == null && sh[k] == null ? null : (v||0) + (sh[k]||0); });
   o._vis = pick("visibility").map(function(v){ return v == null ? null : v/1000; });
