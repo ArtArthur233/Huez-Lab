@@ -477,10 +477,6 @@ textarea:focus{outline:none;border-color:var(--lv)}
   .node.next .dot::after{display:none}
 }
 /* ---------- webcams ---------- */
-.camframe{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;background:#0B1020;border:1px solid var(--line);aspect-ratio:16/9}
-.camframe.big{margin-top:18px;border-color:color-mix(in srgb,var(--lv) 45%,transparent)}
-.camframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.camgrid{display:grid;gap:10px}
 .phcam{margin-top:18px;padding:14px 12px 12px;border-radius:24px;background:linear-gradient(180deg,rgba(238,242,255,.06),rgba(238,242,255,.02));border:1px solid var(--line-2,rgba(238,242,255,.16));box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .phcam+.phcam{margin-top:22px}
 .phhead{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
@@ -512,29 +508,7 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .phstatus{margin-top:8px;font-size:14px;color:var(--frost);min-height:20px}
 .phstatus.ok{color:var(--snow);font-weight:600}
 .phstatus.err{color:#FF8A8D}
-.camfsbtn{position:absolute;right:8px;bottom:8px;z-index:2;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(6,9,20,.72);color:#EEF2FF;border:1px solid rgba(238,242,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.camfsbtn svg{width:22px;height:22px}
-.camfs{position:fixed;inset:0;z-index:75;display:none;background:#000;align-items:center;justify-content:center}
-.camfs.show{display:flex}
-.camstage{position:relative;overflow:hidden;width:100vw;height:56.25vw;max-height:100vh;max-height:100dvh;max-width:177.78vh;max-width:177.78dvh}
-.camstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;transform-origin:0 0;will-change:transform}
 .camtouch{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab}
-.camtools{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:20px;background:rgba(6,9,20,.72);border:1px solid rgba(238,242,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:2}
-.camtools button{min-width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#EEF2FF;font-weight:700;font-size:15px;padding:0 10px}
-.camtools button svg{width:20px;height:20px}
-.camtools .lvl{min-width:56px;font-variant-numeric:tabular-nums}
-.camtools .mode{background:rgba(238,242,255,.1)}
-.camtools .mode.on{background:var(--lv,#7CE0C3);color:#060914}
-.camfsclose{z-index:3;position:absolute;top:calc(var(--sat) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(6,9,20,.72);color:#EEF2FF;border:1px solid rgba(238,242,255,.25)}
-.camfsclose svg{width:22px;height:22px}
-.camgrid .camframe{margin-top:0}
-.camhero{display:flex;align-items:center;gap:14px;margin-top:18px;padding:18px;border-radius:22px;text-decoration:none;color:var(--snow);background:linear-gradient(150deg,color-mix(in srgb,var(--lv) 28%,var(--slope)),var(--slope));border:1px solid color-mix(in srgb,var(--lv) 45%,transparent)}
-.camhero .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(7,10,24,.55);color:var(--lv)}
-.camhero .ic svg{width:28px;height:28px}
-.camhero b{display:block;font-size:18px;line-height:1.2}
-.camhero span{display:block;color:var(--frost);font-size:14px;line-height:1.35;margin-top:3px}
-.camhero .go{margin-left:auto;flex:none;color:var(--lv)}
-.camhero .go svg{width:22px;height:22px}
 .cams{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .cams a{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border-radius:16px;background:var(--slope);border:1px solid var(--line);text-decoration:none;color:var(--snow)}
 .cams .alt{flex:none;width:64px;text-align:center;font-family:var(--display);font-weight:800;font-size:24px;line-height:.9;color:var(--lv)}
@@ -654,7 +628,6 @@ textarea:focus{outline:none;border-color:var(--lv)}
   <section id="dayw" class="overlay" role="dialog" aria-modal="true" aria-label="Météo du jour"></section>
   <section id="player" class="overlay" role="dialog" aria-modal="true" aria-label="Lecteur de séance"></section>
   <section id="onb" class="overlay" role="dialog" aria-modal="true" aria-label="Bienvenue"></section>
-  <div class="camfs" id="camfs" role="dialog" aria-modal="true" aria-label="Webcam en plein écran"></div>
   <div class="dlg" id="dlg" role="alertdialog" aria-modal="true"></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="grain" aria-hidden="true"></div>
@@ -1848,97 +1821,6 @@ var CAMS = [
   { n:"Les Jeux", alt:"2100", d:"Le secteur des Jeux.", u:CAM_OFF },
   { n:"Alpette", alt:"", d:"Côté Vaujany, dans le Grand Domaine.", u:CAM_OFF }
 ];
-var CAM_IDS = [233,630,351,663,234,353,352,703,2417];
-function camSrc(ids){ return "https://www.skaping.com/player/tv?id="+ids.join(",")+"&auto_quality=off&image_quality=720p&max_age=2h&show_logo=off&show_title=on"; }
-var FS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-function fsBtn(ids){ return '<button class="camfsbtn" data-camfs="'+ids+'" aria-label="Plein écran">'+FS_ICON+'</button>'; }
-function openCamFs(ids){
-  var o = $("#camfs");
-  o.innerHTML = '<div class="camstage" id="camstage"><iframe id="camfsframe" src="'+camSrc(ids.split(",").map(Number))+'" title="Webcam en plein écran" allow="fullscreen" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe><div class="camtouch" id="camtouch"></div></div>'+
-    '<div class="camtools"><button data-camzoom="out" aria-label="Dézoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>'+
-    '<button data-camzoom="reset" class="lvl" id="camlvl" aria-label="Revenir à l\'image entière">1×</button>'+
-    '<button data-camzoom="in" aria-label="Zoomer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'+
-    '<button data-camzoom="mode" class="mode on" id="cammode" aria-pressed="true">Zoom</button></div>'+
-    '<button class="camfsclose" data-camfs-close aria-label="Fermer le plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  o.classList.add("show"); document.body.classList.add("locked");
-  ZM = { k:1, x:0, y:0, on:true }; applyZoom(); bindZoom();
-  try { if (o.requestFullscreen) o.requestFullscreen().catch(function(){}); else if (o.webkitRequestFullscreen) o.webkitRequestFullscreen(); } catch(e){}
-}
-/* zoom libre : pincer, glisser, double-tape */
-var ZM = { k:1, x:0, y:0, on:true };
-function stageBox(){ var st = $("#camstage"); return st ? st.getBoundingClientRect() : { width:1, height:1, left:0, top:0 }; }
-function clampZoom(){
-  var b = stageBox();
-  ZM.k = Math.max(1, Math.min(8, ZM.k));
-  ZM.x = Math.min(0, Math.max(b.width - b.width*ZM.k, ZM.x));
-  ZM.y = Math.min(0, Math.max(b.height - b.height*ZM.k, ZM.y));
-}
-function applyZoom(){
-  clampZoom();
-  var f = $("#camfsframe"); if (f) f.style.transform = "translate("+ZM.x+"px,"+ZM.y+"px) scale("+ZM.k+")";
-  var l = $("#camlvl"); if (l) l.textContent = (Math.round(ZM.k*10)/10).toString().replace(".",",")+"×";
-}
-function zoomAt(k2, cx, cy){ // cx, cy : point dans la scène qui reste fixe
-  var r = k2 / ZM.k; ZM.x = cx - (cx - ZM.x)*r; ZM.y = cy - (cy - ZM.y)*r; ZM.k = k2; applyZoom();
-}
-function bindZoom(){
-  var t = $("#camtouch"); if (!t) return;
-  var pts = {}, start = null, lastTap = 0;
-  function local(e){ var b = stageBox(); return { x:e.clientX - b.left, y:e.clientY - b.top }; }
-  function snap(){
-    var ids = Object.keys(pts);
-    if (ids.length >= 2) {
-      var a = pts[ids[0]], c = pts[ids[1]];
-      start = { d: Math.hypot(a.x-c.x, a.y-c.y) || 1, mx:(a.x+c.x)/2, my:(a.y+c.y)/2, k:ZM.k, x:ZM.x, y:ZM.y };
-    } else if (ids.length === 1) {
-      var p = pts[ids[0]]; start = { px:p.x, py:p.y, x:ZM.x, y:ZM.y };
-    } else start = null;
-  }
-  t.addEventListener("pointerdown", function(e){
-    e.preventDefault(); try { t.setPointerCapture(e.pointerId); } catch(_){}
-    pts[e.pointerId] = local(e); snap();
-    if (Object.keys(pts).length === 1) {
-      var now = Date.now(), p = pts[e.pointerId];
-      if (now - lastTap < 300) { zoomAt(ZM.k > 1.05 ? 1 : 2.5, p.x, p.y); lastTap = 0; }
-      else lastTap = now;
-    }
-  });
-  t.addEventListener("pointermove", function(e){
-    if (!pts[e.pointerId] || !start) return;
-    pts[e.pointerId] = local(e);
-    var ids = Object.keys(pts);
-    if (ids.length >= 2 && start.d) {
-      var a = pts[ids[0]], c = pts[ids[1]];
-      var d = Math.hypot(a.x-c.x, a.y-c.y), mx = (a.x+c.x)/2, my = (a.y+c.y)/2;
-      var k2 = Math.max(1, Math.min(8, start.k * d / start.d)), r = k2 / start.k;
-      ZM.k = k2; ZM.x = mx - (start.mx - start.x)*r; ZM.y = my - (start.my - start.y)*r; applyZoom();
-    } else if (ids.length === 1 && start.px != null) {
-      var p = pts[ids[0]]; ZM.x = start.x + (p.x - start.px); ZM.y = start.y + (p.y - start.py); applyZoom();
-    }
-  });
-  function up(e){ delete pts[e.pointerId]; snap(); }
-  t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
-  t.addEventListener("wheel", function(e){ e.preventDefault(); var p = local(e); zoomAt(Math.max(1, Math.min(8, ZM.k * (e.deltaY < 0 ? 1.15 : 1/1.15))), p.x, p.y); }, { passive:false });
-}
-function camZoomBtn(a){
-  var b = stageBox();
-  if (a === "in") zoomAt(Math.min(8, ZM.k*1.5), b.width/2, b.height/2);
-  else if (a === "out") zoomAt(Math.max(1, ZM.k/1.5), b.width/2, b.height/2);
-  else if (a === "reset") { ZM.k = 1; ZM.x = 0; ZM.y = 0; applyZoom(); }
-  else if (a === "mode") {
-    ZM.on = !ZM.on;
-    var m = $("#cammode"), t = $("#camtouch");
-    if (t) t.style.display = ZM.on ? "" : "none";
-    if (m) { m.classList.toggle("on", ZM.on); m.setAttribute("aria-pressed", ZM.on); m.textContent = ZM.on ? "Zoom" : "Lecteur"; }
-    if (ZM.on) toast("Pince ou double-tape pour zoomer"); else toast("Tu peux utiliser le lecteur de la cam");
-  }
-}
-window.addEventListener("resize", function(){ if ($("#camfs").classList.contains("show")) applyZoom(); });
-function closeCamFs(){
-  var o = $("#camfs"); o.classList.remove("show"); o.innerHTML = ""; lockBody();
-  try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(e){}
-}
-document.addEventListener("fullscreenchange", function(){ if (!document.fullscreenElement && $("#camfs").classList.contains("show")) closeCamFs(); });
 
 /* ---------------- PHOTOS DES WEBCAMS (date + heure au choix) ---------------- */
 // Les caméras Skaping déposent leurs panoramas ici : /{station}/{camera}/{AAAA}/{MM}/{JJ}/large/{HH-MM}.jpg
@@ -2096,10 +1978,8 @@ function photosInit(){
 
 function renderCams(){
   setAccent(playerLevel(totalXp()));
-  $("#p-cams").innerHTML = '<h1 class="h1">Webcams</h1><p class="muted" style="margin:8px 0 0">Alpe d\'Huez : regarde la neige et la visibilité avant de monter.</p>'+
-    '<div class="camframe big"><iframe src="'+camSrc(CAM_IDS)+'" title="Toutes les webcams de l\'Alpe d\'Huez" allow="fullscreen" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'+fsBtn(CAM_IDS.join(","))+'</div>'+
-    '<p class="muted small" style="margin-top:8px">Toutes les caméras à la suite. Le bouton en bas à droite met la cam en plein écran : tourne ton téléphone pour la voir en grand.</p>'+
-    '<h2 class="h2" style="margin-top:30px">Caméra par caméra</h2><p class="muted small" style="margin:-4px 0 0">Pour chaque cam, la photo panoramique au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
+  $("#p-cams").innerHTML = '<h1 class="h1">Webcams</h1>'+
+    '<h2 class="h2" style="margin-top:18px">Caméra par caméra</h2><p class="muted small" style="margin:-4px 0 0">Pour chaque cam, la photo panoramique au jour et à l\'heure de ton choix. Elle ne bouge pas : glisse pour tourner, pince pour zoomer.</p>'+
     photosHtml()+
     '<p class="camnote">Images fournies par la station de l\'Alpe d\'Huez (Skaping).</p>';
 }
@@ -2501,14 +2381,11 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-where"))) { UI.where = a; return renderWorkouts(); }
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
-  if ((a = el.getAttribute("data-camfs"))) return openCamFs(a);
   if ((a = el.getAttribute("data-day"))) { a = a.split("|"); return openDay(+a[0], a[1]); }
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
   if (el.hasAttribute("data-day-close")) return closeDay();
   if (el.hasAttribute("data-day-retry")) return dayLoad();
   if (el.hasAttribute("data-cond-refresh")) return condLoad(true);
-  if (el.hasAttribute("data-camfs-close")) return closeCamFs();
-  if ((a = el.getAttribute("data-camzoom"))) return camZoomBtn(a);
   if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
   if ((a = el.getAttribute("data-phz"))) { var zi = +el.getAttribute("data-i"), zs = phState(zi), bb = phBox(zi); if (a === "in") return phZoomAt(zi, zs.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(zi, zs.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(zi); if (a === "fs") return phToggleFs(zi); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
@@ -2556,7 +2433,6 @@ document.addEventListener("input", function(e){
 });
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
-  if ($("#camfs").classList.contains("show")) { closeCamFs(); return; }
   if (PH_FS >= 0) { phToggleFs(PH_FS); return; }
   if ($("#dlg").classList.contains("show")) { $("#dlg").classList.remove("show"); return; }
   if ($("#dayw").classList.contains("open")) return closeDay();
