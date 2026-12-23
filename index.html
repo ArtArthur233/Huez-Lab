@@ -1736,11 +1736,6 @@ function lockBody(){
 }
 
 /* ---------------- ACCUEIL ---------------- */
-// les deux séances autour de la session, celle de l'heure en premier
-function slopeWorkouts(){
-  var w = (isSki() ? HOME_SKI : HOME_SNOW).slope.slice();
-  return new Date().getHours() >= 15 ? w.reverse() : w;
-}
 function wcard(w, extra){
   var inten = ""; for (var i=1;i<=3;i++) inten += '<i class="'+(i<=w.intensity?'on':'')+'"></i>';
   return '<button class="wcard" data-workout="'+w.id+'" aria-label="Lancer la séance '+esc(w.name)+'">'+
@@ -1789,7 +1784,7 @@ function renderHome(){
   $("#today").innerHTML =
     '<section class="section"><div class="rowhead"><h2 class="h2">Prochain trick</h2><button class="link" data-sub="path">Parcours</button></div>'+nextHtml+'</section>'+
     rideDayHtml(t)+
-    '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+slopeWorkouts().map(function(w){ return wcard(w); }).join("")+'</div></section>'+
+    '<section class="section"><div class="rowhead"><h2 class="h2">Échauffement et étirements</h2><button class="link" data-tab="workouts">Toutes</button></div><div class="wlist">'+(isSki() ? HOME_SKI : HOME_SNOW).slope.map(function(w){ return wcard(w); }).join("")+'</div></section>'+
     '<section class="section"><h2 class="h2">Ta saison</h2><div class="stats">'+
       '<div class="stat"><b>'+nm+'<small>/'+TR.length+'</small></b><span>Tricks maîtrisés</span></div>'+
       '<div class="stat"><b>'+mySessions().length+'</b><span>Séances terminées</span></div>'+
