@@ -369,6 +369,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .steps li::after{content:"";position:absolute;left:14.5px;top:32px;bottom:2px;width:1px;background:var(--line-2)}
 .steps li:last-child{padding-bottom:0}
 .steps li:last-child::after{display:none}
+.tuto{margin-top:18px}.tuto .link{color:var(--lv);font-size:inherit;padding:0;min-height:0;text-align:left}.tuto .ish{display:inline-block;width:19px;height:19px;vertical-align:-3px;color:var(--lv)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--slope);font-size:15.5px;line-height:1.4}
 .list li svg{flex:none;width:20px;height:20px;margin-top:1px}
@@ -2992,6 +2993,16 @@ function upStart(){
 }
 
 /* ---------------- PROFIL ---------------- */
+/* tuto d'ajout à l'écran d'accueil : le code d'abord, car le navigateur et l'app installée ne partagent pas leurs données */
+function homeHtml(){
+  var share = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.8 12 3l4 3.8"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>';
+  var steps = /Android/i.test(navigator.userAgent) ?
+    ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b>", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis valide"] :
+    ["Ouvre Huez Lab dans Safari", "Touche <b>Partager</b> "+share+", ou <b>•••</b> puis <b>Partager</b>", "Descends et choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>"];
+  steps.unshift('<button class="link" data-backup="out">Copie ton code de sauvegarde</button>');
+  steps.push("Ouvre l'app, touche <b>J'ai un code de sauvegarde</b> et colle‑le");
+  return '<section class="section"><h2 class="h2">Sur l\'écran d\'accueil</h2><ol class="steps tuto">'+steps.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol></section>';
+}
 function renderProfile(){
   var xp = totalXp(), l = playerLevel(xp); setAccent(l);
   var hist = mySessions().slice(-8).reverse();
@@ -3002,6 +3013,7 @@ function renderProfile(){
       [["regular","Snow regular"],["goofy","Snow goofy"],["ski","Ski"]].map(function(o){ return '<button data-stance="'+o[0]+'" aria-pressed="'+(S.stance===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div>'+
       '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+themeHtml()+
     '<section class="section"><h2 class="h2">Mise à jour</h2><p class="muted small" id="uptxt" style="margin:8px 0 12px">'+upText()+'</p><button class="btn ghost block" style="display:flex" data-update>Mettre à jour</button></section>'+
+    homeHtml()+
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
       return '<li><span class="dt"><b>'+f.d+'</b><span>'+f.m+'</span></span><span>'+esc(h.name)+'</span><span class="xp">+'+(+h.xp||0)+' XP</span></li>'; }).join("")+'</ul>'
       : '<div class="empty">Aucune séance pour l\'instant.</div>')+'</section>'+
