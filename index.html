@@ -55,7 +55,7 @@
   --tabh:64px;
   --vw:1vw;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation} /* pas de zoom au double tap */
 html{background:var(--out)}
 /* la page ne défile que verticalement : rien ne peut la tirer à gauche ou à droite */
 html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
@@ -3177,6 +3177,8 @@ function fillScreen(n){
 // vrai verrouillage portrait là où le navigateur l'accepte (Android, app installée) ; iOS le refuse
 phLock("portrait");
 window.addEventListener("orientationchange", turnSync);
+// certaines versions d'iOS zooment quand même au double tap hors des boutons
+document.addEventListener("dblclick", function(e){ e.preventDefault(); });
 var rzT; window.addEventListener("resize", rePage);
 function rePage(){ clearTimeout(rzT); rzT = setTimeout(function(){ var pg = $(".pager"); if (!pg || pg.clientWidth === pageW) return; pageW = pg.clientWidth; renderPath(); if (pageAt >= 0) pg.scrollLeft = pageAt*pageW; syncPages(); }, 150); }
 document.addEventListener("visibilitychange", function(){ if (document.hidden && PL && PL.running) { stopTimer(); updatePlayBtn(); } });
