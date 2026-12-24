@@ -86,13 +86,22 @@ svg{display:block}
     radial-gradient(60% 40% at 8% -6%, var(--ray2), transparent 60%),
     linear-gradient(200deg, var(--ray3) 0 18%, transparent 18.2% 100%);
 }
-/* ciel étoilé des thèmes sombres : fixe, derrière tout le contenu */
-[data-tone="dark"]{--sky:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M308 651h0M220 123h0M401 586h0M338 486h0M341 2h0M285 228h0M383 915h0M37 742h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M76 847h0M262 102h0M19 625h0M257 841h0M191 19h0M248 166h0M145 892h0M300 498h0M162 593h0M188 847h0M402 85h0M397 348h0M156 514h0M296 286h0M35 95h0M46 786h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M154 356h0M107 317h0M97 447h0M423 636h0M342 208h0M150 165h0M387 140h0M248 500h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M142 133h0M17 666h0M42 544h0M189 444h0M136 12h0M374 2h0M107 815h0M415 730h0M152 224h0M294 378h0M414 187h0M118 865h0M60 601h0M199 823h0M103 699h0M333 898h0M222 178h0M351 394h0M255 777h0M321 41h0M173 86h0M206 603h0M384 124h0M419 683h0M46 843h0M40 768h0M92 102h0M191 364h0M302 402h0M7 328h0M96 333h0M259 9h0M207 434h0M38 655h0M58 575h0M221 400h0M290 100h0M80 889h0M127 82h0M19 769h0M102 556h0M92 38h0M168 170h0M181 210h0M306 250h0M184 831h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M407 22h0M137 907h0M354 336h0M120 459h0M260 214h0M32 842h0M299 336h0M79 590h0M155 87h0M123 566h0M313 587h0M327 603h0M389 717h0M127 400h0M349 751h0M164 73h0M282 710h0M71 546h0M144 523h0M255 544h0M248 301h0M211 591h0M112 206h0M71 6h0M422 757h0M190 754h0M10 711h0M100 621h0M375 813h0M423 798h0M198 6h0M284 1h0M136 698h0M105 217h0M295 639h0M4 666h0M411 63h0M107 499h0M356 867h0M26 856h0M360 36h0M134 661h0M141 94h0M352 69h0M412 422h0M278 866h0M348 450h0M329 231h0M136 860h0M381 477h0M241 153h0M391 869h0M117 819h0M47 185h0M32 140h0M66 400h0M42 25h0M209 539h0M200 448h0M306 752h0M21 546h0M320 890h0M301 16h0M4 473h0M405 683h0M179 511h0M408 372h0M123 339h0M299 810h0M184 195h0M207 678h0M156 41h0M341 555h0M176 59h0M364 730h0M165 529h0M382 30h0M138 604h0M15 166h0M130 57h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E")}
-[data-tone="dark"] #app::after{
-  content:"";position:fixed;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:-1;pointer-events:none;
-  background:var(--sky) 50% 0/cover no-repeat;
+/* ciel étoilé des thèmes sombres : fixe, derrière tout le contenu. Cinq groupes d'étoiles mêlées, chacun à son rythme */
+[data-tone="dark"]{--s1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M308 651h0M285 228h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M262 102h0M145 892h0M397 348h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M97 447h0M248 500h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M189 444h0M152 224h0M199 823h0M255 777h0M419 683h0M302 402h0M38 655h0M127 82h0M181 210h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M260 214h0M123 566h0M349 751h0M255 544h0M422 757h0M423 798h0M295 639h0M26 856h0M412 422h0M381 477h0M32 140h0M306 752h0M405 683h0M184 195h0M364 730h0M130 57h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E");--s2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M220 123h0M383 915h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M19 625h0M300 498h0M156 514h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M423 636h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M136 12h0M294 378h0M103 699h0M321 41h0M46 843h0M7 328h0M58 575h0M19 769h0M306 250h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M407 22h0M32 842h0M313 587h0M164 73h0M248 301h0M190 754h0M198 6h0M4 666h0M360 36h0M278 866h0M241 153h0M66 400h0M21 546h0M179 511h0M207 678h0M165 529h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E");--s3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M401 586h0M37 742h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M257 841h0M162 593h0M296 286h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M342 208h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M142 133h0M374 2h0M414 187h0M333 898h0M173 86h0M40 768h0M96 333h0M221 400h0M102 556h0M184 831h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M137 907h0M299 336h0M327 603h0M282 710h0M211 591h0M10 711h0M284 1h0M411 63h0M134 661h0M348 450h0M391 869h0M42 25h0M320 890h0M408 372h0M156 41h0M382 30h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E");--s4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M338 486h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M191 19h0M188 847h0M35 95h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M154 356h0M150 165h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M17 666h0M107 815h0M118 865h0M222 178h0M206 603h0M92 102h0M259 9h0M290 100h0M92 38h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M354 336h0M79 590h0M389 717h0M71 546h0M112 206h0M100 621h0M136 698h0M107 499h0M141 94h0M329 231h0M117 819h0M209 539h0M301 16h0M123 339h0M341 555h0M138 604h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E");--s5:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 932' preserveAspectRatio='xMidYMin slice' stroke-linecap='round'%3E%3Cpath d='M341 2h0' stroke='%23fff' stroke-width='2.8' opacity='0.95'/%3E%3Cpath d='M76 847h0M248 166h0M402 85h0M46 786h0' stroke='%23dfe8ff' stroke-width='2' opacity='0.85'/%3E%3Cpath d='M107 317h0M387 140h0' stroke='%23ffe9cf' stroke-width='1.8' opacity='0.75'/%3E%3Cpath d='M42 544h0M415 730h0M60 601h0M351 394h0M384 124h0M191 364h0M207 434h0M80 889h0M168 170h0' stroke='%23fff' stroke-width='1.5' opacity='0.62'/%3E%3Cpath d='M120 459h0M155 87h0M127 400h0M144 523h0M71 6h0M375 813h0M105 217h0M356 867h0M352 69h0M136 860h0M47 185h0M200 448h0M4 473h0M299 810h0M176 59h0M15 166h0' stroke='%23dfe8ff' stroke-width='1.1' opacity='0.45'/%3E%3C/svg%3E");}
+.sky{display:none;position:fixed;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:-1;pointer-events:none}
+[data-tone="dark"] .sky{display:block}
+.sky i{position:absolute;inset:0;background:50% 0/cover no-repeat;animation:twinkle 8s ease-in-out infinite alternate}
+.sky i:nth-child(1){background-image:var(--s1);animation-duration:5s;animation-delay:-2s}
+.sky i:nth-child(2){background-image:var(--s2);animation-duration:6s;animation-delay:-5s}
+.sky i:nth-child(3){background-image:var(--s3);animation-duration:7s;animation-delay:-1s}
+.sky i:nth-child(4){background-image:var(--s4);animation-duration:6.5s;animation-delay:-9s}
+.sky i:nth-child(5){background-image:var(--s5);animation-duration:8s;animation-delay:-12s}
+@keyframes twinkle{from{opacity:1}to{opacity:.35}}
+body.locked .sky i{animation-play-state:paused}
+@supports selector(:has(*)){
+  [data-tone="dark"] .pane.extra{background:none}
+  [data-tone="dark"] :is(.pager,.subtabs):has(~ .pane.extra:not([hidden])){visibility:hidden}
 }
-[data-tone="dark"] .pane.extra{background:var(--sky) 50% 0/cover no-repeat var(--night)}
 .grain{
   position:fixed;inset:0;max-width:430px;margin:0 auto;pointer-events:none;z-index:60;opacity:.07;mix-blend-mode:screen;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -247,7 +256,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .pane.extra{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
 .pane[hidden]{display:none}
 .pane .chips{overscroll-behavior-x:contain}
-.pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.pathhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .lvsec{margin-top:30px}
 .lvsign{
   position:relative;display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;
@@ -707,6 +716,7 @@ html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;lef
 </head>
 <body>
 <div id="app">
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <main id="view" aria-live="polite"></main>
   <nav class="tabbar" aria-label="Navigation principale">
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Progression</button>
@@ -1887,7 +1897,7 @@ function renderPath(){
   var nt = nextTrick(), W = Math.max(280, box.clientWidth || 350), cx = W/2, amp = Math.min(92, W*.25);
   var chips = '<button class="chip" data-cat="all" aria-pressed="'+(UI.cat==="all")+'">Tout</button>' +
     Object.keys(CATS).map(function(k){ return '<button class="chip" data-cat="'+k+'" aria-pressed="'+(UI.cat===k)+'">'+catIcon(k)+esc(CATS[k].label)+'</button>'; }).join("");
-  var html = '<div class="pathhead"><h2 class="h2 hx-t">Parcours'+gearIcon()+'</h2><span class="muted small">'+
+  var html = '<div class="pathhead"><h1 class="h1 hx-t">Parcours'+gearIcon()+'</h1><span class="muted small">'+
     TR.filter(function(x){ return mastered(x.id); }).length+' / '+TR.length+' maîtrisés</span></div><div class="chips" role="group" aria-label="Filtrer par catégorie">'+chips+'</div>';
   var gi = 0, any = false;
   LV.forEach(function(L){
@@ -2218,7 +2228,7 @@ function gearIcon(ski){
 }
 function renderMaison(){
   var H = isSki() ? HOME_SKI : HOME_SNOW, st = streak();
-  $("#p-maison").innerHTML = '<div class="rowhead"><h2 class="h2 hx-t">Séances'+gearIcon()+'</h2><span class="streak'+(st ? '' : ' cold')+'" role="img" aria-label="Série de '+st+' jour'+(st > 1 ? 's' : '')+'">'+I.flame+st+' j</span></div><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
+  $("#p-maison").innerHTML = '<div class="pathhead"><h1 class="h1 hx-t">Séances'+gearIcon()+'</h1><span class="streak'+(st ? '' : ' cold')+'" role="img" aria-label="Série de '+st+' jour'+(st > 1 ? 's' : '')+'">'+I.flame+st+' j</span></div><p class="muted small" style="margin-top:6px">2 à 3 par semaine. Si ça fait mal, arrête.</p>'+
     '<div class="wlist">'+H.wo.map(function(w){ return wcard(w); }).join("")+'</div>'+
     H.cats.map(function(c){
       return '<section class="section"><h2 class="h2">'+c[1]+'</h2><div class="hxlist">'+H.ex.filter(function(x){ return x.cat === c[0]; }).map(function(x){
