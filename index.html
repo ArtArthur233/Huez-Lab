@@ -3092,6 +3092,32 @@ function goTab(t){
 // on revient dans l'app : c'est une ouverture, on actualise
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) condOpen(); });
 
+/* Barres du haut et du bas : ce qui passe derrière ne reçoit jamais le doigt.
+   iOS peut attribuer un appui à un élément voisin ou caché : on se fie à l'endroit réellement touché, et l'appui va à l'onglet. */
+var barAt = null; // point touché s'il est sur une barre
+function barHit(x, y){
+  if (PH_FS >= 0) return false; // webcam en plein écran : elle est devant les barres
+  return [".tabbar", ".subtabs"].some(function(s){
+    var b = $(s); if (!b || getComputedStyle(b).visibility === "hidden") return false;
+    var r = b.getBoundingClientRect(), fade = s === ".subtabs" ? 18 : 0; // bas dégradé : le contenu y reste visible
+    return x >= r.left+(TURN === -90 ? fade : 0) && x <= r.right-(TURN === 90 ? fade : 0) && y >= r.top && y <= r.bottom-(TURN ? 0 : fade);
+  });
+}
+["pointerdown","touchstart"].forEach(function(n){
+  document.addEventListener(n, function(e){
+    var p = e.changedTouches ? e.changedTouches[0] : e, on = p && barHit(p.clientX, p.clientY);
+    barAt = on ? { x:p.clientX, y:p.clientY, t:Date.now() } : null;
+    if (on && e.target.closest && e.target.closest(".pager,#extra")) e.stopPropagation(); // sans preventDefault : l'appui doit encore donner un clic
+  }, { capture:true, passive:true });
+});
+document.addEventListener("click", function(e){
+  var p = barAt; if (!p || !e.isTrusted || Date.now()-p.t > 1000) return; barAt = null;
+  if (!e.target.closest(".pager,#extra,.tabbar") || e.target.closest(".tab")) return;
+  e.stopPropagation(); e.preventDefault();
+  var hit = document.elementFromPoint(p.x, p.y), b = hit && hit.closest(".tab,.subseg button");
+  if (!b && $(".tabbar").contains(hit)) b = [].slice.call(document.querySelectorAll(".tab")).map(function(el){ var r = el.getBoundingClientRect(); return { el:el, d:Math.hypot(r.left+r.width/2-p.x, r.top+r.height/2-p.y) }; }).sort(function(m, n){ return m.d-n.d; })[0].el;
+  if (b) b.click();
+}, true);
 document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
   var a;
