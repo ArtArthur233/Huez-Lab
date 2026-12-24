@@ -746,8 +746,13 @@ html.turn-l #boot,html.turn-r #boot{height:100%}
 .tm>span{flex:1;min-width:0;overflow:hidden;background:radial-gradient(120% 70% at 88% -12%,var(--ray1),transparent 60%),var(--night)}
 .tm svg{width:100%;height:100%}
 /* l'heure et la batterie de l'iPhone sont toujours en blanc (réglage figé à l'ajout de l'icône) :
-   en thème clair, un ciel bleu en fondu derrière, sans bord net. iOS l'éclaircit avec son propre voile. */
-html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:linear-gradient(#001F7A 44%,rgba(0,31,122,.6) 57%,rgba(0,31,122,.24) 72%,rgba(0,31,122,.06) 88%,rgba(0,31,122,0));z-index:74;pointer-events:none}
+   en thème clair, le haut de chaque écran est un ciel qui s'éclaircit lentement jusqu'au fond de page. Pas de bande, donc pas de bord. */
+html.homeapp[data-tone="light"]{--ciel:linear-gradient(#5B8DE6,#86ABEC 52px,#B4CBF3 110px,#DAE5F9 180px,var(--night) 270px)}
+html.homeapp[data-tone="light"] #app{background:var(--ciel)}
+html.homeapp[data-tone="light"] #app::before{display:none}
+html.homeapp[data-tone="light"] :is(.overlay,.pane.extra){background:var(--ciel)}
+html.homeapp[data-tone="light"] :is(.subtabs,.sheet-top){background:var(--ciel);-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent);mask:linear-gradient(#000 calc(100% - 18px),transparent)}
+html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--ciel);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);z-index:74;pointer-events:none}
 </style>
 </head>
 <body>
