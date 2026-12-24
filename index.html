@@ -663,10 +663,8 @@ textarea:focus{outline:none;border-color:var(--lv)}
 .pathhead{flex-wrap:wrap;row-gap:4px}
 .lvsign .t{overflow-wrap:anywhere;font-size:clamp(26px,calc(9*var(--vw)),40px)}
 .lvsign>div{min-width:0}
-.anim3d{position:relative;border-radius:16px;overflow:hidden;background:#0B1020;aspect-ratio:680/380;margin-bottom:10px}
+.anim3d{position:relative;border-radius:16px;overflow:hidden;background:#0B1020;aspect-ratio:4/3;margin-bottom:10px}
 .anim3d video{display:block;width:100%;height:100%;object-fit:cover}
-.anim3d.v2{aspect-ratio:4/3}
-.anim3d-tag{position:absolute;top:8px;left:8px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;padding:5px 8px;border-radius:999px;background:rgba(11,16,32,.7);color:#EEF2FF;border:1px solid rgba(238,242,255,.18)}
 /* app ouverte depuis l'écran d'accueil : iOS floute le haut de page un peu au-delà de la barre d'état, on commence dessous */
 html.homeapp{--edge:24px}
 /* ouverte debout, iOS lui donne une fenêtre trop courte de la hauteur de la barre d'état et laisse une bande vide en bas ;
@@ -804,13 +802,13 @@ window.PROGRAM = {
     // ───── NIVEAU 0 — FONDATIONS
     { id: "stance", level: 0, cat: "base", name: "Position athlétique", xp: 20, prereq: [],
       desc: "Genoux fléchis, poids centré, épaules alignées avec la planche. La base de tout.",
-      steps: ["Pieds dans les fixations, genoux et chevilles fléchis", "Poids réparti 50/50 entre les deux pieds", "Bras détendus, regard vers l'avant", "Glisse tout droit sur une pente douce en gardant la planche à plat"],
+      steps: ["Fléchis les genoux : les chevilles plient aussi", "Redresse le dos : le bassin revient au-dessus de la planche", "Appuie sur les deux pieds : 50/50, bras détendus, regard loin devant"],
       drills: ["3 descentes en ligne droite sur piste verte, planche à plat", "Rebondis légèrement sur les genoux en glissant"],
       mistakes: ["Jambes tendues", "Poids sur le pied arrière"] },
     { id: "switch", level: 0, cat: "base", name: "Rider switch", xp: 40, prereq: ["stance"],
       desc: "Descendre avec l'autre pied devant. Indispensable : toutes les rotations atterrissent en switch.",
-      steps: ["Choisis une piste verte large", "Pars en dérapage talons puis orteils, pied inversé", "Enchaîne des virages lents", "Augmente la vitesse progressivement"],
-      drills: ["2 descentes en switch à chaque session", "Alterne normal / switch à chaque virage"],
+      steps: ["Tourne les épaules : elles s'ouvrent vers l'aval", "Pivote la planche : passe par le dérapage talons, puis continue jusqu'au demi-tour", "Appuie sur le nouveau pied avant : c'est lui qui lance les virages", "Reste fléchi : enchaîne des courbes lentes, regard vers l'aval"],
+      drills: ["Commence sur une piste verte large", "2 descentes en switch à chaque session", "Alterne normal / switch à chaque virage"],
       mistakes: ["Rester en dérapage sans engager les virages", "Regarder ses pieds"] },
     { id: "ollie", level: 0, cat: "base", name: "Ollie", xp: 40, prereq: ["stance"],
       desc: "Sauter en utilisant le flex du tail. Le geste clé du freestyle : il sert aux sauts, au jib et aux butters.",
@@ -819,23 +817,23 @@ window.PROGRAM = {
       mistakes: ["Sauter des deux pieds en même temps", "Atterrir jambes tendues"] },
     { id: "nollie", level: 0, cat: "base", name: "Nollie", xp: 40, prereq: ["ollie"],
       desc: "L'inverse de l'ollie : on pop sur le nose.",
-      steps: ["Poids sur le pied avant", "Lève le pied arrière", "Pop sur le nose", "Atterris équilibré"],
+      steps: ["Avance sur le pied avant : charge le nose comme un ressort", "Lève le pied arrière : le tail se soulève", "Pousse sur la jambe avant : le nose te renvoie en l'air", "Ramène le pied avant : la planche revient à plat sous toi", "Amortis : pose à plat, genoux souples"],
       drills: ["10 nollies sur le plat", "Alterne ollie / nollie en descendant"],
       mistakes: ["Se pencher trop en avant"] },
     { id: "tailpress", level: 0, cat: "butter", name: "Tail press", xp: 30, prereq: ["stance"],
       desc: "Lever le nose en appuyant sur le tail en glissant. Apprend à jouer avec le flex.",
-      steps: ["Glisse à plat, vitesse lente", "Déplace les hanches au-dessus du pied arrière", "Le nose se lève de 5–10 cm", "Tiens 2–3 s puis recentre"],
+      steps: ["Fléchis les genoux : planche à plat, vitesse lente", "Décale le bassin vers l'arrière : au-dessus du pied arrière, sans plier le buste", "Tire le pied avant vers le haut : le nose se lève, tiens 2 à 3 s", "Recentre le bassin : le nose redescend"],
       drills: ["Marque un départ et une arrivée : tiens le press entre les deux"],
       mistakes: ["Hanches trop en arrière → chute", "Plier le buste au lieu de déplacer les hanches"] },
     { id: "nosepress", level: 0, cat: "butter", name: "Nose press", xp: 30, prereq: ["tailpress"],
       desc: "Plus dur que le tail press : il faut oser mettre le poids vers l'avant.",
-      steps: ["Glisse lentement à plat", "Hanches au-dessus du pied avant", "Tail levé de 5–10 cm", "Recentre pour sortir"],
+      steps: ["Fléchis les genoux : planche à plat, vitesse lente", "Décale le bassin vers l'avant : au-dessus du pied avant", "Tire le pied arrière vers le haut : le tail se lève, tiens 2 à 3 s", "Recentre le bassin : le tail redescend"],
       drills: ["Alterne tail press / nose press sur une piste plate"],
       mistakes: ["Ne pas engager le poids, par peur"] },
     { id: "straightair", level: 0, cat: "air", name: "Straight air (petit roller)", xp: 50, prereq: ["ollie"],
       desc: "Premier saut tout droit, sur un roller ou le plus petit kicker du park.",
-      steps: ["Repère la zone d'arrivée avant de sauter", "Approche planche à plat, sans virage avant la lèvre", "Petit ollie au bout du kick", "Genoux remontés, regard sur l'arrivée", "Atterris sur les deux pieds et laisse filer"],
-      drills: ["5 passages sans sauter pour lire le module", "5 straight airs avec ollie"],
+      steps: ["Fléchis les genoux : approche tout droit, planche à plat", "Pousse sur les jambes : au sommet de la bosse", "Ramène les genoux : regard sur l'arrivée", "Amortis : pose à plat et laisse filer"],
+      drills: ["Repère la zone d'arrivée avant de sauter", "5 passages sans sauter pour lire le module", "5 straight airs avec ollie"],
       mistakes: ["Freiner juste avant la lèvre", "Vouloir tourner tout de suite après l'atterrissage"] },
     { id: "box5050", level: 0, cat: "jib", name: "50-50 sur box", xp: 60, prereq: ["ollie", "stance"],
       desc: "Glisser tout droit sur une box, planche parallèle au module. Le premier trick de jib.",
@@ -845,12 +843,12 @@ window.PROGRAM = {
     // ───── NIVEAU 1 — ROOKIE
     { id: "flat360", level: 1, cat: "spin", name: "360 à plat (flatspin)", xp: 60, prereq: ["switch", "tailpress"],
       desc: "Tourner à 360° au sol, sans décoller, en glissant. Pas mal de pivot et de rotation du buste.",
-      steps: ["Glisse lentement sur une piste très plate", "Lance la rotation avec les épaules", "Pivote sur le nose puis sur le tail", "Termine en normal"],
+      steps: ["Lance les épaules : la planche suit", "Appuie sur les talons : quand tu passes face à l'aval", "Passe sur les orteils : quand tu passes dos à l'aval", "Bloque les épaules : la rotation s'arrête, planche dans l'axe"],
       drills: ["Fais un 180 au sol, enchaîne avec un autre 180"],
       mistakes: ["Prendre une carre pendant le pivot"] },
     { id: "fs180flat", level: 1, cat: "spin", name: "Frontside 180 (side hit)", xp: 70, prereq: ["ollie", "switch"],
       desc: "Rotation en ouvrant la poitrine vers l'aval. Commence sur un bord de piste, pas sur un kicker.",
-      steps: ["Arrive sur la carre talons", "Pré-charge : épaules légèrement contre la rotation", "Ollie en lançant les épaules côté frontside", "Regarde par-dessus l'épaule l'endroit où tu vas atterrir", "Atterris en switch"],
+      steps: ["Arme les épaules : à l'opposé de la rotation, légère carre talons", "Lance les épaules : vers l'aval, juste avant le sommet de la bosse", "Pousse sur les jambes : la planche suit les épaules", "Ramène les genoux : regarde où tu vas atterrir", "Amortis : pose à plat, en switch"],
       drills: ["10 rotations sans décoller, à l'arrêt", "Petits 180 sur des side hits"],
       mistakes: ["Sauter avant de lancer les épaules", "Atterrir sur une carre"] },
     { id: "bs180flat", level: 1, cat: "spin", name: "Backside 180 (side hit)", xp: 70, prereq: ["ollie", "switch"],
@@ -865,22 +863,22 @@ window.PROGRAM = {
       mistakes: ["Se pencher vers la planche au lieu de remonter les genoux"] },
     { id: "mute", level: 1, cat: "grab", name: "Mute grab", xp: 50, prereq: ["straightair"],
       desc: "Main avant sur la carre orteils, entre les fixations.",
-      steps: ["Remonte les genoux", "Attrape la carre orteils de la main avant", "Garde le buste droit", "Lâche avant d'atterrir"],
+      steps: ["Fléchis les genoux : approche tout droit, planche à plat", "Pousse sur les jambes : au bout du kick", "Ramène les genoux : la planche monte vers la main", "Attrape avec la main avant : carre orteils, entre les fixations", "Amortis : lâche avant d'atterrir, pose à plat"],
       drills: ["5 mutes sur le plus petit kicker"],
       mistakes: ["Buste qui tombe vers l'avant"] },
     { id: "boxboardslide", level: 1, cat: "jib", name: "Boardslide backside (box)", xp: 80, prereq: ["box5050"],
       desc: "Planche perpendiculaire à la box, face à l'aval. Beaucoup moins de surface pour garder l'équilibre qu'en 50-50.",
-      steps: ["Au sol, sans fixation : entraîne-toi au shuffle (passer de 50-50 à planche en travers)", "Sur la box : fais un 50-50 sur la première moitié", "Buste face à l'avant, pivote le bas du corps en travers", "Tiens jusqu'au bout, puis ressors à 90°"],
+      steps: ["Monte d'une petite poussée : en 50-50, planche à plat", "Pivote les jambes, pas le buste : la planche passe en travers", "Tiens la planche à plat : genoux fléchis, regard sur le bout de la box", "Ramène la planche droite : juste avant la sortie", "Amortis : genoux souples"],
       drills: ["« Moitié-moitié » : 50-50 puis boardslide sur la seconde moitié", "Shuffle 50-50 → boardslide → 50-50"],
       mistakes: ["Tourner le buste en même temps que les jambes", "Se pencher vers le haut de la pente"] },
     { id: "rail5050", level: 1, cat: "jib", name: "50-50 sur rail", xp: 80, prereq: ["box5050"],
       desc: "Même trick que sur box, mais avec une surface beaucoup plus étroite.",
-      steps: ["Choisis un rail court et bas", "Approche légèrement côté frontside pour voir le rail", "Ollie pour monter, planche centrée sur le rail", "Regard sur la sortie"],
-      drills: ["Plusieurs 50-50 sur la box la plus étroite avant le rail"],
+      steps: ["Fléchis les genoux : approche dans l'axe du rail", "Ollie pour monter : le nose passe d'abord au-dessus du rail", "Pose la planche au centre : à plat, le rail sous le milieu de la planche", "Reste gainé au-dessus du rail : regard sur la sortie", "Amortis : genoux souples"],
+      drills: ["Choisis un rail court et bas", "Plusieurs 50-50 sur la box la plus étroite avant le rail"],
       mistakes: ["Glisser sur le côté par manque de centrage"] },
     { id: "butter180", level: 1, cat: "butter", name: "Butter 180", xp: 60, prereq: ["tailpress", "nosepress"],
-      desc: "Tourner à 180° en press sur le nose ou le tail.",
-      steps: ["Glisse lentement, planche à plat", "Passe en nose press", "Lance les épaules, pivote sur le nose", "Repose le tail en switch"],
+      desc: "Demi-tour en press sur le tail : le nose tourne, le tail reste au sol.",
+      steps: ["Arme les épaules : à l'opposé de la rotation, vitesse lente", "Recule en tail press : bassin au-dessus du pied arrière, le nose se lève", "Lance les épaules : vers l'aval", "Pivote sur le tail : le nose fait le demi-tour", "Repose le nose en switch : genoux fléchis, poids recentré"],
       drills: ["À l'arrêt : pivote en press sur le plat", "5 butter 180 nose, 5 tail"],
       mistakes: ["Les bras ne lancent pas la rotation"] },
     // ───── NIVEAU 2 — RIDER
@@ -1074,51 +1072,51 @@ window.PROGRAM.ski = (function(){
     tricks: [
       // ───── NIVEAU 0 : sur piste
       T("stance",0,"base","Position freestyle",20,[],"Bien empilé au-dessus des skis. Tout le reste part de là.",
-        ["Skis à largeur d'épaules","Poids réparti sur tout le pied","Tibias en appui léger sur la languette","Mains devant, regard loin"],
+        ["Fléchis les chevilles et les genoux : tibias en appui sur la languette","Avance les mains : devant toi, regard loin","Appuie sur tout le pied : skis à largeur d'épaules"],
         ["3 descentes en petits rebonds sur piste verte"],["Poids sur les talons","Bras le long du corps"]),
       T("pop",0,"base","Pop",30,["stance"],"Sauter droit avec les deux pieds. C'est le geste qui sert à tous les sauts, les grabs et les rails.",
-        ["Fléchis en gardant le poids au centre","Pousse dans la neige : chevilles, puis genoux, puis hanches","Décolle les skis entiers","Reçois-toi souple, à plat"],
+        ["Fléchis, poids au centre : ni sur les talons ni sur les spatules","Pousse sur les jambes : chevilles, genoux et hanches, les skis décollent entiers","Garde les jambes longues : ne tire pas les genoux vers le haut","Amortis : pose à plat, souple"],
         ["10 pops à l'arrêt","10 pops en glissant lentement","Pop sur chaque petite bosse de la piste"],["Tirer les genoux vers le haut au lieu de pousser","Partir sur les talons des skis : c'est un ollie, pas un pop"]),
       T("switch",0,"base","Ski en marche arrière (switch)",40,["stance"],"Descendre dos à la pente. Indispensable pour les réceptions de 180 et les départs en switch.",
-        ["Commence à l'arrêt, puis sur une piste école","Pars en petit chasse-neige inversé","Regarde par-dessus une épaule","Tourne avec les jambes, pas avec le buste","Passe peu à peu en skis parallèles"],
-        ["Avec un ami qui surveille la piste","2 descentes en switch à chaque session","Courbes en switch en gardant le regard sur la même épaule"],
+        ["Écarte les spatules : petit chasse-neige inversé, vitesse lente","Tourne la tête et l'épaule : regarde l'aval par-dessus une épaule","Tourne avec les jambes : le buste reste calme","Reste fléchi, skis parallèles : referme peu à peu le chasse-neige"],
+        ["Commence à l'arrêt, puis sur une piste école","Avec un ami qui surveille la piste","2 descentes en switch à chaque session","Courbes en switch en gardant le regard sur la même épaule"],
         ["Regarder du mauvais côté","Se plier trop aux hanches","Garder un chasse-neige trop large"]),
       T("ollie",0,"base","Ollie",40,["pop"],"Sauter en se servant du ressort des talons des skis. Utile pour monter sur un module ou passer un obstacle.",
-        ["Fléchis et charge les talons des skis","Laisse les spatules se lever","Pousse sur les talons pour décoller","Ramène les skis à plat et atterris souple"],
+        ["Recule sur les talons : charge l'arrière des skis","Lève les spatules : l'arrière des skis plie comme un ressort","Pousse sur les talons des skis : ils te renvoient en l'air","Ramène les talons, bassin en avant : les skis repassent à plat","Amortis : pose souple, poids au centre"],
         ["10 ollies à l'arrêt","Ollie sur chaque petite bosse","Essaie aussi sur les spatules : c'est le nollie"],["Atterrir jambes tendues","Rester assis en arrière"]),
       T("flat180",0,"spin","180 au sol",40,["switch"],"Pivoter d'un demi-tour en glissant et repartir en switch, sans décoller.",
-        ["Piste douce et lisse, vitesse lente","Garde les skis à plat, poids au centre","Plante le bâton du côté où tu tournes","Pivote et repars en switch"],
-        ["5 de chaque côté","Puis de switch vers l'avant"],["Mettre une carre pendant le pivot","Ne travailler qu'un seul côté"]),
+        ["Grandis-toi, skis à plat : tu allèges les skis, vitesse lente","Tourne les épaules : elles lancent le pivot","Pivote les skis avec les jambes : sans mettre de carre","Fléchis en switch : regarde l'aval par-dessus l'épaule"],
+        ["Au début, plante le bâton du côté où tu tournes","5 de chaque côté","Puis de switch vers l'avant"],["Mettre une carre pendant le pivot","Ne travailler qu'un seul côté"]),
       T("sideslip",0,"jib","Dérapage sauté",40,["pop"],"Sauter en quart de tour et retomber en dérapage. C'est le slide sur box, mais sur la neige.",
-        ["Fais d'abord des dérapages propres des deux côtés","Pop, puis tourne les jambes à 90°","Garde les épaules face à la pente","Retombe en glissant, skis presque à plat"],
+        ["Fléchis les jambes : vitesse lente","Pousse sur les jambes : les skis décollent entiers","Tourne les jambes, pas les épaules : skis à 90°, buste vers l'aval","Amortis, skis presque à plat : tu retombes en glissant","Tiens le dérapage : poids au centre, sans planter la carre"],
         ["5 de chaque côté sur piste damée","Repère ton côté naturel : la jambe qui passe devant quand tu glisses en chaussettes"],["Freiner comme un arrêt hockey","Tourner tout le corps d'un bloc"]),
       T("straightair",0,"air","Saut droit (straight air)",50,["pop"],"Premier saut tout droit, d'abord sur une bosse de piste, puis sur le plus petit kicker.",
-        ["Regarde le module et sa réception avant de sauter","Approche tout droit, skis à plat","Pop au bout du kick","Mains devant, regard sur la réception","Pose les skis dans la pente de la réception"],
-        ["Bosses de bord de piste d'abord","Regarde quelqu'un passer pour juger la vitesse"],["Oublier le pop","Freiner juste avant la lèvre","Partir en arrière"]),
+        ["Fléchis les jambes : approche tout droit, skis à plat","Pousse sur les jambes : au bout du kick","Ramène les genoux : mains devant, regard sur la réception","Amortis : pose les skis dans la pente"],
+        ["Regarde le module et sa réception avant de sauter","Bosses de bord de piste d'abord","Regarde quelqu'un passer pour juger la vitesse"],["Oublier le pop","Freiner juste avant la lèvre","Partir en arrière"]),
       // ───── NIVEAU 1 : premier park
       T("spread",1,"air","Spread (écart)",40,["straightair"],"Écarter les jambes en l'air puis les refermer. Apprend le bon moment pour les grabs.",
-        ["Pop d'abord","Écarte les skis au point le plus haut","Referme avant la réception"],
+        ["Fléchis les jambes : approche tout droit, skis à plat","Pousse sur les jambes : le pop d'abord, la figure ensuite","Écarte les jambes : au point le plus haut","Referme les jambes : avant la réception","Amortis : skis parallèles"],
         ["5 à la suite sur le plus petit saut"],["Penser à la figure et oublier le pop"]),
       T("shifty",1,"air","Shifty",50,["straightair"],"Tourner les jambes d'un côté et le buste de l'autre, puis revenir. Sert à corriger une rotation et à tenir un slide.",
-        ["Pop d'abord","Tourne les jambes, le buste part à l'opposé","Reviens dans l'axe avant la réception"],
+        ["Fléchis les jambes : approche tout droit, skis à plat","Pousse sur les jambes : le pop d'abord, la figure ensuite","Tourne jambes et buste à l'opposé : skis d'un côté, épaules de l'autre","Ramène tout dans l'axe : avant la réception","Amortis : skis droits"],
         ["À l'arrêt en sautant sur place","Des deux côtés"],["Tourner tout le corps au lieu des jambes"]),
       T("safety",1,"grab","Safety grab",50,["spread"],"Main du même côté, sur l'extérieur du ski, sous la fixation. Le premier grab à apprendre.",
         ["Fléchis les jambes : regarde le bout du saut","Pousse sur les jambes : pop fort au bout du kick","Ramène les skis : ils montent vers la main","Attrape sous la fixation : main du même côté, extérieur du ski","Amortis : lâche avant d'atterrir"],
         ["À l'arrêt ou allongé sur le dos","Touche d'abord le ski, attrape ensuite"],["Regarder ses pieds","Se plier vers le ski au lieu de le remonter"]),
       T("box5050",1,"jib","50-50 sur box",60,["straightair"],"Glisser tout droit, skis dans l'axe, pour découvrir à quel point ça glisse.",
-        ["Choisis une box large, basse, où on entre en glissant","Approche droit, jambes fléchies","Skis bien à plat, sans carre","Regarde le bout de la box","Reste souple : la neige freine à la sortie"],
-        ["Passe la même box 5 à 10 fois"],["Mettre une carre ou faire un chasse-neige","Regarder ses pieds","Se pencher en arrière"]),
+        ["Fléchis les jambes : approche tout droit","Monte d'une petite poussée : dans l'axe de la box","Reste centré, skis à plat : sans carre, regarde le bout de la box","Amortis : la neige freine à la sortie"],
+        ["Choisis une box large, basse, où on entre en glissant","Passe la même box 5 à 10 fois"],["Mettre une carre ou faire un chasse-neige","Regarder ses pieds","Se pencher en arrière"]),
       T("boxslide",1,"jib","Slide sur box",80,["box5050","sideslip"],"Skis en travers de la box, buste face à la sortie.",
-        ["Pop, puis tourne les jambes une fois les spatules passées","Épaules face au bout de la box","Un peu plus de poids sur le pied avant, skis à plat","Ramène les skis dans l'axe pour sortir"],
+        ["Pousse sur les jambes : petit pop à l'entrée","Tourne les jambes, pas les épaules : une fois les spatules passées","Appuie un peu plus sur le pied avant : skis à plat, épaules face au bout de la box","Ramène les skis dans l'axe : pour sortir","Amortis : genoux souples"],
         ["Augmente l'angle petit à petit : 30°, 60°, puis 90°","Même box facile jusqu'à ce que ce soit régulier"],["Se pencher vers l'arrière","Mettre une carre","Laisser les épaules suivre les jambes"]),
       T("air180",1,"spin","180 sur petit saut",70,["straightair","flat180"],"Demi-tour en l'air, réception en switch. La première rotation à apprendre.",
-        ["Même approche qu'un saut droit","Pop, puis tourne les épaules","Un demi-tour demande peu d'élan","Regarde la réception","Pose en switch et laisse filer avant de te retourner"],
+        ["Fléchis les jambes : même approche qu'un saut droit","Pousse sur les jambes : au bout du kick","Tourne les épaules : après le pop, un demi-tour demande peu d'élan","Ramène les genoux : regarde la réception","Amortis en switch : laisse filer avant de te retourner"],
         ["180 sauté sur le plat, puis sur une bosse de piste","Des deux côtés"],["Tourner avant le pop","Trop lancer","Rester bloqué à 90°"]),
       T("noseslide",1,"butter","Nose butter",60,["pop"],"Appuyer sur les spatules pour lever les talons en glissant.",
-        ["Piste douce, vitesse lente","Avance les hanches au-dessus des spatules","Appuie sur la languette des chaussures","Tiens 2 s, puis recentre"],
+        ["Fléchis les jambes : piste douce, vitesse lente","Avance les hanches : au-dessus des spatules","Appuie sur les languettes : les talons des skis se lèvent, tiens 2 s","Recentre les hanches : les skis reviennent à plat"],
         ["Appuie-toi sur un bâton au début"],["Avancer d'un coup au lieu d'y aller progressivement","Plier le buste sans avancer les hanches"]),
       T("flat360",1,"spin","360 au sol",60,["flat180"],"Tour complet en glissant, sans décoller. À savoir faire avant le 360 en l'air.",
-        ["Piste douce, vitesse lente","Skis à plat","Lance avec les épaules, passe par le switch","Termine face à la pente"],
+        ["Arme les épaules : à l'opposé de la rotation, vitesse lente","Lance les épaules, skis à plat : les skis suivent, sans carre","Continue en passant par le switch : la tête mène la rotation","Bloque face à la pente : genoux fléchis"],
         ["Des deux côtés","Ajoute un petit pop au départ et finis le tour sur la neige"],["Mettre une carre pendant le pivot","Regarder ses skis"]),
       // ───── NIVEAU 2
       T("mute",2,"grab","Mute grab",90,["safety"],"Skis croisés, la main attrape l'extérieur du ski opposé, devant la fixation.",
@@ -2024,13 +2022,13 @@ var DG = {
   "switch":{s:"flat",sw:true,note:"L'autre pied devant"},
   ollie:{s:"ollie"}, nollie:{s:"ollie",nose:true},
   tailpress:{s:"press",end:"tail"}, nosepress:{s:"press",end:"nose"},
-  straightair:{s:"kicker"},
+  straightair:{s:"kicker",note:"Planche à plat · pousse au sommet"},
   box5050:{s:"box",slide:"50"},
   flat360:{s:"flat",spin:360,dir:"fs"},
   fs180flat:{s:"side",spin:180,dir:"fs"}, bs180flat:{s:"side",spin:180,dir:"bs"},
   indy:{s:"kicker",grab:"indy"}, mute:{s:"kicker",grab:"mute"},
   boxboardslide:{s:"box",slide:"board",dir:"bs"}, rail5050:{s:"rail",slide:"50"},
-  butter180:{s:"press",end:"nose",spin:180,dir:"fs"},
+  butter180:{s:"press",end:"tail",spin:180,dir:"fs"},
   fs180kicker:{s:"kicker",spin:180,dir:"fs",note:"Épaules d'abord, planche ensuite"}, bs180kicker:{s:"kicker",spin:180,dir:"bs"},
   fsboardslide:{s:"box",slide:"board",dir:"fs"}, boxpress:{s:"box",press:"tail"},
   method:{s:"kicker",grab:"method"}, melon:{s:"kicker",grab:"melon"},
@@ -2044,7 +2042,7 @@ var DG = {
   "720":{s:"kicker",spin:720,dir:"fs"}, rodeo:{s:"kicker",spin:540,dir:"bs",off:true},
   combo:{s:"line"}
 };
-var VID3D = { ollie:2, box5050:2, bs180flat:2, fs180kicker:2, indy:2, sk_safety:2 };
+var VID3D = { stance:1, switch:1, ollie:1, nollie:1, tailpress:1, nosepress:1, straightair:1, box5050:1, flat360:1, fs180flat:1, bs180flat:1, indy:1, mute:1, boxboardslide:1, rail5050:1, butter180:1, fs180kicker:1, sk_stance:1, sk_pop:1, sk_switch:1, sk_ollie:1, sk_flat180:1, sk_sideslip:1, sk_straightair:1, sk_spread:1, sk_shifty:1, sk_safety:1, sk_box5050:1, sk_boxslide:1, sk_air180:1, sk_noseslide:1, sk_flat360:1 };
 var GRABS = {
   indy:{x:-8,edge:"toe",hand:"Main arrière",zone:"carre orteils, entre les pieds"},
   mute:{x:8,edge:"toe",hand:"Main avant",zone:"carre orteils, entre les pieds"},
@@ -2099,8 +2097,7 @@ function dgSlide(kind){
     '<text x="'+cx+'" y="'+(cy+56)+'" class="dg-lab" text-anchor="middle">'+lab+'</text></g>';
 }
 function trickDiagram(t){
-  var d = DG[t.id], n = VID3D[t.id], v2 = n === 2;
-  var vid = n ? '<div class="anim3d'+(v2?' v2':'')+'"><video src="anim/'+t.id+'.mp4'+(v2?'?v=2':'')+'" poster="anim/'+t.id+'.jpg'+(v2?'?v=2':'')+'" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video>'+(v2?'':'<span class="anim3d-tag">3D</span>')+'</div>' : "";
+  var d = DG[t.id], vid = VID3D[t.id] ? '<div class="anim3d"><video src="anim/'+t.id+'.mp4?v=3" poster="anim/'+t.id+'.jpg?v=3" autoplay muted loop playsinline preload="auto" aria-label="Animation 3D : '+esc(t.name)+'"></video></div>' : "";
   if (!d) return vid ? '<figure class="diag" style="--lv:'+lvColor(t.level)+'">'+vid+'</figure>' : "";
   var g = "", y0 = 160, cap = "";
   var ground = '<path d="M0 '+y0+' L340 '+(y0+14)+'" class="dg-snow"/>';
@@ -2116,7 +2113,7 @@ function trickDiagram(t){
   } else if (d.s === "press") {
     g += ground + dgRider(110,y0-4,d.end==="tail"?-12:12,"stand",d.spin?1:0);
     if (d.spin) g += dgRider(200,y0-2,d.end==="tail"?-12:12,"stand");
-    cap = (d.end === "tail" ? "Hanches au-dessus du pied arrière" : "Hanches au-dessus du pied avant")+" · 5–10 cm";
+    cap = (d.end === "tail" ? "Hanches au-dessus du pied arrière" : "Hanches au-dessus du pied avant");
   } else if (d.s === "box" || d.s === "rail") {
     var mod = d.s === "box" ? '<path d="M70 '+(y0-14)+' L230 '+(y0-4)+' L230 '+(y0+10)+' L70 '+y0+'Z" class="dg-modfill"/>' :
       '<path d="M70 '+(y0-26)+' L230 '+(y0-16)+'" class="dg-rail"/><path d="M90 '+(y0-25)+' V'+(y0+1)+' M210 '+(y0-17)+' V'+(y0+8)+'" class="dg-post"/>';
