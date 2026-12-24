@@ -2694,7 +2694,7 @@ function condUrl(){
   return "https://api.open-meteo.com/v1/forecast?latitude="+c.map(function(x){ return x.lat; }).join(",")+
     "&longitude="+c.map(function(x){ return x.lon; }).join(",")+"&elevation="+c.map(function(x){ return x.alt; }).join(",")+
     "&current=temperature_2m,apparent_temperature,snow_depth,weather_code"+
-    "&hourly=snowfall,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max"+
+    "&hourly=snowfall,visibility,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_probability_max"+
     "&timezone=Europe%2FParis&past_days=7&forecast_days=9";
 }
 // météo et avalanche : chargées à l'ouverture de l'app (ou à son retour au premier plan) et par le bouton Actualiser, jamais en changeant d'onglet
@@ -2715,7 +2715,7 @@ function condLoad(){
 (function(){ try { var c = JSON.parse(localStorage.getItem(COND_KEY)); if (c && Array.isArray(c.data)) { COND.data = c.data; COND.at = c.at || 0; } } catch(e){} })();
 var WX = {
   sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
-  part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5.2a3.6 3.6 0 0 1 5.6 2.2"/><path d="M7 19h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-.9A3.9 3.9 0 0 0 7 19z"/></svg>',
+  part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 11.9A4 4 0 1 1 12.5 8.1"/><path d="M8.8 2.2v1.1M3.6 4.4l.8.8M1.4 9.6h1.1M14 4.4l-.8.8"/><path d="M9 20.5h8.7a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.6-.8A4 4 0 0 0 9 20.5z"/></svg>',
   cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1A4.3 4.3 0 0 0 6.5 18.5z"/></svg>',
   fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></svg>',
   rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5h11a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8-1 4.3 4.3 0 0 0-.6 9z"/><path d="M8 18l-1 2.5M12.5 18l-1 2.5M17 18l-1 2.5"/></svg>',
@@ -2734,6 +2734,19 @@ function wx(code){
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { i:"snow", t: code === 75 || code === 86 ? "Fortes chutes de neige" : "Neige" };
   if (code >= 95) return { i:"storm", t:"Orage" };
   return { i:"cloud", t:"Nuageux" };
+}
+// temps moyen d'une journée, de 9 h à 17 h : la nuit ne compte pas. Sans heures en mémoire, code du jour entier.
+function dayCode(d, t, full){
+  var hr = d.hourly || {}, wc = hr.weather_code || [], wet = {}, nWet = 0, fog = 0, sky = 0, n = 0;
+  (hr.time || []).forEach(function(x, k){
+    var h = +x.slice(11,13), c = wc[k]; if (x.slice(0,10) !== t || h < 9 || h > 17 || c == null) return;
+    c = +c; n++;
+    if (c >= 51) { wet[c] = (wet[c] || 0) + 1; nWet++; } else if (c > 3) fog++; else sky += c;
+  });
+  if (!n) return full;
+  if (nWet >= n/3) return +Object.keys(wet).sort(function(a, b){ return wet[b] - wet[a] || b - a; })[0];
+  if (fog >= n/2) return 45;
+  return Math.round((sky + 3*(nWet + fog)) / n);
 }
 function rnd(x){ return x == null || isNaN(x) ? "–" : Math.round(x); }
 /* Risque d'avalanche : uniquement le bulletin officiel de Météo-France (BERA, massif des Grandes Rousses),
@@ -2800,7 +2813,7 @@ function condSpotHtml(spot, d, si){
     pastHtml+
     '<div class="cd-ph" style="margin-top:12px"><b>Jour par jour</b><span>Touche un jour pour le détail</span></div>'+
     '<div class="cd-days" tabindex="0" role="group" aria-label="Météo jour par jour, défile sur le côté">'+days.map(function(o){
-      var k = o.k, dw = wx(dl.weather_code[k]), dt = new Date(o.t+"T12:00:00"), sf = +dl.snowfall_sum[k] || 0;
+      var k = o.k, dw = wx(dayCode(d, o.t, dl.weather_code[k])), dt = new Date(o.t+"T12:00:00"), sf = +dl.snowfall_sum[k] || 0;
       return '<button class="cd-day'+(o.t === today ? ' today' : o.t < today ? ' past' : '')+'" data-day="'+si+'|'+o.t+'" aria-label="Détail du '+dn[dt.getDay()]+' '+dt.getDate()+'"><span class="cd-dn">'+(o.t === today ? "Auj." : dn[dt.getDay()]+" "+dt.getDate())+'</span><span class="cd-di" title="'+esc(dw.t)+'">'+WX[dw.i]+'</span>'+
         '<span class="cd-t"><b>'+rnd(dl.temperature_2m_max[k])+'°</b> '+rnd(dl.temperature_2m_min[k])+'°</span>'+
         '<span class="cd-sf'+(sf >= 0.5 ? ' on' : '')+'">'+(sf >= 0.5 ? '+'+Math.round(sf) : '0')+' cm</span></button>';
@@ -2913,7 +2926,7 @@ function renderDay(){
   var s = COND_SPOTS[DAY.i], c = DAYH[DAY.i] || {}, dt = new Date(DAY.t+"T12:00:00");
   var title = dt.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
   var ds = ((COND.data && COND.data[DAY.i] || {}).daily || {}).time || [], at = ds.indexOf(DAY.t), dl = at >= 0 ? COND.data[DAY.i].daily : null;
-  var w = dl ? wx(dl.weather_code[at]) : null, body;
+  var w = dl ? wx(dayCode(COND.data[DAY.i], DAY.t, dl.weather_code[at])) : null, body;
   DAY.h = dayHours(); if (DAY.h && !DAY.h.h.length) DAY.h = null;
   if (DAY.h) body = '<div class="dw-read" aria-live="polite" id="dwread">Glisse le doigt sur une courbe</div>'+
       CHARTS.map(function(x){ return chartHtml(x, DAY.h); }).join("")+dayTable(DAY.h)+
