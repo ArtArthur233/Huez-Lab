@@ -261,6 +261,7 @@ p{margin:0}
 body.phfs .pager{bottom:0;z-index:70;overflow:hidden}
 .pager::-webkit-scrollbar,.pane::-webkit-scrollbar{display:none}
 .pane{flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--sat) + 18px) 20px 40px;overscroll-behavior-y:contain;scrollbar-width:none}
+.pane.off{position:absolute;top:0;left:0;width:100%;visibility:hidden;pointer-events:none;scroll-snap-align:none}
 .pane.sub{padding-top:calc(var(--sat) + 80px)}
 .pane.extra{position:fixed;inset:0 0 var(--barh);max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
 .pane[hidden]{display:none}
@@ -1873,6 +1874,18 @@ var PAGES = [
   { tab:"cams", id:"p-cams" }, { tab:"cond", id:"p-cond" }, { tab:"profile", id:"p-profile" }
 ], SUBN = 3; // SUBN : nombre de sous-onglets de Progression
 var pageDone = {}, pageAt = -1, settleT = 0, pageW = 0;
+/* Depuis Huez et au-delà, Maison est retirée de la bande : en glissant vers Progression, on arrive toujours sur Parcours.
+   Elle reprend sa place dès qu'on est posé dans Progression. */
+var HOUSE = SUBN-1, houseOff = false, fingers = 0;
+function pageIdx(v){ return Math.max(0, Math.min(PAGES.length-1, houseOff && v >= HOUSE ? v+1 : v)); } // rang dans la bande → page
+function pageLeft(i){ return (houseOff && i > HOUSE ? i-1 : i)*$(".pager").clientWidth; }
+function pageNow(){ var pg = $(".pager"); return pageIdx(Math.round(pg.scrollLeft/pg.clientWidth)); }
+function houseSet(off){
+  if (off === houseOff) return;
+  var pg = $(".pager"), i = pageNow();
+  houseOff = off; $("#"+PAGES[HOUSE].id).classList.toggle("off", off);
+  if (i !== HOUSE) pg.scrollLeft = pageLeft(i);
+}
 function pageOf(tab, sub){ for (var i=0;i<PAGES.length;i++) if (PAGES[i].tab === tab && (!PAGES[i].sub || PAGES[i].sub === sub)) return i; return 0; }
 function buildPages(){
   $("#view").innerHTML = '<div class="pager">'+PAGES.map(function(p){
@@ -1881,6 +1894,7 @@ function buildPages(){
     '<button data-sub="today" aria-label="Aujourd\'hui"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5v19M5.8 9.25l16.4 9.5M5.8 18.75l16.4-9.5"/><path d="M11.6 6.2l2.4 2 2.4-2M11.6 21.8l2.4-2 2.4 2"/></svg></button><button data-sub="path">Parcours</button><button data-sub="maison" aria-label="Maison"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.6L14 4.4l10.5 9.2"/><path d="M6.6 11v12.6h14.8V11"/><path d="M11.4 23.6v-7h5.2v7"/><path d="M19.4 9V4.8"/></svg></button></div></div>'+
     '<div class="pane extra" id="extra" hidden></div>';
   var pg = $(".pager"); pageW = pg.clientWidth;
+  ["touchstart","touchend","touchcancel"].forEach(function(n){ document.addEventListener(n, function(e){ fingers = e.touches.length; }, { capture:true, passive:true }); });
   pg.addEventListener("scroll", function(){
     syncPages();
     clearTimeout(settleT); settleT = setTimeout(pageSettled, 120);
@@ -1900,10 +1914,10 @@ function ensurePage(i){
 // le curseur et la barre du bas suivent la position exacte des pages
 function syncPages(){
   var pg = $(".pager"); if (!pg || !pg.clientWidth) return;
-  var x = pg.scrollLeft/pg.clientWidth, i = Math.max(0, Math.min(PAGES.length-1, Math.round(x)));
-  $(".subseg .ind").style.transform = "translate3d("+(Math.max(0, Math.min(SUBN-1, x))*100)+"%,0,0)";
-  $(".subtabs").style.transform = "translate3d("+(-Math.max(0, Math.min(1.1, x-SUBN+1))*100)+"%,0,0)"; // part avec la dernière page de Progression
-  ensurePage(Math.floor(x)); ensurePage(Math.ceil(x));
+  var x = pg.scrollLeft/pg.clientWidth, i = pageIdx(Math.round(x)), n = houseOff ? SUBN-1 : SUBN; // n : pages de Progression dans la bande
+  $(".subseg .ind").style.transform = "translate3d("+(Math.max(0, Math.min(n-1, x))*100)+"%,0,0)";
+  $(".subtabs").style.transform = "translate3d("+(-Math.max(0, Math.min(1.1, x-n+1))*100)+"%,0,0)"; // part avec la dernière page de Progression
+  ensurePage(pageIdx(Math.floor(x))); ensurePage(pageIdx(Math.ceil(x)));
   if (UI.tab !== "workouts") { UI.tab = PAGES[i].tab; if (PAGES[i].sub) UI.sub = PAGES[i].sub; }
   markTabs();
 }
@@ -1917,19 +1931,21 @@ function markTabs(){
 // une fois la page posée
 function pageSettled(){
   var pg = $(".pager"); if (!pg || !pg.clientWidth) return;
-  var i = Math.round(pg.scrollLeft/pg.clientWidth);
+  var i = pageNow();
+  if (fingers || Math.abs(pg.scrollLeft-pageLeft(i)) > 2) { clearTimeout(settleT); settleT = setTimeout(pageSettled, 120); } // encore en mouvement
+  else houseSet(i > HOUSE);
   ensurePage(i-1); ensurePage(i); ensurePage(i+1);
   if (i === pageAt) return;
   pageAt = i;
   if (UI.popId && PAGES[i].sub === "path") renderPath();
 }
 function goPage(i){
-  var pg = $(".pager"), from = Math.round(pg.scrollLeft/pg.clientWidth);
+  var pg = $(".pager"), from = pageNow();
   if (UI.tab === "workouts") { UI.tab = PAGES[from].tab; $("#extra").hidden = true; markTabs(); }
   else if (i === from) { $("#"+PAGES[i].id).scrollTo({ top:0, behavior: RM ? "auto" : "smooth" }); return; }
-  ensurePage(i);
+  ensurePage(i); if (i === HOUSE) houseSet(false);
   // page voisine : elle glisse ; plus loin : on y va directement
-  pg.scrollTo({ left: i*pg.clientWidth, behavior: RM || Math.abs(i-from) > 1 ? "auto" : "smooth" });
+  pg.scrollTo({ left: pageLeft(i), behavior: RM || Math.abs(pageLeft(i)-pageLeft(from)) > pg.clientWidth*1.5 ? "auto" : "smooth" });
 }
 
 /* ---------------- PARCOURS ---------------- */
@@ -3109,7 +3125,7 @@ function render(){
   pageDone.today = pageDone.pathpane = true; renderHome();
   if (pageDone["p-maison"]) renderMaison();
   if (pageDone["p-profile"]) renderProfile();
-  if (Math.round(pg.scrollLeft/pg.clientWidth) !== i) pg.scrollLeft = i*pg.clientWidth;
+  if (pageNow() !== i) { houseSet(i > HOUSE); pg.scrollLeft = pageLeft(i); }
   syncPages(); pageSettled();
 }
 function goSub(t){ goPage(pageOf("home", t)); }
@@ -3260,7 +3276,7 @@ window.addEventListener("orientationchange", turnSync);
 // certaines versions d'iOS zooment quand même au double tap hors des boutons
 document.addEventListener("dblclick", function(e){ e.preventDefault(); });
 var rzT; window.addEventListener("resize", rePage);
-function rePage(){ clearTimeout(rzT); rzT = setTimeout(function(){ var pg = $(".pager"); if (!pg || pg.clientWidth === pageW) return; pageW = pg.clientWidth; renderPath(); if (pageAt >= 0) pg.scrollLeft = pageAt*pageW; syncPages(); }, 150); }
+function rePage(){ clearTimeout(rzT); rzT = setTimeout(function(){ var pg = $(".pager"); if (!pg || pg.clientWidth === pageW) return; pageW = pg.clientWidth; renderPath(); if (pageAt >= 0) pg.scrollLeft = pageLeft(pageAt); syncPages(); }, 150); }
 document.addEventListener("visibilitychange", function(){ if (document.hidden && PL && PL.running) { stopTimer(); updatePlayBtn(); } });
 
 window.__pl = { TR:TR, trickDiagram:trickDiagram };
