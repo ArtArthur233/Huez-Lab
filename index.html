@@ -42,8 +42,13 @@
 [data-theme="light"]{--night:#F3F6FC;--slope:#FFFFFF;--ridge:#E4EAF6;--ridge-2:#D3DDF0;--snow:#0B1230;--frost:#46527A;--dim:#5C6890;--danger:#C81E2B;--ik:11,18,48;--nk:243,246,252;--on:#FFFFFF;--soft:#26315A;--out:#F3F6FC;--bad:#C81E2B;--badt:#7A1019;--warm:#B45F06;--lock:#E9EEF8;--pc1:#FFFFFF;--pc2:#E4EAF6;--ray1:rgba(90,140,255,.16);--ray2:rgba(120,190,255,.14);--ray3:rgba(255,255,255,.7);--c1:#2a78d6;--c2:#c2410c;--sch:light;--line:rgba(var(--ik),.12);--line-2:rgba(var(--ik),.2)}
 [data-theme="dusk"]{--night:#1A0D1E;--slope:#28152F;--ridge:#382040;--ridge-2:#4A2C53;--snow:#FFF1EC;--frost:#CDB2CC;--dim:#A98BAC;--danger:#FF5A5F;--ik:255,241,236;--nk:26,13,30;--on:#1A0D1E;--soft:#EBD5DF;--out:#120815;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#221126;--pc1:#5A2A4A;--pc2:#28152F;--ray1:rgba(255,140,90,.30);--ray2:rgba(255,80,140,.18);--ray3:rgba(255,190,150,.08);--c1:#3987e5;--c2:#d95926;--sch:dark;}
 [data-theme="ice"]{--night:#04191E;--slope:#0A2930;--ridge:#123A43;--ridge-2:#1C4D58;--snow:#EAFBFF;--frost:#9FC7CF;--dim:#7AA5AE;--danger:#FF5A5F;--ik:234,251,255;--nk:4,25,30;--on:#04191E;--soft:#CFE9EE;--out:#021014;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#072126;--pc1:#12505C;--pc2:#0A2930;--ray1:rgba(120,240,255,.22);--ray2:rgba(60,190,220,.16);--ray3:rgba(200,250,255,.07);--c1:#3987e5;--c2:#d95926;--sch:dark;}
-[data-theme="huez"]{--night:#101246;--slope:#1C2056;--ridge:#333863;--ridge-2:#454B7E;--snow:#FFFFFF;--frost:#B9C3E6;--dim:#9AA6D2;--danger:#FF5A5F;--ik:255,255,255;--nk:16,18,70;--on:#101246;--soft:#DDE3F7;--out:#0A0C33;--bad:#FF9A9D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#171A4E;--pc1:#333863;--pc2:#1C2056;--ray1:rgba(38,180,233,.20);--ray2:rgba(119,165,208,.14);--ray3:rgba(255,255,255,.06);--c1:#26B4E9;--c2:#CCA522;--sch:dark;}
-[data-theme="huezbleu"]{--night:#101246;--slope:#1C2056;--ridge:#333863;--ridge-2:#454B7E;--snow:#FFFFFF;--frost:#B9C3E6;--dim:#9AA6D2;--danger:#FF5A5F;--ik:255,255,255;--nk:16,18,70;--on:#101246;--soft:#DDE3F7;--out:#0A0C33;--bad:#FF9A9D;--badt:#FFD4D5;--warm:#8DB6DC;--lock:#171A4E;--pc1:#333863;--pc2:#1C2056;--ray1:rgba(38,180,233,.20);--ray2:rgba(119,165,208,.14);--ray3:rgba(255,255,255,.06);--c1:#26B4E9;--c2:#FFFFFF;--sch:dark;}
+[data-theme^="huez"]{--night:#101246;--slope:#1C2056;--ridge:#333863;--ridge-2:#454B7E;--snow:#FFFFFF;--frost:#B9C3E6;--dim:#9AA6D2;--danger:#FF5A5F;--ik:255,255,255;--nk:16,18,70;--on:#101246;--soft:#DDE3F7;--out:#0A0C33;--bad:#FF9A9D;--badt:#FFD4D5;--warm:#FFB44D;--lock:#171A4E;--pc1:#333863;--pc2:#1C2056;--ray1:rgba(38,180,233,.20);--ray2:rgba(119,165,208,.14);--ray3:rgba(255,255,255,.06);--c1:#26B4E9;--c2:#CCA522;--sch:dark;}
+[data-theme^="huez"]:not([data-theme="huez"]){--c1:var(--hz);--c2:#FFFFFF;--warm:var(--hz)}
+[data-theme="huezbleu"]{--hz:#26B4E9}
+[data-theme="huezmenthe"]{--hz:#5FE3B5}
+[data-theme="huezlilas"]{--hz:#B9A2FF}
+[data-theme="huezrose"]{--hz:#FF8CC0}
+[data-theme="huezcorail"]{--hz:#FF9466}
 [data-theme="black"]{--danger:#FF5A5F;--bad:#FF8A8D;--badt:#FFD4D5;--warm:#FFB44D;--c1:#3987e5;--c2:#d95926;--sch:dark;--night:#000000;--slope:#0E0E10;--ridge:#1C1C20;--ridge-2:#2C2C32;--snow:#FFFFFF;--frost:#A9A9B2;--dim:#85858F;--ik:255,255,255;--nk:0,0,0;--on:#000000;--soft:#DCDCE2;--out:#000000;--lock:#0E0E10;--pc1:#26262C;--pc2:#0E0E10;--ray1:transparent;--ray2:transparent;--ray3:transparent;}
 :root{
   --lv:#7CE0C3;
@@ -694,7 +699,7 @@ html.homeapp[data-tone="light"] body.phfs::before{display:none}
 [data-tone="dark"]{--bt-sky:var(--night);--bt-snow:var(--snow);--bt-ink:var(--night);--bt-gear:var(--bt-lv,#7CE0C3)}
 [data-tone="light"]{--bt-sky:#BCD0F3;--bt-snow:#FFFFFF;--bt-ink:var(--snow);--bt-gear:var(--bt-lv,#086B53)}
 [data-theme="huez"]{--bt-gear:var(--bt-lv,#CCA522)}
-[data-theme="huezbleu"]{--bt-gear:#26B4E9}
+[data-theme^="huez"]:not([data-theme="huez"]){--bt-gear:var(--hz)}
 #boot .w{fill:var(--bt-snow)}#boot .n{fill:var(--bt-ink)}#boot .g{fill:var(--bt-gear)}#boot .o{stroke:var(--bt-ink)}
 #boot{position:absolute;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:200;overflow:hidden;background:var(--bt-sky);animation:bt-out .4s 2.7s ease-in both}
 html.turn-l #boot,html.turn-r #boot{height:100%}
@@ -761,7 +766,7 @@ html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;lef
     <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20l6-11 3 5 2-3 5 9"/><path d="M8.6 11.5l1.4 1 1.3-.9"/></svg>Progression</button>
     <button class="tab" data-tab="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5L21 3.5M12 5v4"/><rect x="5" y="9" width="14" height="10" rx="3"/><path d="M5 14h14M12 9v5"/></svg>Huez</button>
     <button class="tab" data-tab="cams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/><circle cx="9.5" cy="12" r="2.4"/></svg>Webcams</button>
-    <button class="tab" data-tab="cond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/></svg>Conditions</button>
+    <button class="tab" data-tab="cond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 17a3.7 3.7 0 0 1-.2-7.4 4.9 4.9 0 0 1 9.3 1.2A3.1 3.1 0 0 1 15.8 17z"/><path d="M13.6 5.9a3.4 3.4 0 1 1 5 4.5M16.3 1.4v.5M21.9 7.4h.5M20.3 3.4l.3-.3"/><path stroke-width="2.5" d="M7 20.4h.01M11.2 21.9h.01M15.4 20.4h.01"/></svg>Conditions</button>
     <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Profil</button>
   </nav>
   <section id="sheet" class="overlay" role="dialog" aria-modal="true" aria-label="Fiche trick"></section>
@@ -1635,10 +1640,12 @@ function nextTrick(){ for (var i=0;i<TR.length;i++){ var t = TR[i]; if (!mastere
 var LV_DARK = LV.map(function(L){ return L.color; }), LV_LIGHT = ["#086B53","#0A6CB5","#6B46E0","#C2410C","#C9184A"];
 // couleurs relevées sur alpedhuez.com : indigo du logo, or, bleu ciel, blanc, bleu glacier
 var LV_HUEZ = ["#CCA522","#26B4E9","#FFFFFF","#8DB6DC","#FF7A80"];
-var LV_BLEU = LV.map(function(){ return "#26B4E9"; }); // même bleu à tous les niveaux
+function lvOne(c){ return LV.map(function(){ return c; }); } // même accent à tous les niveaux, identique à --hz
 // id, nom, couleurs des 5 niveaux
 var THEMES = [
-  ["auto","Auto"], ["night","Nuit",LV_DARK], ["huez","Alpe d'Huez",LV_HUEZ], ["huezbleu","Huez bleu",LV_BLEU], ["black","Noir",LV_DARK],
+  ["auto","Auto"], ["night","Nuit",LV_DARK], ["huez","Alpe d'Huez",LV_HUEZ],
+  ["huezbleu","Huez bleu",lvOne("#26B4E9")], ["huezmenthe","Huez menthe",lvOne("#5FE3B5")], ["huezlilas","Huez lilas",lvOne("#B9A2FF")], ["huezrose","Huez rose",lvOne("#FF8CC0")], ["huezcorail","Huez corail",lvOne("#FF9466")],
+  ["black","Noir",LV_DARK],
   ["dusk","Crépuscule",LV_DARK], ["ice","Glacier",LV_DARK], ["light","Clair",LV_LIGHT]
 ];
 var THM = {}; THEMES.forEach(function(x){ THM[x[0]] = x; });
