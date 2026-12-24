@@ -369,7 +369,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .steps li::after{content:"";position:absolute;left:14.5px;top:32px;bottom:2px;width:1px;background:var(--line-2)}
 .steps li:last-child{padding-bottom:0}
 .steps li:last-child::after{display:none}
-.tuto{margin-top:18px}.tuto .link{color:var(--lv);font-size:inherit;padding:0;min-height:0;text-align:left}.tuto .ish{display:inline-block;width:19px;height:19px;vertical-align:-3px;color:var(--lv)}
+.tuto{margin-top:18px}.tuto .ish{display:inline-block;width:19px;height:19px;vertical-align:-3px;color:var(--lv)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--slope);font-size:15.5px;line-height:1.4}
 .list li svg{flex:none;width:20px;height:20px;margin-top:1px}
@@ -2993,15 +2993,13 @@ function upStart(){
 }
 
 /* ---------------- PROFIL ---------------- */
-/* tuto d'ajout à l'écran d'accueil : sur iPhone, le code d'abord : Safari et l'app installée ne partagent pas leurs données (Chrome sur Android, si) */
+/* tuto d'ajout à l'écran d'accueil */
 var TUTO = /Android/i.test(navigator.userAgent) ? "android" : "iphone";
 function homeHtml(){
   var share = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.8 12 3l4 3.8"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>';
   var steps = TUTO === "android" ?
-    ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b> en haut à droite", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>", "Ouvre l'app : ta progression y est déjà"] :
+    ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b> en haut à droite", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>"] :
     ["Ouvre Huez Lab dans Safari", "Touche <b>Partager</b> "+share+", ou <b>•••</b> puis <b>Partager</b>", "Descends et choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>"];
-  if (TUTO === "iphone") steps.unshift('<button class="link" data-backup="out">Copie ton code de sauvegarde</button>');
-  if (TUTO === "iphone") steps.push("Ouvre l'app, touche <b>J'ai un code de sauvegarde</b> et colle‑le");
   return '<section class="section" id="tuto"><h2 class="h2">Sur l\'écran d\'accueil</h2><div class="seg" role="group" aria-label="Téléphone">'+
     [["iphone","iPhone"],["android","Android"]].map(function(o){ return '<button data-tuto="'+o[0]+'" aria-pressed="'+(TUTO===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div><ol class="steps tuto">'+steps.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol></section>';
 }
