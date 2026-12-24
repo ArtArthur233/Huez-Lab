@@ -31,6 +31,8 @@
   if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "night";
   document.documentElement.setAttribute("data-theme", t);
   document.documentElement.setAttribute("data-tone", t === "light" ? "light" : "dark");
+  // l'ouverture reprend l'accent de ton niveau, gardé au dernier passage dans ce thème
+  try { var lv = (localStorage.getItem("hz.lv") || "").split("|"); if (lv[0] === t && /^#[0-9A-F]{6}$/i.test(lv[1])) document.documentElement.style.setProperty("--bt-lv", lv[1]); } catch(e){}
 })();
 </script>
 <style>
@@ -690,23 +692,27 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
 html.homeapp[data-tone="light"] body.phfs::before{display:none}
 
 /* ouverture animée : le sommet monte, la planche puis les skis se plantent dans la neige, comme sur l'icône ; « huez lab » dans le style de lettres de la station */
-#boot{position:absolute;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:200;overflow:hidden;background:#101246;animation:bt-out .35s 1.55s ease-in both}
+[data-tone="dark"]{--bt-sky:var(--night);--bt-snow:var(--snow);--bt-ink:var(--night);--bt-gear:var(--bt-lv,#7CE0C3)}
+[data-tone="light"]{--bt-sky:#BCD0F3;--bt-snow:#FFFFFF;--bt-ink:var(--snow);--bt-gear:var(--bt-lv,#086B53)}
+[data-theme="huez"]{--bt-gear:var(--bt-lv,#CCA522)}
+#boot .w{fill:var(--bt-snow)}#boot .n{fill:var(--bt-ink)}#boot .g{fill:var(--bt-gear)}#boot .o{stroke:var(--bt-ink)}
+#boot{position:absolute;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:200;overflow:hidden;background:var(--bt-sky);animation:bt-out .4s 2.7s ease-in both}
 html.turn-l #boot,html.turn-r #boot{height:100%}
 #boot .art{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);aspect-ratio:1}
 #boot .art div{position:absolute;inset:0;will-change:transform}
 #boot svg{width:100%;height:100%;overflow:visible}
-#boot .bt-m{animation:bt-m .55s cubic-bezier(.2,.8,.2,1) both}
-#boot .bt-b{transform-origin:40% 88%;animation:bt-b .5s .35s cubic-bezier(.3,.7,.3,1) both}
-#boot .bt-k{transform-origin:62% 88%;animation:bt-k .5s .55s cubic-bezier(.3,.7,.3,1) both}
-#boot p{position:absolute;left:12%;right:12%;top:90%;margin:0;animation:bt-t .4s .7s ease-out both}
-#boot .bt-s{transform-origin:0 0;animation:bt-s .8s .7s cubic-bezier(.2,.8,.2,1) both}
+#boot .bt-m{animation:bt-m .7s cubic-bezier(.2,.8,.2,1) both}
+#boot .bt-b{transform-origin:40% 88%;animation:bt-b .6s .45s cubic-bezier(.3,.7,.3,1) both}
+#boot .bt-k{transform-origin:62% 88%;animation:bt-k .6s .75s cubic-bezier(.3,.7,.3,1) both}
+#boot p{position:absolute;left:12%;right:12%;top:90%;margin:0;animation:bt-t .5s 1.05s ease-out both}
+#boot .bt-s{transform-origin:0 0;animation:bt-s 1.2s 1.05s cubic-bezier(.2,.8,.2,1) both}
 @keyframes bt-s{from{transform:rotate(-180deg) scale(0)}}
 @keyframes bt-m{from{transform:translateY(70%)}}
 @keyframes bt-b{0%{transform:translateY(-150%) rotate(-14deg)}60%{transform:translateY(3%) rotate(5deg)}80%{transform:rotate(-2deg)}}
 @keyframes bt-k{0%{transform:translateY(-150%) rotate(14deg)}60%{transform:translateY(3%) rotate(-5deg)}80%{transform:rotate(2deg)}}
 @keyframes bt-t{from{opacity:0;transform:translateY(14px)}}
 @keyframes bt-out{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#boot,#boot *{animation-delay:0s!important}#boot{animation-delay:.5s!important}}
+@media (prefers-reduced-motion:reduce){#boot,#boot *{animation-delay:0s!important}#boot{animation-delay:.9s!important}}
 /* fin ouverture */
 /* ---------- remontées ---------- */
 .lifts{display:grid;gap:14px}
@@ -740,11 +746,11 @@ html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;lef
 </head>
 <body>
 <div id="boot" aria-hidden="true"><div class="art">
-  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M-40 430 256 62 552 430V512H-40Z" fill="#fff"/></svg></div>
-  <div class="bt-b"><svg viewBox="0 0 512 512"><g transform="translate(146 296) rotate(-12) scale(1.1)"><rect x="-44" y="-165" width="88" height="330" rx="44" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-22 -62H22M-22 62H22" stroke="#101246" stroke-width="20" stroke-linecap="round"/></g></svg></div>
-  <div class="bt-k"><svg viewBox="0 0 512 512"><g transform="translate(366 296) rotate(12) scale(1.1)"><rect x="-14" y="-110" width="28" height="275" fill="#101246"/><g transform="translate(-27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" stroke="#101246" stroke-width="44"/></g><g transform="translate(27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" stroke="#101246" stroke-width="44"/></g></g></svg></div>
-  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M0 424C120 392 210 436 300 420S450 396 512 420V1600H0Z" fill="#fff"/></svg></div>
-  <p><svg viewBox="0 0 2411 578" fill="#101246" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H128V114H188C250 114 273 165 273 240V578H146V240q0-21-9-21t-9 21V578H0Z"/><path transform="translate(293 0)" d="M0 114H128V452q0 22 9 22t9-22V114H273V578H86C22 578 0 525 0 452Z"/><path transform="translate(586 0)" d="M138 114C224 114 272 176 272 264V353H127V460q0 20 10.5 20t10.5-20V373H272V430C272 524 224 578 140 578C50 578 0 520 0 430V264C0 172 52 114 138 114ZM127 279H148V228q0-20-10.5-20t-10.5 20Z"/><path transform="translate(878 0)" d="M8 114H246Q278 114 278 152V254L128 440Q122 458 142 458H278V578H68Q0 578 0 520V428C0 412 60 344 144 250Q152 234 136 234H8Z"/><g transform="translate(1425 346) scale(0.86)"><g class="bt-s" stroke="#101246" stroke-width="88" stroke-linecap="round"><circle cx="0" cy="0" r="118" stroke="none"/><path d="M0-235V235M-235 0H235M-128-121L128 121M-128 121L128-121"/></g></g><path transform="translate(1695 0)" d="M0 0H128V578H0Z"/><path transform="translate(1843 0)" d="M0 275C0 170 38 114 134 114C230 114 268 168 268 256V578H136C48 578 0 520 0 428C0 346 34 292 92 275ZM128 268Q138 266 149 269V216q0-20-10.5-20t-10.5 20ZM128 385q0-21 12.5-21t12.5 21V452q0 20-12.5 20t-12.5-20Z"/><path transform="translate(2131 0)" d="M0 0H128V114H142C228 114 280 172 280 264V428C280 520 228 578 142 578H0ZM128 240q0-21 12.5-21t12.5 21V460q0 21-12.5 21t-12.5-21Z"/></svg></p>
+  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M-40 430 256 62 552 430V512H-40Z" class="w"/></svg></div>
+  <div class="bt-b"><svg viewBox="0 0 512 512"><g transform="translate(146 296) rotate(-12) scale(1.1)"><rect x="-44" y="-165" width="88" height="330" rx="44" class="g o" stroke-width="12" stroke-linejoin="round"/><path d="M-22 -62H22M-22 62H22" class="o" stroke-width="20" stroke-linecap="round"/></g></svg></div>
+  <div class="bt-k"><svg viewBox="0 0 512 512"><g transform="translate(366 296) rotate(12) scale(1.1)"><rect x="-14" y="-110" width="28" height="275" class="n"/><g transform="translate(-27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" class="g o" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" class="o" stroke-width="44"/></g><g transform="translate(27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" class="g o" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" class="o" stroke-width="44"/></g></g></svg></div>
+  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M0 424C120 392 210 436 300 420S450 396 512 420V1600H0Z" class="w"/></svg></div>
+  <p><svg viewBox="0 0 2411 578" class="n" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H128V114H188C250 114 273 165 273 240V578H146V240q0-21-9-21t-9 21V578H0Z"/><path transform="translate(293 0)" d="M0 114H128V452q0 22 9 22t9-22V114H273V578H86C22 578 0 525 0 452Z"/><path transform="translate(586 0)" d="M138 114C224 114 272 176 272 264V353H127V460q0 20 10.5 20t10.5-20V373H272V430C272 524 224 578 140 578C50 578 0 520 0 430V264C0 172 52 114 138 114ZM127 279H148V228q0-20-10.5-20t-10.5 20Z"/><path transform="translate(878 0)" d="M8 114H246Q278 114 278 152V254L128 440Q122 458 142 458H278V578H68Q0 578 0 520V428C0 412 60 344 144 250Q152 234 136 234H8Z"/><g transform="translate(1425 346) scale(0.86)"><g class="bt-s o" stroke-width="88" stroke-linecap="round"><circle cx="0" cy="0" r="118" stroke="none"/><path d="M0-235V235M-235 0H235M-128-121L128 121M-128 121L128-121"/></g></g><path transform="translate(1695 0)" d="M0 0H128V578H0Z"/><path transform="translate(1843 0)" d="M0 275C0 170 38 114 134 114C230 114 268 168 268 256V578H136C48 578 0 520 0 428C0 346 34 292 92 275ZM128 268Q138 266 149 269V216q0-20-10.5-20t-10.5 20ZM128 385q0-21 12.5-21t12.5 21V452q0 20-12.5 20t-12.5-20Z"/><path transform="translate(2131 0)" d="M0 0H128V114H142C228 114 280 172 280 264V428C280 520 228 578 142 578H0ZM128 240q0-21 12.5-21t12.5 21V460q0 21-12.5 21t-12.5-21Z"/></svg></p>
 </div></div>
 <script>try { if (sessionStorage.getItem("hz.page")) document.getElementById("boot").remove(); } catch(e){} // rechargée pour une mise à jour : pas d'ouverture</script>
 <!-- fin ouverture -->
@@ -1647,9 +1653,10 @@ function themeSync(){
   document.querySelector('meta[name="color-scheme"]').content = light ? "light" : "dark";
 }
 function themeSet(t){ try { localStorage.setItem("hz.theme", t); } catch(e){} themeRefresh(); }
+function keepAccent(){ try { localStorage.setItem("hz.lv", document.documentElement.getAttribute("data-theme")+"|"+lvColor(playerLevel(totalXp()))); } catch(e){} }
 function themeRefresh(){
   themeSync(); render();
-  setAccent(playerLevel(totalXp()));
+  setAccent(playerLevel(totalXp())); keepAccent();
 }
 function themeHtml(){
   var cur = themePick(), l = playerLevel(totalXp());
@@ -3181,7 +3188,7 @@ render();
 condOpen();
 upStart();
 setTimeout(function(){ fillScreen(0); }, 700);
-setTimeout(function(){ var boot = $("#boot"); if (boot) boot.remove(); }, 2200);
+setTimeout(function(){ var boot = $("#boot"); if (boot) boot.remove(); keepAccent(); }, 3300);
 function showOnb(){ if (S.onboarded || $("#onb").classList.contains("show")) return; $("#onb").classList.add("show"); renderOnb(); lockBody(); }
 // Si rien en local, on attend un peu la copie du compte avant d'afficher l'intro.
 var onbT = S.onboarded ? 0 : setTimeout(showOnb, 9000);
