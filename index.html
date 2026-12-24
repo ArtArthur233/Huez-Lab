@@ -2640,16 +2640,18 @@ function renderCams(){
 
 /* ---------------- FORFAIT ---------------- */
 var PASS_URL = "https://www.emblem-aeon.com/identification/";
+var BUY_URL = "https://skipass.alpedhuez.com/hiver/forfait/"; // page officielle de tous les forfaits de ski
 function renderPass(){
   setAccent(playerLevel(totalXp()));
   var card = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h5M7 14h3"/><circle cx="16.5" cy="12" r="2"/></svg>';
   var ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  var pass = function(url, brand, title, d){ return '<a class="passcard" href="'+url+'" target="_blank" rel="noopener">'+
+      '<span class="pc-top"><span class="pc-ic">'+card+'</span><span class="pc-brand">'+brand+'</span></span>'+
+      '<span class="pc-t">'+title+'</span><span class="pc-d">'+d+'</span>'+
+      '<span class="pc-go">Ouvrir le site '+ext+'</span></a>'; };
   $("#p-pass").innerHTML = '<h1 class="h1">Huez</h1>'+
-    '<a class="passcard" href="'+PASS_URL+'" target="_blank" rel="noopener">'+
-      '<span class="pc-top"><span class="pc-ic">'+card+'</span><span class="pc-brand">EMBLEM</span></span>'+
-      '<span class="pc-t">Mon compte forfait</span>'+
-      '<span class="pc-d">Pour recharger ton forfait Aeon Emblem.</span>'+
-      '<span class="pc-go">Ouvrir le site '+ext+'</span></a>'+
+    pass(PASS_URL, "EMBLEM", "Mon compte forfait", "Pour recharger ton forfait Aeon Emblem.")+
+    pass(BUY_URL, "ALPE D'HUEZ", "Acheter un forfait", "Journée, séjour ou saison.")+
     '<section class="section"><h2 class="h2">Direct au Pic</h2><div class="lifts"><div class="lf dp"><b>DMC 3, téléphérique du Pic Blanc</b>'+
       '<ul><li>Gratuit avec un forfait valide</li><li>Réservable de 24 h à 20 min avant</li><li>Sois là 5 min avant, sinon c\'est annulé</li><li>2 créneaux par jour maximum</li></ul>'+
       '<a class="btn block" href="'+PIC_URL+'" target="_blank" rel="noopener">Réserver un créneau '+ext+'</a></div></div></section>'+
