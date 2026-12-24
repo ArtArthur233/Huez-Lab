@@ -3149,8 +3149,8 @@ function render(){
 function goSub(t){ goPage(pageOf("home", t)); }
 function goTab(t){
   if (t === "workouts") { UI.tab = t; render(); $("#extra").scrollTop = 0; return; }
-  // depuis Parcours, toucher Progression ramène à Aujourd'hui ; depuis un autre onglet, on retrouve la dernière page vue
-  goPage(pageOf(t, UI.tab === "home" ? "today" : UI.sub));
+  // Progression s'ouvre toujours sur Parcours ; seul le retour depuis Séances retrouve la page d'où l'on vient
+  goPage(pageOf(t, UI.tab === "workouts" ? UI.sub : "path"));
 }
 // on revient dans l'app : c'est une ouverture, on actualise
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) condOpen(); });
