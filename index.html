@@ -2993,15 +2993,17 @@ function upStart(){
 }
 
 /* ---------------- PROFIL ---------------- */
-/* tuto d'ajout à l'écran d'accueil : le code d'abord, car le navigateur et l'app installée ne partagent pas leurs données */
+/* tuto d'ajout à l'écran d'accueil : sur iPhone, le code d'abord : Safari et l'app installée ne partagent pas leurs données (Chrome sur Android, si) */
+var TUTO = /Android/i.test(navigator.userAgent) ? "android" : "iphone";
 function homeHtml(){
   var share = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.8 12 3l4 3.8"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>';
-  var steps = /Android/i.test(navigator.userAgent) ?
-    ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b>", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis valide"] :
+  var steps = TUTO === "android" ?
+    ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b> en haut à droite", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>", "Ouvre l'app : ta progression y est déjà"] :
     ["Ouvre Huez Lab dans Safari", "Touche <b>Partager</b> "+share+", ou <b>•••</b> puis <b>Partager</b>", "Descends et choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>"];
-  steps.unshift('<button class="link" data-backup="out">Copie ton code de sauvegarde</button>');
-  steps.push("Ouvre l'app, touche <b>J'ai un code de sauvegarde</b> et colle‑le");
-  return '<section class="section"><h2 class="h2">Sur l\'écran d\'accueil</h2><ol class="steps tuto">'+steps.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol></section>';
+  if (TUTO === "iphone") steps.unshift('<button class="link" data-backup="out">Copie ton code de sauvegarde</button>');
+  if (TUTO === "iphone") steps.push("Ouvre l'app, touche <b>J'ai un code de sauvegarde</b> et colle‑le");
+  return '<section class="section" id="tuto"><h2 class="h2">Sur l\'écran d\'accueil</h2><div class="seg" role="group" aria-label="Téléphone">'+
+    [["iphone","iPhone"],["android","Android"]].map(function(o){ return '<button data-tuto="'+o[0]+'" aria-pressed="'+(TUTO===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div><ol class="steps tuto">'+steps.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol></section>';
 }
 function renderProfile(){
   var xp = totalXp(), l = playerLevel(xp); setAccent(l);
@@ -3151,6 +3153,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
   if (el.hasAttribute("data-update")) return upNow();
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
+  if ((a = el.getAttribute("data-tuto"))) { TUTO = a; $("#tuto").outerHTML = homeHtml(); return $("#tuto [data-tuto="+a+"]").focus({ preventScroll:true }); }
   if ((a = el.getAttribute("data-day"))) { a = a.split("|"); return openDay(+a[0], a[1]); }
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
   if (el.hasAttribute("data-day-close")) return closeDay();
