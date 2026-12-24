@@ -58,7 +58,7 @@
   --sat:calc(env(safe-area-inset-top,0px) + var(--edge));
   --sab:env(safe-area-inset-bottom,0px);
   --ease:cubic-bezier(.2,.8,.2,1);
-  --tabh:64px;
+  --tabh:64px;--barh:calc(65px + max(var(--sab) - 18px, 0px)); /* hauteur réelle de la barre d'onglets */
   --vw:1vw;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation} /* pas de zoom au double tap */
@@ -256,12 +256,13 @@ p{margin:0}
 .subseg button{position:relative;min-height:40px;border-radius:999px;color:var(--dim);font-weight:700;font-size:15px;transition:color .2s}
 .subseg button[aria-pressed="true"]{color:var(--snow)}
 .subseg button svg{margin:0 auto}
-.pager{position:fixed;top:0;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;scrollbar-width:none}
-body.phfs .pager{z-index:70;overflow:hidden}
+/* les pages s'arrêtent au-dessus de la barre d'onglets : rien ne passe derrière, donc rien n'y prend le doigt */
+.pager{position:fixed;top:0;bottom:var(--barh);left:0;right:0;max-width:430px;margin:0 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:none;scrollbar-width:none}
+body.phfs .pager{bottom:0;z-index:70;overflow:hidden}
 .pager::-webkit-scrollbar,.pane::-webkit-scrollbar{display:none}
-.pane{flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--sat) + 18px) 20px calc(var(--tabh) + var(--sab) + 28px);overscroll-behavior-y:contain;scrollbar-width:none}
+.pane{flex:0 0 100%;min-width:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--sat) + 18px) 20px 40px;overscroll-behavior-y:contain;scrollbar-width:none}
 .pane.sub{padding-top:calc(var(--sat) + 80px)}
-.pane.extra{position:fixed;inset:0;max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
+.pane.extra{position:fixed;inset:0 0 var(--barh);max-width:430px;margin:0 auto;z-index:12;background:var(--night)}
 .pane[hidden]{display:none}
 .pane .chips{overscroll-behavior-x:contain}
 .pathhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -3122,29 +3123,52 @@ document.addEventListener("visibilitychange", function(){ if (!document.hidden) 
 /* Barres du haut et du bas : ce qui passe derrière ne reçoit jamais le doigt.
    iOS peut attribuer un appui à un élément voisin ou caché : on se fie à l'endroit réellement touché, et l'appui va à l'onglet. */
 var barAt = null; // point touché s'il est sur une barre
-function barHit(x, y){
-  if (PH_FS >= 0) return false; // webcam en plein écran : elle est devant les barres
-  return [".tabbar", ".subtabs"].some(function(s){
-    var b = $(s); if (!b || getComputedStyle(b).visibility === "hidden") return false;
-    var r = b.getBoundingClientRect(), fade = s === ".subtabs" ? 18 : 0; // bas dégradé : le contenu y reste visible
-    return x >= r.left+(TURN === -90 ? fade : 0) && x <= r.right-(TURN === 90 ? fade : 0) && y >= r.top && y <= r.bottom-(TURN ? 0 : fade);
-  });
+var inBox = function(r, x, y){ return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+/* Bouton de barre sous le doigt. Dans l'app installée, iOS peut dessiner la barre plus bas que là où il la croit, ou décaler le doigt :
+   tout appui dans la bande du bas, mesurée sur la page ou sur l'écran, compte donc pour la barre. */
+function barFind(p){
+  if (PH_FS >= 0) return null; // webcam en plein écran : elle est devant les barres
+  var x = p.clientX, y = p.clientY, r = $(".tabbar").getBoundingClientRect(), low = inBox(r, x, y);
+  if (!TURN && x >= r.left && x <= r.right) low = low || y >= r.top || (navigator.standalone === true && Math.max(y, p.screenY-y < 130 ? p.screenY : 0) >= screen.height-r.height);
+  if (low) {
+    var mid = function(el){ var q = el.getBoundingClientRect(); return TURN ? Math.abs(q.top+q.height/2-y) : Math.abs(q.left+q.width/2-x); };
+    return { btn:[].slice.call(document.querySelectorAll(".tab")).sort(function(m, n){ return mid(m)-mid(n); })[0] };
+  }
+  var b = $(".subtabs"); if (!b || getComputedStyle(b).visibility === "hidden") return null;
+  r = b.getBoundingClientRect(); // bas dégradé de 18 px : le contenu y reste visible
+  if (!inBox({ left:r.left+(TURN === -90 ? 18 : 0), right:r.right-(TURN === 90 ? 18 : 0), top:r.top, bottom:r.bottom-(TURN ? 0 : 18) }, x, y)) return null;
+  return { btn:[].slice.call(b.querySelectorAll(".subseg button")).filter(function(el){ return inBox(el.getBoundingClientRect(), x, y); })[0] || null };
 }
+function overlayOpen(){ return !!document.querySelector(".overlay.open,#onb.show,.dlg.show,#boot"); }
 ["pointerdown","touchstart"].forEach(function(n){
   document.addEventListener(n, function(e){
-    var p = e.changedTouches ? e.changedTouches[0] : e, on = p && barHit(p.clientX, p.clientY);
-    barAt = on ? { x:p.clientX, y:p.clientY, t:Date.now() } : null;
-    if (on && e.target.closest && e.target.closest(".pager,#extra")) e.stopPropagation(); // sans preventDefault : l'appui doit encore donner un clic
+    var p = e.changedTouches ? e.changedTouches[0] : e, f = p && !overlayOpen() ? barFind(p) : null;
+    barAt = f ? { x:p.clientX, y:p.clientY, btn:f.btn, t:Date.now() } : null;
+    if (f && e.target.closest && e.target.closest(".pager,#extra")) e.stopPropagation(); // sans preventDefault : l'appui doit encore donner un clic
   }, { capture:true, passive:true });
 });
+// le doigt se lève sur la barre : l'onglet s'ouvre tout de suite, sans attendre le clic qu'iOS pourrait donner à autre chose
+document.addEventListener("touchend", function(e){
+  var p = barAt, q = e.changedTouches[0]; if (!p || !p.btn || !e.cancelable || e.touches.length || Date.now()-p.t > 1000 || Math.hypot(q.clientX-p.x, q.clientY-p.y) > 16) return;
+  barAt = null; e.preventDefault(); e.stopPropagation(); p.btn.click();
+}, { capture:true, passive:false });
 document.addEventListener("click", function(e){
   var p = barAt; if (!p || !e.isTrusted || Date.now()-p.t > 1000) return; barAt = null;
   if (!e.target.closest(".pager,#extra,.tabbar") || e.target.closest(".tab")) return;
-  e.stopPropagation(); e.preventDefault();
-  var hit = document.elementFromPoint(p.x, p.y), b = hit && hit.closest(".tab,.subseg button");
-  if (!b && $(".tabbar").contains(hit)) b = [].slice.call(document.querySelectorAll(".tab")).map(function(el){ var r = el.getBoundingClientRect(); return { el:el, d:Math.hypot(r.left+r.width/2-p.x, r.top+r.height/2-p.y) }; }).sort(function(m, n){ return m.d-n.d; })[0].el;
-  if (b) b.click();
+  e.stopPropagation(); e.preventDefault(); if (p.btn) p.btn.click();
 }, true);
+// diagnostic : 5 appuis sur la date de version dans Profil affichent ce que le téléphone mesure
+var dgN = 0;
+document.addEventListener("click", function(e){
+  if (e.target.id !== "uptxt" || ++dgN < 5 || $("#dg")) return;
+  var d = document.createElement("pre"); d.id = "dg"; d.style.cssText = "position:fixed;top:35%;left:12px;right:12px;z-index:300;margin:0;padding:12px;border-radius:12px;background:#000;color:#fff;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none"; document.body.appendChild(d);
+  var R = Math.round, box = function(s){ var r = $(s).getBoundingClientRect(); return R(r.top)+"-"+R(r.bottom); }, last = "aucun appui";
+  var show = function(){ var v = window.visualViewport || {}; d.textContent = "écran "+screen.height+"  fenêtre "+innerHeight+"  page "+document.documentElement.clientHeight+"\nvue "+R(v.height)+" +"+R(v.offsetTop)+"  défil. "+R(scrollY)+"  app "+navigator.standalone+"\nbarre "+box(".tabbar")+"  pages "+box(".pager")+"\n"+last; };
+  window.addEventListener("touchstart", function(ev){ var t = ev.changedTouches[0], el = ev.target; last = "doigt "+R(t.clientX)+","+R(t.clientY)+"  écran "+R(t.screenX)+","+R(t.screenY)+"\nsur "+el.tagName+" "+(el.id || el.getAttribute("class") || ""); show(); }, { capture:true, passive:true });
+  show();
+});
+// clavier ou sélecteur de date refermé : iOS peut laisser la page décalée, on la remet en place
+document.addEventListener("focusout", function(){ setTimeout(function(){ if (window.scrollY || (window.visualViewport && visualViewport.offsetTop > 0)) window.scrollTo(0, 0); }, 120); });
 document.addEventListener("click", function(e){
   var el = e.target.closest("button"); if (!el) return;
   var a;
