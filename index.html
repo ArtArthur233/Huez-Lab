@@ -3018,7 +3018,7 @@ function renderProfile(){
       return '<li><span class="dt"><b>'+f.d+'</b><span>'+f.m+'</span></span><span>'+esc(h.name)+'</span><span class="xp">+'+(+h.xp||0)+' XP</span></li>'; }).join("")+'</ul>'
       : '<div class="empty">Aucune séance pour l\'instant.</div>')+'</section>'+
     '<section class="section"><h2 class="h2">Sécurité au park</h2><ul class="rules">'+(isSki() ? P.ski.safety : P.safety).map(function(r){ return '<li>'+I.shield+'<span>'+esc(r)+'</span></li>'; }).join("")+'</ul></section>'+
-    '<section class="section"><h2 class="h2">Sauvegarde</h2><p class="muted small" style="margin:8px 0 12px">'+(CL.ready ? "Ta progression est synchronisée avec ton compte Claude." : "Ta progression est enregistrée sur ce téléphone. Garde un code de sauvegarde au cas où.")+'</p>'+
+    '<section class="section"><h2 class="h2">Sauvegarde</h2><p class="muted small" style="margin:8px 0 12px">'+(CL.ready ? "Ta progression est synchronisée avec ton compte Claude." : "Si tu supprimes l'app de l'écran d'accueil pour la remettre, ta progression s'efface. Copie ton code avant, puis colle-le dans Restaurer.")+'</p>'+
       '<div class="seg" role="group" aria-label="Sauvegarde"><button data-backup="out">Copier un code</button><button data-backup="in">Restaurer</button></div></section>'+
     '<section class="section"><button class="btn danger block" data-reset>Réinitialiser la progression</button></section>';
 }
