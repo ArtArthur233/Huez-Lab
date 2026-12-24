@@ -1792,8 +1792,9 @@ function backupDlg(mode){
       var x = applyData(S), y = applyData(raw); x.resetAt = 0; y.resetAt = 0;
       S = mergeData(x, y); S.t = Date.now(); saveLocal(); cloudSave();
       d.classList.remove("show"); d.onclick = null;
+      var first = $("#onb").classList.contains("show");
       if (S.onboarded && $("#onb").classList.contains("show")) hideOnb();
-      UI.tab = "home"; render(); toast(I.check+"Progression restaurée");
+      UI.tab = first ? "cams" : "home"; render(); toast(I.check+"Progression restaurée");
       return;
     }
     d.classList.remove("show"); d.onclick = null;
@@ -3094,7 +3095,7 @@ function finishOnb(){
   persist();
   cancelAnimationFrame(snowRaf);
   $("#onb").classList.remove("show"); lockBody();
-  UI.tab = "home"; render();
+  UI.tab = "cams"; render();
 }
 
 /* ---------------- rendu & événements ---------------- */
