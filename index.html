@@ -3008,7 +3008,9 @@ function shareApp(){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ toast(I.check+"Lien copié"); }, ko); else ko();
 }
 function homeHtml(){ return '<section class="section"><h2 class="h2">Sur l\'écran d\'accueil</h2>'+tutoHtml()+'</section>'; }
-function inApp(){ return navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches); }
+function inApp(){ // l'iPhone répond toujours par navigator.standalone, les autres par display-mode
+  return typeof navigator.standalone === "boolean" ? navigator.standalone : !!(window.matchMedia && matchMedia("(display-mode:standalone)").matches);
+}
 function renderProfile(){
   var xp = totalXp(), l = playerLevel(xp); setAccent(l);
   var hist = mySessions().slice(-8).reverse();
@@ -3031,12 +3033,12 @@ function renderProfile(){
 }
 
 /* ---------------- ONBOARDING ---------------- */
-var OB = { step:0, stance:"regular", pinned:false }, snowRaf = 0;
+var OB = { step:0, stance:"regular", pinned:null }, snowRaf = 0;
 function renderOnb(){
   useProfile(OB.stance);
   var o = $("#onb");
-  var last = inApp() ? 1 : 2; // déjà ouverte depuis l'écran d'accueil : pas de tuto
-  var dots = '<div class="ob-dots" aria-label="Étape '+(OB.step+1)+' sur '+(last+1)+'">'+[0,1,2].slice(0, last+1).map(function(i){ return '<i class="'+(i<=OB.step?'on':'')+'"></i>'; }).join("")+'</div>';
+  var home = inApp(); if (OB.pinned === null) OB.pinned = home; // déjà ouverte depuis l'écran d'accueil : case cochée d'avance
+  var dots = '<div class="ob-dots" aria-label="Étape '+(OB.step+1)+' sur 3">'+[0,1,2].map(function(i){ return '<i class="'+(i<=OB.step?'on':'')+'"></i>'; }).join("")+'</div>';
   var main, btn;
   if (OB.step === 0) {
     main = '<div class="brand">Huez<span>Lab</span></div><p class="lead">Ton plan de progression en freestyle, à snowboard ou à ski, du premier ollie au 720. Des tricks à débloquer, des séances à suivre, des XP à gagner.</p>';
@@ -3044,7 +3046,7 @@ function renderOnb(){
       '<button class="link" data-ob="restore" style="align-self:center;margin-top:10px">J\'ai un code de sauvegarde</button>';
   } else if (OB.step === 2) {
     main = '<h2 style="line-height:1.06">Mets l\'app sur ton écran d\'accueil</h2><div style="margin-top:14px">'+tutoHtml()+'</div>'+
-      '<button class="pinok" role="checkbox" data-ob="pin" aria-checked="'+OB.pinned+'"><i>'+I.check+'</i><span>'+(OB.pinned ? "C'est fait. Ouvre-la depuis son icône." : "Je l'ai bien ajoutée")+'</span></button>';
+      '<button class="pinok" role="checkbox" data-ob="pin" aria-checked="'+OB.pinned+'"><i>'+I.check+'</i><span>'+(OB.pinned ? "C'est fait"+(home ? "" : ". Ouvre-la depuis son icône.") : "Je l'ai bien ajoutée")+'</span></button>';
     btn = '<button class="btn block" data-ob="finish" style="min-height:56px"'+(OB.pinned ? '' : ' disabled')+'>Commencer</button>'+
       '<button class="link" data-ob="finish" style="align-self:center;margin-top:6px'+(OB.pinned ? ';visibility:hidden' : '')+'">Plus tard</button>';
   } else {
@@ -3060,7 +3062,7 @@ function renderOnb(){
       '<button class="stance" data-obstance="goofy" aria-pressed="'+(OB.stance==="goofy")+'">'+board(true)+'<b>Goofy</b><span>Snowboarder, pied droit devant</span></button>'+
       '<button class="stance" style="grid-column:1/-1" data-obstance="ski" aria-pressed="'+(OB.stance==="ski")+'">'+gearIcon(true)+'<b>Skieur</b><span>Ski freestyle</span></button></div>'+
       '<p class="tip">Pas sûr ? Le pied que tu avances par réflexe quand on te pousse doucement dans le dos est souvent ton pied avant.</p>';
-    btn = '<button class="btn block" data-ob="'+(last === 1 ? 'finish' : 'next')+'" style="min-height:56px">'+(last === 1 ? 'Commencer' : 'Continuer')+'</button>';
+    btn = '<button class="btn block" data-ob="next" style="min-height:56px">Continuer</button>';
   }
   o.innerHTML = '<canvas id="snowcv" aria-hidden="true"></canvas><div class="ob">'+dots+'<div class="ob-main">'+main+'</div>'+btn+
     (OB.step>0?'<button class="link" data-ob="back" style="align-self:center;margin-top:6px">Retour</button>':'')+'</div>';
@@ -3167,7 +3169,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-phstep"))) { var pi = +el.getAttribute("data-i"); if (a === "now") { var n = phNowParts(); return phSetWhen(pi, n.date, n.time); } return phShift(pi, +a); }
   if ((a = el.getAttribute("data-phz"))) { var zi = +el.getAttribute("data-i"), zs = phState(zi), bb = phBox(zi); if (a === "in") return phZoomAt(zi, zs.k*1.5, bb.width/2, bb.height/2); if (a === "out") return phZoomAt(zi, zs.k/1.5, bb.width/2, bb.height/2); if (a === "reset") return phFit(zi); if (a === "fs") return phToggleFs(zi); }
   if (el.hasAttribute("data-reset")) return ask("Tout effacer ?", "Tes tricks, séances, notes et ta série seront supprimés de cet appareil. Cette action est définitive.", "Réinitialiser", function(){
-    wipe(); S = fresh(); S.t = Date.now(); S.resetAt = S.t; saveLocal(); cloudSave(); OB = { step:0, stance:"regular", pinned:false }; UI.tab = "home"; render(); $("#onb").classList.add("show"); renderOnb(); lockBody();
+    wipe(); S = fresh(); S.t = Date.now(); S.resetAt = S.t; saveLocal(); cloudSave(); OB = { step:0, stance:"regular", pinned:null }; UI.tab = "home"; render(); $("#onb").classList.add("show"); renderOnb(); lockBody();
   }, true);
   /* fiche */
   if (el.hasAttribute("data-close-sheet")) return closeSheet();
