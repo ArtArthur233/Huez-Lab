@@ -685,6 +685,25 @@ html.turn-l #app,html.turn-r #app{min-height:100vw}
 /* Chrome juge l'axe de défilement par rapport à l'écran, pas à la page retournée : on n'en ferme aucun */
 :is(html.turn-l,html.turn-r) :is(.pager,.pane,.sheet,.chips,.cd-days){overflow:auto;overscroll-behavior:auto}
 
+html.homeapp[data-tone="light"] body.phfs::before{display:none}
+
+/* ouverture animée : le sommet monte, la planche puis les skis se plantent dans la neige, comme sur l'icône */
+#boot{position:absolute;top:0;left:0;right:0;height:100vh;max-width:430px;margin:0 auto;z-index:200;overflow:hidden;background:#101246;animation:bt-out .35s 1.55s ease-in both}
+html.turn-l #boot,html.turn-r #boot{height:100%}
+#boot .art{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);aspect-ratio:1}
+#boot .art div{position:absolute;inset:0;will-change:transform}
+#boot svg{width:100%;height:100%;overflow:visible}
+#boot .bt-m{animation:bt-m .55s cubic-bezier(.2,.8,.2,1) both}
+#boot .bt-b{transform-origin:40% 88%;animation:bt-b .5s .35s cubic-bezier(.3,.7,.3,1) both}
+#boot .bt-k{transform-origin:62% 88%;animation:bt-k .5s .55s cubic-bezier(.3,.7,.3,1) both}
+#boot p{position:absolute;left:0;right:0;top:88%;margin:0;text-align:center;font-family:var(--display);font-weight:900;font-size:64px;line-height:1;text-transform:uppercase;color:#101246;animation:bt-t .4s .75s ease-out both}
+@keyframes bt-m{from{transform:translateY(70%)}}
+@keyframes bt-b{0%{transform:translateY(-150%) rotate(-14deg)}60%{transform:translateY(3%) rotate(5deg)}80%{transform:rotate(-2deg)}}
+@keyframes bt-k{0%{transform:translateY(-150%) rotate(14deg)}60%{transform:translateY(3%) rotate(-5deg)}80%{transform:rotate(2deg)}}
+@keyframes bt-t{from{opacity:0;transform:translateY(14px)}}
+@keyframes bt-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#boot,#boot *{animation-delay:0s!important}#boot{animation-delay:.5s!important}}
+/* fin ouverture */
 /* ---------- remontées ---------- */
 .lifts{display:grid;gap:14px}
 .lifts .btn{margin:0;text-decoration:none}
@@ -716,6 +735,15 @@ html.homeapp[data-tone="light"] body::before{content:"";position:fixed;top:0;lef
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div class="art">
+  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M-40 430 256 62 552 430V512H-40Z" fill="#fff"/></svg></div>
+  <div class="bt-b"><svg viewBox="0 0 512 512"><g transform="translate(146 296) rotate(-12) scale(1.1)"><rect x="-44" y="-165" width="88" height="330" rx="44" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-22 -62H22M-22 62H22" stroke="#101246" stroke-width="20" stroke-linecap="round"/></g></svg></div>
+  <div class="bt-k"><svg viewBox="0 0 512 512"><g transform="translate(366 296) rotate(12) scale(1.1)"><rect x="-14" y="-110" width="28" height="275" fill="#101246"/><g transform="translate(-27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" stroke="#101246" stroke-width="44"/></g><g transform="translate(27 0)"><path d="M-19 165V-120Q-19 -172 0 -172Q19 -172 19 -120V165Z" fill="#FFB81C" stroke="#101246" stroke-width="12" stroke-linejoin="round"/><path d="M-6 22H6" stroke="#101246" stroke-width="44"/></g></g></svg></div>
+  <div class="bt-m"><svg viewBox="0 0 512 512"><path d="M0 424C120 392 210 436 300 420S450 396 512 420V1600H0Z" fill="#fff"/></svg></div>
+  <p>Huez Lab</p>
+</div></div>
+<script>try { if (sessionStorage.getItem("hz.page")) document.getElementById("boot").remove(); } catch(e){} // rechargée pour une mise à jour : pas d'ouverture</script>
+<!-- fin ouverture -->
 <div id="app">
   <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <main id="view" aria-live="polite"></main>
@@ -1754,7 +1782,7 @@ function backupDlg(mode){
 }
 
 /* ---------------- état d'interface ---------------- */
-var UI = { tab:"home", sub:"today", cat:"all", where:"all", popId:null };
+var UI = { tab:"cams", sub:"today", cat:"all", where:"all", popId:null };
 function lockBody(){
   var any = $("#sheet").classList.contains("open") || $("#player").classList.contains("open") || $("#dayw").classList.contains("open") || $("#onb").classList.contains("show");
   document.body.classList.toggle("locked", any);
@@ -2439,16 +2467,17 @@ function phLoad(i){
     phFit(i);
   });
 }
-/* Téléphone tourné : TURN vaut 90 ou -90 quand l'app est retournée pour rester en portrait, sinon 0. Ordinateurs et tablettes ne sont pas concernés. */
+/* Téléphone tourné : TURN vaut 90 ou -90 quand l'app est retournée pour rester en portrait, sinon 0. Ordinateurs et tablettes ne sont pas concernés.
+   Une webcam en plein écran, elle, suit le téléphone : rien n'est retourné et l'image passe en paysage. */
 var TURN = 0;
 function turnSync(){
   var a = typeof window.orientation === "number" ? window.orientation : (screen.orientation || {}).angle || 0;
   if (a === 270) a = -90;
   var phone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 500;
-  var t = phone && (a === 90 || a === -90) ? a : 0, h = document.documentElement;
+  var t = phone && PH_FS < 0 && (a === 90 || a === -90) ? a : 0, h = document.documentElement;
   if (t === TURN) return;
   TURN = t; h.classList.toggle("turn-l", t === 90); h.classList.toggle("turn-r", t === -90);
-  rePage();
+  phResizeAll(); rePage();
 }
 // taille d'un élément et position du doigt dedans, vues depuis l'app (retournée ou non)
 function boxOf(el){ var r = el.getBoundingClientRect(); return TURN ? { width:r.height, height:r.width } : r; }
@@ -2471,10 +2500,27 @@ function phApply(i){
   S.x = cw <= b.width ? (b.width-cw)/2 : Math.min(0, Math.max(b.width-cw, S.x));
   S.y = ch <= b.height ? (b.height-ch)/2 : Math.min(0, Math.max(b.height-ch, S.y));
   var img = phEl(i, "img"); if (img) { img.style.width = S.w+"px"; img.style.height = S.h+"px"; img.style.transform = "translate("+S.x+"px,"+S.y+"px) scale("+sc+")"; }
+  S.view = { w:b.width, h:b.height, sc:sc };
   var l = phEl(i, "lvl"); if (l) l.textContent = (Math.round(S.k*10)/10).toString().replace(".",",")+"×";
 }
-function phFit(i){ var S = phState(i), b = phBox(i); S.k = 1; S.x = (b.width - S.w*phBase(i))/2; S.y = 0; phApply(i); }
-function phZoomAt(i, k2, cx, cy){ var S = phState(i); k2 = Math.max(phMinK(i), Math.min(12, k2)); var r = k2/S.k; S.x = cx-(cx-S.x)*r; S.y = cy-(cy-S.y)*r; S.k = k2; phApply(i); }
+function phFit(i){
+  var S = phState(i), b = phBox(i), sc; phStart(i); sc = phBase(i)*S.k;
+  S.x = (b.width-S.w*sc)/2; S.y = (b.height-S.h*sc)/2; phApply(i);
+}
+// zoom de départ : toute la hauteur, et en plein écran jamais de bandes noires sur les côtés
+function phStart(i){ var S = phState(i), c = PH_FS === i && S.w ? phBox(i).width/S.w/phBase(i) : 1; S.cover = c > 1.01; S.k = Math.max(1, c); }
+// le cadre a changé de taille : on garde le même point au centre, et au zoom de départ l'image couvre tout le cadre
+function phResize(i){
+  var S = phState(i), b = phBox(i), v = S.view; if (!S.w) return;
+  if (!v) { phFit(i); return; }
+  if (v.w === b.width && v.h === b.height) return;
+  var fx = (v.w/2-S.x)/(S.w*v.sc), fy = (v.h/2-S.y)/(S.h*v.sc);
+  if (S.k <= 1.01 || S.cover) phStart(i);
+  var sc = phBase(i)*S.k; S.x = b.width/2-fx*S.w*sc; S.y = b.height/2-fy*S.h*sc; phApply(i);
+}
+function phResizeAll(){ PH_CAMS.forEach(function(_, i){ if (phEl(i, "stage") && PHS[i] && PHS[i].w) phResize(i); }); }
+function phLock(o){ try { if (Math.min(screen.width, screen.height) < 500 && screen.orientation && screen.orientation.lock) screen.orientation.lock(o).catch(function(){}); } catch(e){} }
+function phZoomAt(i, k2, cx, cy){ var S = phState(i); k2 = Math.max(phMinK(i), Math.min(12, k2)); var r = k2/S.k; S.cover = false; S.x = cx-(cx-S.x)*r; S.y = cy-(cy-S.y)*r; S.k = k2; phApply(i); }
 function phBind(i){
   var t = phEl(i, "stage"); if (!t) return;
   var S = phState(i), pts = {}, start = null, lastTap = 0;
@@ -2515,7 +2561,8 @@ function phToggleFs(i){
   document.querySelectorAll(".phwrap.fs").forEach(function(x){ x.classList.remove("fs"); });
   if (on) { w.classList.add("fs"); PH_FS = i; document.body.classList.add("locked"); } else { PH_FS = -1; lockBody(); }
   document.body.classList.toggle("phfs", on);
-  setTimeout(function(){ phApply(i); }, 30);
+  phLock(on ? "any" : "portrait"); turnSync();
+  setTimeout(function(){ phResize(i); }, 30);
 }
 function photosHtml(){
   var FSI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -3091,7 +3138,7 @@ document.addEventListener("change", function(e){
   if (di != null && e.target.value && /^phdate-/.test(e.target.id)) { phState(+di).date = e.target.value; phLoad(+di); }
   if (di != null && e.target.value && /^phtime-/.test(e.target.id)) { phState(+di).time = e.target.value.slice(0,5); phLoad(+di); }
 });
-window.addEventListener("resize", function(){ PH_CAMS.forEach(function(_, i){ if (phEl(i, "stage") && PHS[i] && PHS[i].w) phApply(i); }); });
+window.addEventListener("resize", phResizeAll);
 document.addEventListener("input", function(e){
   if (e.target.id !== "notes") return;
   var id = sheetStack[sheetStack.length-1], v = e.target.value;
@@ -3108,7 +3155,7 @@ window.addEventListener("resize", turnSync);
 window.addEventListener("resize", function(){ if ($("#onb").classList.contains("show")) startSnow(); fillScreen(5); });
 // si iOS n'a pas agrandi la fenêtre tout seul au lancement, un micro-défilement invisible l'y pousse
 function fillScreen(n){
-  if (navigator.standalone !== true || TURN) return;
+  if (navigator.standalone !== true || TURN || innerWidth > innerHeight) return;
   if (Math.abs(screen.height - innerHeight) < 20) { document.documentElement.classList.add("filled"); return; }
   if (document.hidden || n > 4) return;
   var h = document.documentElement; h.style.height = "calc(100vh + 2px)"; window.scrollTo(0, 2);
@@ -3116,7 +3163,7 @@ function fillScreen(n){
   setTimeout(function(){ fillScreen(n+1); }, 500);
 }
 // vrai verrouillage portrait là où le navigateur l'accepte (Android, app installée) ; iOS le refuse
-try { if (Math.min(screen.width, screen.height) < 500 && screen.orientation && screen.orientation.lock) screen.orientation.lock("portrait").catch(function(){}); } catch(e){}
+phLock("portrait");
 window.addEventListener("orientationchange", turnSync);
 var rzT; window.addEventListener("resize", rePage);
 function rePage(){ clearTimeout(rzT); rzT = setTimeout(function(){ var pg = $(".pager"); if (!pg || pg.clientWidth === pageW) return; pageW = pg.clientWidth; renderPath(); if (pageAt >= 0) pg.scrollLeft = pageAt*pageW; syncPages(); }, 150); }
@@ -3129,6 +3176,7 @@ render();
 condOpen();
 upStart();
 setTimeout(function(){ fillScreen(0); }, 700);
+setTimeout(function(){ var boot = $("#boot"); if (boot) boot.remove(); }, 2200);
 function showOnb(){ if (S.onboarded || $("#onb").classList.contains("show")) return; $("#onb").classList.add("show"); renderOnb(); lockBody(); }
 // Si rien en local, on attend un peu la copie du compte avant d'afficher l'intro.
 var onbT = S.onboarded ? 0 : setTimeout(showOnb, 9000);
