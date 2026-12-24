@@ -1,5 +1,5 @@
 // node render.js <dossier three/build> <sortie> <id> [t1,t2,…] : sans temps, rend la vidéo ; avec des temps (s, 0 = décollage), une planche de contrôle.
-const path = require("path"), fs = require("fs"), { spawn } = require("child_process"), { chromium } = require(process.env.PLAYWRIGHT || "playwright");
+const path = require("path"), fs = require("fs"), { chromium } = require(process.env.PLAYWRIGHT || "playwright");
 const [three, out, id, times, part] = process.argv.slice(2);
 const html = '<!doctype html><script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module" src="/stage.js"></script>';
 (async () => {

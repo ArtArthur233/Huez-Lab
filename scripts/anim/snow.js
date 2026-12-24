@@ -1,7 +1,7 @@
 // Snowboard, Fondations et Rookie (rider regular : L = pied avant, côté nose ; R = pied arrière, côté tail).
 import { C } from "./keys.js";
 const JAMBES = ["cuisses", "fessiers", "mollets"], AMORTIS = t => ({ t, txt: "Amortis", m: ["cuisses", "fessiers"], a: [["descend", -0.8]] }), POUSSE = t => ({ t, txt: "Pousse sur les jambes", m: JAMBES, a: [["monte", -0.75]] }), GENOUX = t => ({ t, txt: "Ramène les genoux", m: ["abdos", "cuisses"], a: ["genoux"] });
-const HL = [0.08, -0.28, 0.46], HR = [0.06, -0.3, 0.46], PLAT = { az: [[-1.5, 22], [1.5, 10]], el: [[-1.5, 5], [1.5, 7]], d: [[-1.5, 5.2], [0, 4.6], [1.5, 5]], lead: 0.15 }, LENT = [[-1.5, 0.9], [-0.5, 0.55], [1, 0.55], [1.8, 0.9]];
+const HL = [0.08, -0.28, 0.46], HR = [0.06, -0.3, 0.46], PLAT = { az: [[-1.5, 22], [1.5, 10]], el: [[-1.5, 5], [1.5, 7]], d: [[-1.5, 5.2], [0, 4.6], [1.5, 5]], lead: 0.15 };
 export const SNOW = {
   // Référence : Malcolm Moore, « Correct Snowboarding Posture » (posture contre le matelas, 1:43 à 3:30).
   stance: { kind: "snow", scene: "flat", v: 3.6, range: [-1.4, 2.2], slow: [[-1.4, 0.9], [2.2, 0.9]], ghosts: [-0.9, 0.1, 1.1], cam: PLAT, cues: [
