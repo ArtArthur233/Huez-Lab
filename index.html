@@ -373,7 +373,7 @@ body.phfs .pager{z-index:70;overflow:hidden}
 .pinok{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:24px;padding:8px 16px;line-height:1.3;border-radius:16px;background:var(--slope);border:1px solid var(--line-2);font-size:16px;font-weight:600;text-align:left}
 .pinok i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--frost);display:grid;place-items:center;color:transparent}.pinok svg{width:17px;height:17px}
 .pinok[aria-checked="true"]{border-color:var(--lv)}.pinok[aria-checked="true"] i{background:var(--lv);border-color:var(--lv);color:var(--on)}
-.tuto .ish{display:inline-block;width:19px;height:19px;vertical-align:-3px;color:var(--lv)}
+.btn .ish{width:20px;height:20px}.tuto .ish{display:inline-block;width:19px;height:19px;vertical-align:-3px;color:var(--lv)}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .list li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--slope);font-size:15.5px;line-height:1.4}
 .list li svg{flex:none;width:20px;height:20px;margin-top:1px}
@@ -2992,14 +2992,20 @@ function upStart(){
 
 /* ---------------- PROFIL ---------------- */
 /* tuto d'ajout à l'écran d'accueil */
+var SHARE_IC = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.8 12 3l4 3.8"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>';
 var TUTO = /Android/i.test(navigator.userAgent) ? "android" : "iphone";
 function tutoHtml(){
-  var share = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.8 12 3l4 3.8"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>';
   var steps = TUTO === "android" ?
     ["Ouvre Huez Lab dans Chrome", "Touche le menu <b>⋮</b> en haut à droite", "Choisis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>"] :
-    ["Ouvre Huez Lab dans Safari", "Touche <b>Partager</b> "+share+", ou <b>•••</b> puis <b>Partager</b>", "Descends et choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>"];
+    ["Ouvre Huez Lab dans Safari", "Touche <b>Partager</b> "+SHARE_IC+", ou <b>•••</b> puis <b>Partager</b>", "Descends et choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>"];
   return '<div data-tutobox><div class="seg" role="group" aria-label="Téléphone">'+
     [["iphone","iPhone"],["android","Android"]].map(function(o){ return '<button data-tuto="'+o[0]+'" aria-pressed="'+(TUTO===o[0])+'">'+o[1]+'</button>'; }).join("")+'</div><ol class="steps tuto">'+steps.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol></div>';
+}
+function shareApp(){
+  var url = "https://artarthur233.github.io/Huez-Lab/";
+  if (navigator.share) return navigator.share({ title:"Huez Lab", url:url }).catch(function(){}); // annulé : rien à dire
+  var ko = function(){ ask("Partager Huez Lab", url, "OK", function(){}); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ toast(I.check+"Lien copié"); }, ko); else ko();
 }
 function homeHtml(){ return '<section class="section"><h2 class="h2">Sur l\'écran d\'accueil</h2>'+tutoHtml()+'</section>'; }
 function inApp(){ return navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode:standalone),(display-mode:fullscreen)").matches); }
@@ -3014,6 +3020,7 @@ function renderProfile(){
       '<p class="muted small" style="margin-top:8px">'+({regular:"Snowboard, pied gauche devant.",goofy:"Snowboard, pied droit devant.",ski:"Ski freestyle. La progression ski est séparée de celle du snowboard."})[S.stance]+'</p></section>'+themeHtml()+
     '<section class="section"><h2 class="h2">Mise à jour</h2><p class="muted small" id="uptxt" style="margin:8px 0 12px">'+upText()+'</p><button class="btn ghost block" style="display:flex" data-update>Mettre à jour</button></section>'+
     homeHtml()+
+    '<section class="section"><button class="btn block" data-share>'+SHARE_IC+"Partager l'application</button></section>"+
     '<section class="section"><h2 class="h2">Historique</h2>'+(hist.length ? '<ul class="hist">'+hist.map(function(h){ var f = fmt(h.date);
       return '<li><span class="dt"><b>'+f.d+'</b><span>'+f.m+'</span></span><span>'+esc(h.name)+'</span><span class="xp">+'+(+h.xp||0)+' XP</span></li>'; }).join("")+'</ul>'
       : '<div class="empty">Aucune séance pour l\'instant.</div>')+'</section>'+
@@ -3150,6 +3157,7 @@ document.addEventListener("click", function(e){
   if ((a = el.getAttribute("data-stance"))) { S.stance = a; UI.cat = "all"; persist(); return render(); }
   if (el.hasAttribute("data-update")) return upNow();
   if ((a = el.getAttribute("data-backup"))) return backupDlg(a);
+  if (el.hasAttribute("data-share")) return shareApp();
   if ((a = el.getAttribute("data-tuto"))) { TUTO = a; var bx = el.closest("[data-tutobox]"), up = bx.parentNode; bx.outerHTML = tutoHtml(); return up.querySelector("[data-tuto="+a+"]").focus({ preventScroll:true }); }
   if ((a = el.getAttribute("data-day"))) { a = a.split("|"); return openDay(+a[0], a[1]); }
   if ((a = el.getAttribute("data-day-step"))) { var dts = COND.data[DAY.i].daily.time, nx = dts[dts.indexOf(DAY.t) + (+a)]; if (nx) { DAY.t = nx; renderDay(); dayLoad(); } return; }
